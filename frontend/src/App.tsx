@@ -955,17 +955,6 @@ function navigate(nextPage: Page) {
         </div>
       </header>
 
-      <div className="sheet-bar" role="note">
-        <span>
-          <strong>IMMOLENS</strong> · BLATT{' '}
-          {String((['overview', 'estimate', 'history', 'method'] as const).indexOf(page) + 1).padStart(2, '0')}
-          /04 · {t[page]}
-        </span>
-        <span className="sheet-demo">
-          {t.demo} · {language === 'de' ? 'Nur Demonstration' : 'Demonstration only'}
-        </span>
-      </div>
-
       <main id="main">
         {modelError && (
           <div
@@ -1036,11 +1025,6 @@ function navigate(nextPage: Page) {
                       }
                     </strong>
                   </h1>
-
-                  <span
-                    className="hero-red-line"
-                    aria-hidden="true"
-                  />
 
                   <p className="hero-description">
                     {t.heroText}
