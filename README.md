@@ -22,6 +22,8 @@ The current version includes:
 
 The next major step is replacing the synthetic dataset with **real German real-estate data**.
 
+For private data, see the [local PowerShell training guide](docs/data/local-training.md).
+
 ## Tech stack
 
 ### Machine Learning
