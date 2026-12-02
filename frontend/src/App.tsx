@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { getModel, predict } from './services/api'
 import LocationPicker from './components/LocationPicker'
+import HouseElevation from './components/HouseElevation'
 import type { ModelInfo, Prediction, Property } from './services/api'
 
 type Language = 'de' | 'en'
@@ -26,10 +27,10 @@ const translations = {
     menu: 'Menü',
 
     heroEyebrow: 'IMMOBILIEN · MACHINE LEARNING · DATEN',
-    heroTitle: 'Immobilienwert.',
-    heroAccent: 'Präziser eingeschätzt.',
+    heroTitle: 'Angebotspreise.'
+    heroAccent: 'Nachvollziehbar schätzen.'
     heroText:
-      'ImmoLens nutzt moderne Machine-Learning-Modelle, um den Wert von Immobilien schnell, transparent und datenbasiert zu schätzen.',
+      'ImmoLens demonstriert eine nachvollziehbare Schätzung von Immobilien-Angebotspreisen auf Basis synthetischer Daten. Keine reale Marktwertermittlung.',
     startEstimate: 'Jetzt Schätzung starten',
     howWorks: 'So funktioniert es',
 
@@ -40,7 +41,7 @@ const translations = {
     transparent: 'Transparent',
     transparentText: 'Nachvollziehbare Methodik',
 
-    estimateCardText: 'Marktwert Ihrer Immobilie berechnen.',
+    estimateCardText: 'Demo-Schätzung eines Angebotspreises.',
     historyCardText: 'Ihre bisherigen Schätzungen im Überblick.',
     methodCardText: 'Daten, Modelle und Genauigkeit.',
 
@@ -114,7 +115,7 @@ const translations = {
     resultTitle: 'Ihre Immobilie. Klar eingeschätzt.',
     result: 'Ergebnis',
 
-    estimatedPrice: 'Geschätzter Kaufpreis',
+    estimatedPrice: 'Geschätzter Angebotspreis (Demo)',
     perArea: 'Preis pro Quadratmeter',
     syntheticBasis: 'Auf Basis synthetischer Daten',
 
@@ -204,10 +205,10 @@ const translations = {
     menu: 'Menu',
 
     heroEyebrow: 'REAL ESTATE · MACHINE LEARNING · DATA',
-    heroTitle: 'Property value.',
-    heroAccent: 'Estimated with precision.',
+    heroTitle: 'Asking prices.',
+    heroAccent: 'Estimated transparently.',
     heroText:
-      'ImmoLens uses modern machine-learning models to estimate property value quickly, transparently and with a data-driven approach.',
+      'ImmoLens demonstrates transparent estimation of property asking prices using synthetic data. This is not a validated real-market valuation.',
     startEstimate: 'Start an estimate',
     howWorks: 'How it works',
 
@@ -218,7 +219,7 @@ const translations = {
     transparent: 'Transparent',
     transparentText: 'Traceable methodology',
 
-    estimateCardText: 'Calculate an estimated property value.',
+    estimateCardText: 'Demo asking-price estimate.',
     historyCardText: 'Review your previous estimates.',
     methodCardText: 'Data, models and accuracy.',
 
@@ -292,7 +293,7 @@ const translations = {
     resultTitle: 'Your property. Clearly estimated.',
     result: 'Result',
 
-    estimatedPrice: 'Estimated purchase price',
+    estimatedPrice: 'Estimated asking price (demo)',
     perArea: 'Price per square metre',
     syntheticBasis: 'Based on synthetic data',
 
@@ -954,6 +955,17 @@ function navigate(nextPage: Page) {
         </div>
       </header>
 
+      <div className="sheet-bar" role="note">
+        <span>
+          <strong>IMMOLENS</strong> · BLATT{' '}
+          {String((['overview', 'estimate', 'history', 'method'] as const).indexOf(page) + 1).padStart(2, '0')}
+          /04 · {t[page]}
+        </span>
+        <span className="sheet-demo">
+          {t.demo} · {language === 'de' ? 'Nur Demonstration' : 'Demonstration only'}
+        </span>
+      </div>
+
       <main id="main">
         {modelError && (
           <div
@@ -1141,8 +1153,7 @@ function navigate(nextPage: Page) {
                   className="hero-visual"
                   aria-hidden="true"
                 >
-                  <div className="hero-glow hero-glow-blue" />
-                  <div className="hero-glow hero-glow-red" />
+                  <HouseElevation />
                 </div>
               </div>
 
