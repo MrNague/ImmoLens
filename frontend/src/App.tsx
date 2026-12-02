@@ -27,8 +27,8 @@ const translations = {
     menu: 'Menü',
 
     heroEyebrow: 'IMMOBILIEN · MACHINE LEARNING · DATEN',
-    heroTitle: 'Angebotspreise.'
-    heroAccent: 'Nachvollziehbar schätzen.'
+    heroTitle: 'Angebotspreise.',
+    heroAccent: 'Nachvollziehbar schätzen.',
     heroText:
       'ImmoLens demonstriert eine nachvollziehbare Schätzung von Immobilien-Angebotspreisen auf Basis synthetischer Daten. Keine reale Marktwertermittlung.',
     startEstimate: 'Jetzt Schätzung starten',
