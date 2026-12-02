@@ -30,7 +30,7 @@ const translations = {
     heroTitle: 'Angebotspreise.',
     heroAccent: 'Nachvollziehbar schätzen.',
     heroText:
-      'ImmoLens demonstriert eine nachvollziehbare Schätzung von Immobilien-Angebotspreisen auf Basis synthetischer Daten. Keine reale Marktwertermittlung.',
+      'ImmoLens macht die Schätzung von Immobilien-Angebotspreisen mit Machine Learning nachvollziehbar. Das aktuell angebundene Modell basiert noch auf synthetischen Daten und liefert keine reale Marktwertermittlung.',
     startEstimate: 'Jetzt Schätzung starten',
     howWorks: 'So funktioniert es',
 
@@ -41,7 +41,7 @@ const translations = {
     transparent: 'Transparent',
     transparentText: 'Nachvollziehbare Methodik',
 
-    estimateCardText: 'Demo-Schätzung eines Angebotspreises.',
+    estimateCardText: 'Immobilien-Angebotspreise modellbasiert schätzen.',
     historyCardText: 'Ihre bisherigen Schätzungen im Überblick.',
     methodCardText: 'Daten, Modelle und Genauigkeit.',
 
@@ -51,7 +51,6 @@ const translations = {
       'Erfassen Sie Standort, Größe und Ausstattung. ImmoLens führt Sie durch drei kompakte Schritte.',
     backToOverview: 'Zur Übersicht',
 
-    demo: 'Demodaten',
 
     location: 'Standort',
     property: 'Immobilie',
@@ -85,7 +84,7 @@ const translations = {
     reviewIntro: 'Prüfen Sie die Angaben vor der Berechnung.',
 
     disclaimer:
-      'Das Modell wurde mit synthetischen Daten trainiert. Das Ergebnis ist eine Demonstration und keine Bewertung des tatsächlichen Marktwerts.',
+      'Das aktuell angebundene Modell wurde mit synthetischen Daten trainiert. Die Schätzung ist keine Bewertung des tatsächlichen Marktwerts.',
 
     back: 'Zurück',
     next: 'Weiter',
@@ -115,7 +114,7 @@ const translations = {
     resultTitle: 'Ihre Immobilie. Klar eingeschätzt.',
     result: 'Ergebnis',
 
-    estimatedPrice: 'Geschätzter Angebotspreis (Demo)',
+    estimatedPrice: 'Geschätzter Angebotspreis',
     perArea: 'Preis pro Quadratmeter',
     syntheticBasis: 'Auf Basis synthetischer Daten',
 
@@ -191,7 +190,7 @@ const translations = {
     yes: 'Ja',
     no: 'Nein',
 
-    footer: 'Demo mit synthetischen Daten',
+    footer: 'Methodik und Modelltransparenz',
   },
 
   en: {
@@ -208,7 +207,7 @@ const translations = {
     heroTitle: 'Asking prices.',
     heroAccent: 'Estimated transparently.',
     heroText:
-      'ImmoLens demonstrates transparent estimation of property asking prices using synthetic data. This is not a validated real-market valuation.',
+      'ImmoLens makes machine-learning estimates of property asking prices transparent. The currently connected model still uses synthetic data and does not provide a real-market valuation.',
     startEstimate: 'Start an estimate',
     howWorks: 'How it works',
 
@@ -219,7 +218,7 @@ const translations = {
     transparent: 'Transparent',
     transparentText: 'Traceable methodology',
 
-    estimateCardText: 'Demo asking-price estimate.',
+    estimateCardText: 'Estimate property asking prices with a model.',
     historyCardText: 'Review your previous estimates.',
     methodCardText: 'Data, models and accuracy.',
 
@@ -229,7 +228,6 @@ const translations = {
       'Enter location, size and amenities. ImmoLens guides you through three compact steps.',
     backToOverview: 'Back to overview',
 
-    demo: 'Demo data',
 
     location: 'Location',
     property: 'Property',
@@ -263,7 +261,7 @@ const translations = {
     reviewIntro: 'Review your details before calculating.',
 
     disclaimer:
-      'The model was trained on synthetic data. This result is a demonstration, not an appraisal of actual market value.',
+      'The currently connected model was trained on synthetic data. Its estimates are not validated real-market valuations.',
 
     back: 'Back',
     next: 'Continue',
@@ -293,7 +291,7 @@ const translations = {
     resultTitle: 'Your property. Clearly estimated.',
     result: 'Result',
 
-    estimatedPrice: 'Estimated asking price (demo)',
+    estimatedPrice: 'Estimated asking price',
     perArea: 'Price per square metre',
     syntheticBasis: 'Based on synthetic data',
 
@@ -369,7 +367,7 @@ const translations = {
     yes: 'Yes',
     no: 'No',
 
-    footer: 'Synthetic data demo',
+    footer: 'Methodology and model transparency',
   },
 } as const
 
@@ -1283,9 +1281,6 @@ function navigate(nextPage: Page) {
                   </p>
                 </div>
 
-                <span className="badge">
-                  {t.demo}
-                </span>
               </div>
 
               <div className="form-layout">
@@ -1675,9 +1670,6 @@ function navigate(nextPage: Page) {
 
                     <hr />
 
-                    <span className="badge">
-                      {t.demo}
-                    </span>
 
                     <p className="muted">
                       {t.summary}
@@ -1745,9 +1737,6 @@ function navigate(nextPage: Page) {
                   </p>
                 </div>
 
-                <span className="badge">
-                  {t.demo}
-                </span>
               </div>
 
               <div className="result-grid">
@@ -2154,9 +2143,6 @@ function navigate(nextPage: Page) {
                 </p>
               </div>
 
-              <span className="badge">
-                {t.demo}
-              </span>
             </div>
 
             <div className="method-grid">
