@@ -93,14 +93,19 @@ def main() -> int:
         "MLFLOW_TRACKING_URI",
         "TMP",
         "TEMP",
+        "TMPDIR",
     )
     missing = [key for key in required if not os.environ.get(key)]
     if missing:
         print("BLOCKED: missing environment settings: " + ", ".join(missing))
         return 1
     try:
-        if Path(os.environ["TMP"]).resolve() != Path(os.environ["TEMP"]).resolve():
-            raise PrivacyGateError("TMP and TEMP must point to the same private directory.")
+        temp_paths = {
+            Path(os.environ[name]).resolve()
+            for name in ("TMP", "TEMP", "TMPDIR")
+        }
+        if len(temp_paths) != 1:
+            raise PrivacyGateError("TMP, TEMP and TMPDIR must share one private directory.")
         validate_local_research(
             checkout=Path(__file__).resolve().parents[1],
             private_root=Path(os.environ["IMMOLENS_RESEARCH_DIR"]),

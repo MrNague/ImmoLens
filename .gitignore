@@ -21,3 +21,18 @@ frontend/dist/
 .venv-broken/
 .venv/
 .venv-repair/
+
+# Restricted research: defense in depth (ignored files can still be force-added)
+.vscode/
+research-private/
+data/private/
+data/restricted/
+*.parquet
+*.joblib
+*.pkl
+*.feather
+*.rds
+*.dta
+*.sav
+*.sqlite
+*.sqlite3
