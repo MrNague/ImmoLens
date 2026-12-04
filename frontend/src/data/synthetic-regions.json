@@ -1,0 +1,224 @@
+[
+  {
+    "id": "berlin",
+    "name": "Berlin",
+    "state": "Berlin",
+    "pricePerM2": 5300,
+    "growth": 0.035,
+    "weight": 10,
+    "aliases": [
+      "berlin"
+    ],
+    "plz": [
+      "10",
+      "12",
+      "13"
+    ]
+  },
+  {
+    "id": "hamburg",
+    "name": "Hamburg",
+    "state": "Hamburg",
+    "pricePerM2": 6100,
+    "growth": 0.03,
+    "weight": 6,
+    "aliases": [
+      "hamburg"
+    ],
+    "plz": [
+      "20",
+      "21",
+      "22"
+    ]
+  },
+  {
+    "id": "muenchen",
+    "name": "München",
+    "state": "Bayern",
+    "pricePerM2": 8800,
+    "growth": 0.025,
+    "weight": 6,
+    "aliases": [
+      "münchen",
+      "muenchen",
+      "munich"
+    ],
+    "plz": [
+      "80",
+      "81"
+    ]
+  },
+  {
+    "id": "koeln",
+    "name": "Köln",
+    "state": "Nordrhein-Westfalen",
+    "pricePerM2": 4800,
+    "growth": 0.028,
+    "weight": 5,
+    "aliases": [
+      "köln",
+      "koeln",
+      "cologne"
+    ],
+    "plz": [
+      "50",
+      "51"
+    ]
+  },
+  {
+    "id": "frankfurt",
+    "name": "Frankfurt am Main",
+    "state": "Hessen",
+    "pricePerM2": 6000,
+    "growth": 0.027,
+    "weight": 5,
+    "aliases": [
+      "frankfurt"
+    ],
+    "plz": [
+      "60"
+    ]
+  },
+  {
+    "id": "stuttgart",
+    "name": "Stuttgart",
+    "state": "Baden-Württemberg",
+    "pricePerM2": 5400,
+    "growth": 0.022,
+    "weight": 4,
+    "aliases": [
+      "stuttgart"
+    ],
+    "plz": [
+      "70"
+    ]
+  },
+  {
+    "id": "duesseldorf",
+    "name": "Düsseldorf",
+    "state": "Nordrhein-Westfalen",
+    "pricePerM2": 5000,
+    "growth": 0.028,
+    "weight": 4,
+    "aliases": [
+      "düsseldorf",
+      "duesseldorf"
+    ],
+    "plz": [
+      "40"
+    ]
+  },
+  {
+    "id": "leipzig",
+    "name": "Leipzig",
+    "state": "Sachsen",
+    "pricePerM2": 3200,
+    "growth": 0.045,
+    "weight": 4,
+    "aliases": [
+      "leipzig"
+    ],
+    "plz": [
+      "04"
+    ]
+  },
+  {
+    "id": "dresden",
+    "name": "Dresden",
+    "state": "Sachsen",
+    "pricePerM2": 3100,
+    "growth": 0.035,
+    "weight": 3,
+    "aliases": [
+      "dresden"
+    ],
+    "plz": [
+      "01"
+    ]
+  },
+  {
+    "id": "hannover",
+    "name": "Hannover",
+    "state": "Niedersachsen",
+    "pricePerM2": 3700,
+    "growth": 0.025,
+    "weight": 3,
+    "aliases": [
+      "hannover"
+    ],
+    "plz": [
+      "30"
+    ]
+  },
+  {
+    "id": "nuernberg",
+    "name": "Nürnberg",
+    "state": "Bayern",
+    "pricePerM2": 4400,
+    "growth": 0.025,
+    "weight": 3,
+    "aliases": [
+      "nürnberg",
+      "nuernberg"
+    ],
+    "plz": [
+      "90"
+    ]
+  },
+  {
+    "id": "bremen",
+    "name": "Bremen",
+    "state": "Bremen",
+    "pricePerM2": 3100,
+    "growth": 0.025,
+    "weight": 3,
+    "aliases": [
+      "bremen"
+    ],
+    "plz": [
+      "28"
+    ]
+  },
+  {
+    "id": "mainz",
+    "name": "Mainz",
+    "state": "Rheinland-Pfalz",
+    "pricePerM2": 4600,
+    "growth": 0.03,
+    "weight": 2,
+    "aliases": [
+      "mainz"
+    ],
+    "plz": [
+      "55"
+    ]
+  },
+  {
+    "id": "mannheim",
+    "name": "Mannheim",
+    "state": "Baden-Württemberg",
+    "pricePerM2": 3900,
+    "growth": 0.026,
+    "weight": 2,
+    "aliases": [
+      "mannheim"
+    ],
+    "plz": [
+      "68"
+    ]
+  },
+  {
+    "id": "kaiserslautern",
+    "name": "Kaiserslautern",
+    "state": "Rheinland-Pfalz",
+    "pricePerM2": 2900,
+    "growth": 0.028,
+    "weight": 2,
+    "aliases": [
+      "kaiserslautern"
+    ],
+    "plz": [
+      "676"
+    ]
+  }
+]

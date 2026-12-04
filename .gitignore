@@ -36,3 +36,9 @@ data/restricted/
 *.sav
 *.sqlite
 *.sqlite3
+
+# Market model inputs: synthetic CSV is regenerated, public data keeps its own license
+data/synthetic/
+data/public/
+.env.local
+.env.*.local
