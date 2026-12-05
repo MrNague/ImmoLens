@@ -1,0 +1,4 @@
+# Every pull request asks for Pascal's review, whatever files it changes.
+# GitHub only blocks the merge if the protection of main requires
+# "Require review from Code Owners".
+* @MrNague
