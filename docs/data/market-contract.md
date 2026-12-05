@@ -90,6 +90,13 @@ For a trained market the address field becomes a list of the regions, grouped
 by city when a name ends in a postal code ("Seattle 98103"). The synthetic
 source keeps the free address field.
 
+Form inputs that never vary in the training data (property type, condition,
+floor, balcony, garden, distance to the station) are listed in the market's
+`fixed_inputs` with their single value. The model cannot learn their effect,
+so the form hides them and says why, and `estimate()` uses the fixed value
+whatever the request sends. King County: houses only, no floor, balcony or
+station data.
+
 ### Today's value and forecast to 2050
 
 The data only trains and evaluates the model. Both sources value a property

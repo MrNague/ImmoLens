@@ -43,6 +43,11 @@ REFERENCE = {
     "condition": "gepflegt", "floor": 1, "balcony": 0, "garden": 0, "station_km": 1.0,
 }
 
+# Inputs the form asks for. One that never varies in the training data has no
+# effect on the model; the market lists it under fixed_inputs so the frontend
+# can hide it, and estimates use the one value the model has seen.
+FORM_INPUTS = ["property_type", "condition", "floor", "balcony", "garden", "station_km"]
+
 BUNDLE_MODEL = "model.joblib"
 BUNDLE_MARKET = "market.json"
 BUNDLE_METADATA = "metadata.json"
@@ -274,6 +279,8 @@ def train(
     national_per_m2 = sum(reference_per_m2(code) * weights.get(rid, 0) for code, rid in enumerate(codes)) / total
 
     period_end = start + pd.DateOffset(months=ref_month)
+    # .tolist() turns numpy scalars into plain Python values for JSON.
+    fixed_inputs = {column: df[column].head(1).tolist()[0] for column in FORM_INPUTS if df[column].nunique() == 1}
     market = {
         "contract_version": CONTRACT_VERSION,
         "model_id": "",  # filled in by save_bundle
@@ -295,6 +302,7 @@ def train(
             "area_m2": [float(df["area_m2"].quantile(0.01)), float(df["area_m2"].quantile(0.99))],
             "year_built": [int(df["year_built"].quantile(0.01)), int(df["year_built"].quantile(0.99))],
         },
+        "fixed_inputs": fixed_inputs,
         "national": {
             "id": NATIONAL_ID,
             "name": market_name,
@@ -415,6 +423,7 @@ class MarketModel:
         return weights @ values / weights.sum()
 
     def estimate(self, prop: dict, valuation_date: date) -> dict:
+        prop = {**prop, **self.market.get("fixed_inputs", {})}
         region, matched = match_region(prop.get("address", ""), self.market["regions"])
         if region is None:
             region = self.market["national"]

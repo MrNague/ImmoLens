@@ -106,6 +106,23 @@ def test_unknown_address_uses_national(market):
     assert "REGION_NOT_RECOGNIZED" in result["warnings"]
 
 
+def test_synthetic_market_has_no_fixed_inputs(market):
+    assert market.market["fixed_inputs"] == {}
+
+
+def test_constant_inputs_are_fixed_and_ignored():
+    listings, _ = validate_listings(generate(rows=600, seed=3), min_rows=1)
+    houses = listings.assign(property_type="haus", floor=0, balcony=0, station_km=1.0)
+    model, snapshot, metadata = train(houses, data_mode="synthetic", source=SOURCE, min_region_listings=20)
+    assert snapshot["fixed_inputs"] == {"property_type": "haus", "floor": 0, "balcony": 0, "station_km": 1.0}
+    json.dumps(snapshot["fixed_inputs"])  # plain values, not numpy scalars
+
+    loaded = MarketModel(model, {**snapshot, "model_id": "x"}, metadata)
+    asked = loaded.estimate({**PROPERTY, "balcony": True, "station_km": 9.0}, date(2026, 6, 1))
+    plain = loaded.estimate({**PROPERTY, "property_type": "haus", "floor": 0, "balcony": False, "station_km": 1.0}, date(2026, 6, 1))
+    assert asked["price"] == plain["price"]
+
+
 def test_public_mode_requires_attribution():
     listings, _ = validate_listings(generate(rows=300, seed=1), min_rows=1)
     with pytest.raises(ValueError, match="license"):
