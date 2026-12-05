@@ -1,0 +1,9 @@
+# Runtime of the deployed app (server.py): API and market model only.
+# Training, Streamlit and MLflow stay in requirements.txt.
+numpy==2.2.3
+pandas==2.2.3
+scikit-learn==1.6.1
+joblib==1.4.2
+fastapi==0.115.11
+uvicorn==0.34.0
+pydantic==2.10.6

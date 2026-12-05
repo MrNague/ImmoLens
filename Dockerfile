@@ -1,13 +1,33 @@
-# Dockerfile
-FROM python:3.12-slim
+# ImmoLens: API and frontend in one container (server.py).
+#   docker build -t immolens .
+#   docker run -p 8000:8000 immolens        -> http://localhost:8000
 
+# 1. Build the frontend (static files in frontend/dist).
+FROM node:22-alpine AS frontend
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# 2. Python runtime with the committed market bundle.
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    LOKY_MAX_CPU_COUNT=1
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements-api.txt .
+RUN pip install --no-cache-dir -r requirements-api.txt
 
-COPY . .
+COPY api.py features.py server.py ./
+COPY immolens_market/ immolens_market/
+COPY modelle/market-kc/ modelle/market-kc/
+COPY --from=frontend /frontend/dist frontend/dist
 
-EXPOSE 8000 8501
+RUN useradd --create-home immolens
+USER immolens
 
-CMD ["python", "api.py"]
+EXPOSE 8000
+# Render (and most hosts) pass the port in $PORT.
+CMD ["sh", "-c", "uvicorn server:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

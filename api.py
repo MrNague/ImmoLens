@@ -361,4 +361,5 @@ def post_estimate(prop: MarketEstimateInput):
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    # API only (development). Production serves API and frontend together: server.py.
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8000")))

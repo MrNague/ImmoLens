@@ -14,6 +14,8 @@ import { findRegion } from '../market'
 
 const BASE = import.meta.env.VITE_API_BASE ?? '/api'
 const TIMEOUT_MS = 20_000
+/** The first request may wake a sleeping server (free hosting plans take up to a minute). */
+const FIRST_LOAD_TIMEOUT_MS = 90_000
 const CONTRACT_VERSION = 1
 
 /* Wire format (snake_case, as served by api.py) ---------------------- */
@@ -77,8 +79,8 @@ interface WireEstimate {
   warnings: string[]
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS)
+async function request<T>(path: string, init: RequestInit = {}, timeoutMs = TIMEOUT_MS): Promise<T> {
+  const timeout = AbortSignal.timeout(timeoutMs)
   const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout
 
   let response: Response
@@ -169,7 +171,7 @@ export const apiSource: DataSource = {
   kind: 'api',
 
   async loadMarket(signal?: AbortSignal) {
-    return toSnapshot(await request<WireMarket>('/v2/market', { signal }))
+    return toSnapshot(await request<WireMarket>('/v2/market', { signal }, FIRST_LOAD_TIMEOUT_MS))
   },
 
   async estimate(input: PropertyInput, market: MarketSnapshot, date: Date = new Date()): Promise<EstimateResult> {

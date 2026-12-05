@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import Hero from './Hero'
 import { IconInfo } from './Icons'
 import { useI18n } from '../i18n/context'
@@ -9,9 +10,23 @@ interface DataStatusProps {
   onRetry: () => void
 }
 
+/** After this long, loading probably means a sleeping server is starting. */
+const SLOW_MS = 5000
+
 /** Shown instead of the pages while the market snapshot loads or failed to load. */
 export default function DataStatus({ state, sourceKind, onRetry }: DataStatusProps) {
   const { t } = useI18n()
+  const loading = state === 'loading'
+  const [slow, setSlow] = useState(false)
+
+  useEffect(() => {
+    if (!loading) return
+    const timer = setTimeout(() => setSlow(true), SLOW_MS)
+    return () => {
+      clearTimeout(timer)
+      setSlow(false)
+    }
+  }, [loading])
 
   return (
     <>
@@ -21,6 +36,7 @@ export default function DataStatus({ state, sourceKind, onRetry }: DataStatusPro
           <section className="card data-status" role="status" aria-live="polite">
             <span className="data-status__spinner" aria-hidden="true" />
             <p>{t.data.loading}</p>
+            {slow && sourceKind === 'api' && <p className="data-status__hint">{t.data.wakingUp}</p>}
           </section>
         ) : (
           <section className="card notice data-status--error" role="alert">
