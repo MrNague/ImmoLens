@@ -137,8 +137,8 @@ export default function LineChart({
       <svg width={width} height={height} role="img" aria-label={ariaLabel}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#3a5ccc" stopOpacity="0.16" />
-            <stop offset="1" stopColor="#3a5ccc" stopOpacity="0" />
+            <stop offset="0" stopColor="#2f6bff" stopOpacity="0.32" />
+            <stop offset="1" stopColor="#2f6bff" stopOpacity="0.02" />
           </linearGradient>
         </defs>
 

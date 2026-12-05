@@ -8,6 +8,7 @@ import {
   IconChevronDown,
   IconHome,
   IconPin,
+  IconSparkle,
   IconTarget,
   IconTrend,
 } from '../components/Icons'
@@ -213,8 +214,20 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   return (
     <>
       <Hero
-        title={t.estimate.title}
-        subtitle={t.estimate.subtitle(market.dataMode === 'synthetic' ? null : market.national.name)}
+        title={
+          <>
+            {t.estimate.title1}
+            <br />
+            {t.estimate.title2}
+            <span className="accent">{t.estimate.titleAccent}</span>
+          </>
+        }
+        subtitle={
+          <>
+            {t.estimate.subtitle(market.dataMode === 'synthetic' ? null : market.national.name)}
+            <span className="hide-mobile">{t.estimate.subtitleTail}</span>.
+          </>
+        }
       />
 
       <div className="container page">
@@ -288,6 +301,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
             {(shows('balcony') || shows('garden') || shows('stationKm')) && (
             <div className={`more${moreOpen ? ' more--open' : ''}`}>
               <button type="button" className="more__toggle" aria-expanded={moreOpen} aria-controls="more-fields" onClick={() => setMoreOpen((v) => !v)}>
+                <IconSparkle size={18} />
                 <span>
                   {t.estimate.more} <span className="hide-mobile">{t.estimate.optional}</span>
                 </span>
@@ -318,6 +332,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
             )}
 
             <button type="submit" className="btn btn--primary btn--block btn--lg" disabled={pending} aria-busy={pending}>
+              <IconSparkle size={20} />
               {pending ? t.estimate.computing : t.estimate.submit}
             </button>
             <p className={`form-status${failure ? ' form-status--error' : ''}`} role="status">
@@ -374,12 +389,16 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
           <span className="label-short">{t.estimate.resultShort}</span>
         </h2>
         <div className="result-hero__body">
-          <p className="result-hero__value">≈ {f.price(result.price)}</p>
-          <p className="result-hero__sub">≈ {f.perM2(result.pricePerM2)}</p>
-          {result.projection && (
-            <p className="fd-note">{t.estimate.projectedNote(f.monthYear(result.projection.from), indexEndLabel(market, f.monthYear))}</p>
-          )}
+          <IconHome size={56} className="result-hero__icon" />
+          <div>
+            <p className="result-hero__value">≈ {f.price(result.price)}</p>
+            <p className="result-hero__sub">≈ {f.perM2(result.pricePerM2)}</p>
+            {result.projection && (
+              <p className="fd-note">{t.estimate.projectedNote(f.monthYear(result.projection.from), indexEndLabel(market, f.monthYear))}</p>
+            )}
+          </div>
         </div>
+        <HouseArt />
       </FocusCard>
 
       <ForecastCard result={result} targetYear={targetYear} />
@@ -915,3 +934,21 @@ function RegionSelect({ id, market, value, onChange }: { id: string; market: Mar
   )
 }
 
+/** Soft house illustration in the result card (decorative). */
+function HouseArt() {
+  return (
+    <svg className="result-hero__art" viewBox="0 0 160 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#6f9dff" />
+          <stop offset="1" stopColor="#2f6bff" />
+        </linearGradient>
+      </defs>
+      <path d="M20 58 80 12l60 46" fill="url(#roof)" opacity="0.85" />
+      <rect x="32" y="56" width="96" height="58" rx="3" className="result-hero__art-wall" />
+      <rect x="44" y="70" width="20" height="18" rx="2" fill="#bcd2ff" />
+      <rect x="96" y="70" width="20" height="18" rx="2" fill="#bcd2ff" />
+      <rect x="70" y="80" width="20" height="34" rx="2" fill="#9fbcf9" />
+    </svg>
+  )
+}

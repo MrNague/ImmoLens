@@ -41,7 +41,7 @@ export default function App() {
   useEffect(() => {
     persistLang(lang)
     document.documentElement.lang = lang
-    document.title = lang === 'de' ? 'ImmoLens – Immobilienbewertung mit Preisprognose' : 'ImmoLens – Property valuation with price forecast'
+    document.title = lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
   }, [lang])
 
   useEffect(() => applyTheme(theme), [theme])
@@ -64,6 +64,19 @@ export default function App() {
     })()
     return () => controller.abort()
   }, [attempt])
+
+  // Spotlight of the hover boxes follows the cursor (CSS reads --mx / --my).
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      const card = (event.target as Element | null)?.closest?.<HTMLElement>('.card')
+      if (!card) return
+      const rect = card.getBoundingClientRect()
+      card.style.setProperty('--mx', `${event.clientX - rect.left}px`)
+      card.style.setProperty('--my', `${event.clientY - rect.top}px`)
+    }
+    document.addEventListener('pointermove', onMove, { passive: true })
+    return () => document.removeEventListener('pointermove', onMove)
+  }, [])
 
   useEffect(() => {
     const onHash = () => {
