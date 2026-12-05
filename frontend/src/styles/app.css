@@ -52,7 +52,7 @@
   --glow: rgba(47, 107, 255, 0.1);
   --lift-shadow: 0 22px 44px rgba(17, 39, 92, 0.12), 0 4px 10px rgba(17, 39, 92, 0.06);
   color-scheme: light;
-  --header-h: 84px;
+  --header-h: 64px;
 
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   color: var(--text);
@@ -217,7 +217,7 @@ a {
 }
 
 .brand__text {
-  font-size: 1.7rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -234,8 +234,8 @@ a {
 
 .nav__link {
   position: relative;
-  padding: 10px 20px;
-  font-size: 1.05rem;
+  padding: 7px 16px;
+  font-size: 0.98rem;
   font-weight: 500;
   text-decoration: none;
   color: rgba(255, 255, 255, 0.88);
@@ -309,8 +309,8 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1);
@@ -1498,23 +1498,23 @@ a {
 
 .footer {
   /* mirrors the hero: the page background fades into navy */
-  padding: 150px 0 0;
+  padding: 84px 0 0;
   background: linear-gradient(
     to bottom,
     var(--bg) 0,
-    var(--footer-mid) 70px,
-    var(--footer-bg) 150px,
+    var(--footer-mid) 40px,
+    var(--footer-bg) 84px,
     var(--footer-end) 100%
   );
   color: rgba(255, 255, 255, 0.78);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 .footer__grid {
   display: grid;
   grid-template-columns: 1.6fr 1fr 1fr 1.4fr;
-  gap: 40px;
-  padding-bottom: 44px;
+  gap: 32px;
+  padding-bottom: 24px;
 }
 
 .footer .brand {
@@ -1522,7 +1522,7 @@ a {
 }
 
 .footer__tagline {
-  margin-top: 14px;
+  margin-top: 8px;
   max-width: 22rem;
 }
 
@@ -1530,7 +1530,7 @@ a {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
   color: #fff;
   font-weight: 700;
 }
@@ -1542,7 +1542,7 @@ a {
 .footer__col ul {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
 }
 
 .footer__col a {
@@ -1562,7 +1562,7 @@ a {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 20px 0 26px;
+  padding: 12px 0 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 0.85rem;
   color: rgba(255, 255, 255, 0.55);
@@ -1574,7 +1574,7 @@ a {
 
 @media (max-width: 1024px) {
   :root {
-    --header-h: 72px;
+    --header-h: 60px;
   }
 
   .footer__grid {
@@ -1671,7 +1671,7 @@ a {
 
 @media (max-width: 640px) {
   :root {
-    --header-h: 64px;
+    --header-h: 54px;
   }
 
   .container {
@@ -1951,7 +1951,7 @@ a {
   }
 
   .footer {
-    padding-top: 110px;
+    padding-top: 64px;
   }
 
   .footer__grid {

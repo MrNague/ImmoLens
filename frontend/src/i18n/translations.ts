@@ -77,11 +77,11 @@ const de = {
     addressError: 'Bitte geben Sie eine Adresse oder einen Ort ein.',
     addressUnknown: 'Ort nicht erkannt – es wird der bundesweite Durchschnitt verwendet.',
     region: 'Region',
-    horizon: 'Prognose für',
+    horizon: 'Prognosejahr',
+    projectedNote: (date: string) => `Heutiger Wert, fortgeschrieben ab Datenstand ${date}`,
     horizonOption: (year: number, years: number) => `${year} (in ${years} ${years === 1 ? 'Jahr' : 'Jahren'})`,
     forecastTitle: (year: number) => `Prognose ${year}`,
-    forecastRate: (rate: string) => `Trend ≈ ${rate} p. a., jährlich abgeschwächt`,
-    forecastNone: 'Für eine Prognose sind mindestens zwölf Monate Daten nötig.',
+    forecastRate: (rate: string, longRun: string) => `Trend ≈ ${rate} p. a. nach Datenstand, langfristig ${longRun} p. a.`,
     forecastAria: 'Wertverlauf mit Prognose und Unsicherheitsbereich',
     type: 'Immobilientyp',
     typeShort: 'Typ',
@@ -116,7 +116,7 @@ const de = {
     noGrowth: 'Datenzeitraum zu kurz für einen Jahrestrend',
     warnings: {
       OUTSIDE_TRAINING_RANGE: 'Fläche oder Baujahr liegen außerhalb der Trainingsdaten – die Schätzung ist unsicherer.',
-      VALUATION_AFTER_DATA_PERIOD: (end: string) => `Die Daten reichen bis ${end}; spätere Marktbewegungen sind nicht enthalten.`,
+      VALUATION_AFTER_DATA_PERIOD: (end: string) => `Trainingsdaten bis ${end}; danach ist der Wert mit dem Markttrend fortgeschrieben und unsicherer.`,
     },
   },
 
@@ -139,6 +139,7 @@ const de = {
       station: 'Nähe zum Bahnhof',
     },
     marketFactor: 'Marktentwicklung (Stichtag)',
+    projectionFactor: (date: string) => `Fortschreibung seit ${date}`,
     result: 'Geschätzter Wert',
     factorNote: 'Effekte relativ zu einer Referenzwohnung (85 m², Baujahr um 1990, gepflegt, ohne Extras).',
     valuationDate: 'Bewertungsstichtag',
@@ -147,9 +148,11 @@ const de = {
       value: 'Prognosewert',
       range: 'Spanne (10–90 %)',
       start: (date: string) => `Ausgangswert ${date}`,
-      trend: 'Trend zu Beginn',
-      method: (years: number, damping: string) =>
-        `Fortschreibung des regionalen Jahrestrends der letzten ${years === 1 ? '12 Monate' : `${years} Jahre`}, bei wenigen Verkäufen mit dem Gesamttrend gemischt. Jedes weitere Jahr behält ${damping} des Trends. Die Spanne wächst mit dem Abstand zum Datenstand.`,
+      trend: 'Trend nach Datenstand',
+      longRun: 'Langfristiger Trend',
+      today: 'Heute',
+      method: (years: number, damping: string, longRun: string) =>
+        `Die Daten dienen nur dem Training und der Bewertung des Modells. Danach wird der Wert fortgeschrieben: zuerst mit dem regionalen Jahrestrend ${years === 0 ? '(keiner messbar)' : `der letzten ${years === 1 ? '12 Monate' : `${years} Jahre`}`}, bei wenigen Verkäufen mit dem Gesamttrend gemischt. Jedes Jahr nähert sich der Trend dem langfristigen Wachstum von ${longRun} p. a. (${damping} der Abweichung bleiben). Die Spanne wächst mit dem Abstand zum Datenstand.`,
       caveat: 'Ein Szenario aus vergangenen Preisen, keine Garantie: Zinsen, Konjunktur und Angebot sind nicht modelliert.',
     },
     region: 'Region',
@@ -247,6 +250,8 @@ const de = {
     dataMethod: 'Daten & Methodik',
     note: 'Hinweis',
     noteText: 'Alle Werte basieren derzeit auf synthetischen Daten und stellen keine reale Marktwertermittlung dar.',
+    noteTextPublic: (market: string) =>
+      `Modellschätzungen für ${market}, trainiert auf öffentlichen Verkaufsdaten. Werte nach dem Datenstand sind fortgeschrieben – keine Marktwertermittlung.`,
   },
 }
 
@@ -323,11 +328,11 @@ const en: Dict = {
     addressError: 'Please enter an address or a town.',
     addressUnknown: 'Town not recognised – the national average is used.',
     region: 'Region',
-    horizon: 'Forecast for',
+    horizon: 'Forecast year',
+    projectedNote: (date: string) => `Today's value, carried forward from the data (${date})`,
     horizonOption: (year: number, years: number) => `${year} (in ${years} ${years === 1 ? 'year' : 'years'})`,
     forecastTitle: (year: number) => `Forecast ${year}`,
-    forecastRate: (rate: string) => `Trend ≈ ${rate} p.a., fading each year`,
-    forecastNone: 'A forecast needs at least twelve months of data.',
+    forecastRate: (rate: string, longRun: string) => `Trend ≈ ${rate} p.a. after the data, ${longRun} p.a. in the long run`,
     forecastAria: 'Value over time with forecast and uncertainty range',
     type: 'Property type',
     typeShort: 'Type',
@@ -362,7 +367,7 @@ const en: Dict = {
     noGrowth: 'Data period too short for a yearly trend',
     warnings: {
       OUTSIDE_TRAINING_RANGE: 'Area or year built lie outside the training data – the estimate is less certain.',
-      VALUATION_AFTER_DATA_PERIOD: (end: string) => `The data ends in ${end}; later market movements are not included.`,
+      VALUATION_AFTER_DATA_PERIOD: (end: string) => `Training data ends in ${end}; after that the value follows the market trend and is less certain.`,
     },
   },
 
@@ -384,6 +389,7 @@ const en: Dict = {
       station: 'Distance to station',
     },
     marketFactor: 'Market trend (valuation date)',
+    projectionFactor: (date: string) => `Carried forward since ${date}`,
     result: 'Estimated value',
     factorNote: 'Effects relative to a reference flat (85 m², built around 1990, well kept, no extras).',
     valuationDate: 'Valuation date',
@@ -392,9 +398,11 @@ const en: Dict = {
       value: 'Forecast value',
       range: 'Range (10–90 %)',
       start: (date: string) => `Starting value ${date}`,
-      trend: 'Trend at the start',
-      method: (years: number, damping: string) =>
-        `Extends the region's annual trend over the last ${years === 1 ? '12 months' : `${years} years`}, blended with the overall trend where there are few sales. Each further year keeps ${damping} of the trend. The range widens with the distance from the data.`,
+      trend: 'Trend after the data',
+      longRun: 'Long-run trend',
+      today: 'Today',
+      method: (years: number, damping: string, longRun: string) =>
+        `The data only trains and evaluates the model. After it the value is carried forward: first with the region's annual trend ${years === 0 ? '(none measurable)' : `over the last ${years === 1 ? '12 months' : `${years} years`}`}, blended with the overall trend where there are few sales. Each year the trend moves towards long-run growth of ${longRun} p.a. (${damping} of the gap remains). The range widens with the distance from the data.`,
       caveat: 'A scenario based on past prices, not a guarantee: interest rates, the economy and supply are not modelled.',
     },
     region: 'Region',
@@ -489,6 +497,8 @@ const en: Dict = {
     dataMethod: 'Data & methodology',
     note: 'Note',
     noteText: 'All values are currently based on synthetic data and are not a real market valuation.',
+    noteTextPublic: (market: string) =>
+      `Model estimates for ${market}, trained on public sales data. Values after the data are carried forward – not a market valuation.`,
   },
 }
 

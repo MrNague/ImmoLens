@@ -16,8 +16,11 @@ import type { Condition, DataErrorCode, EstimateResult, MarketSnapshot, Property
 import { DataSourceError } from '../data/contract'
 import {
   FORECAST_DAMPING,
-  FORECAST_MAX_YEARS,
+  FORECAST_LAST_YEAR,
+  LONG_RUN_GROWTH,
   forecast,
+  forecastAt,
+  projectedFrom,
   marketTrend,
   matchRegion,
   periodEnd,
@@ -49,7 +52,7 @@ type ErrorField = 'address' | 'area' | 'rooms' | 'yearBuilt' | 'floor' | 'statio
 type Errors = Partial<Record<ErrorField, true>>
 
 const CURRENT_YEAR = new Date().getFullYear()
-const DEFAULT_HORIZON = 3
+const DEFAULT_TARGET_YEAR = Math.min(CURRENT_YEAR + 5, FORECAST_LAST_YEAR)
 
 /** Name of the listed region an address belongs to (trained markets pick from a list). */
 function regionName(market: MarketSnapshot, address: string): string {
@@ -135,10 +138,12 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
     const state = toForm(initialInput)
     return pickList ? { ...state, address: regionName(market, state.address) } : state
   })
-  const [horizon, setHorizon] = useState(DEFAULT_HORIZON)
-  const lastYear = periodEnd(market).getFullYear()
-  const horizonOptions = Object.fromEntries(
-    Array.from({ length: FORECAST_MAX_YEARS }, (_, i) => [String(i + 1), t.estimate.horizonOption(lastYear + i + 1, i + 1)]),
+  const [targetYear, setTargetYear] = useState(DEFAULT_TARGET_YEAR)
+  const yearOptions = Object.fromEntries(
+    Array.from({ length: Math.max(1, FORECAST_LAST_YEAR - CURRENT_YEAR) }, (_, i) => {
+      const year = CURRENT_YEAR + i + 1
+      return [String(year), t.estimate.horizonOption(year, i + 1)]
+    }),
   )
   const [errors, setErrors] = useState<Errors>({})
   const [moreOpen, setMoreOpen] = useState(false)
@@ -266,7 +271,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
             </div>
 
             <Field label={t.estimate.horizon} id="horizon" className="field--full">
-              <Select id="horizon" value={String(horizon)} onChange={(v) => setHorizon(Number(v))} options={horizonOptions} />
+              <Select id="horizon" value={String(targetYear)} onChange={(v) => setTargetYear(Number(v))} options={yearOptions} />
             </Field>
 
             <div className={`more${moreOpen ? ' more--open' : ''}`}>
@@ -304,7 +309,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
           </form>
 
           {result ? (
-            <Results result={result} input={input} market={market} horizon={horizon} />
+            <Results result={result} input={input} market={market} targetYear={targetYear} />
           ) : (
             <div className="results">
               <section className="card data-status" role="status">
@@ -318,18 +323,19 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   )
 }
 
-function Results({ result, input, market, horizon }: { result: EstimateResult; input: PropertyInput; market: MarketSnapshot; horizon: number }) {
+function Results({ result, input, market, targetYear }: { result: EstimateResult; input: PropertyInput; market: MarketSnapshot; targetYear: number }) {
   const { t, f } = useI18n()
   const metrics = market.metrics
   const date = new Date(result.valuationDate)
   const growth = regionalGrowth(market, result.region, date)
   const series = valueSeries(market, result.region, result.price, date).slice(-60)
+  const seriesProjected = projectedFrom(series)
   const region = regionLabel(result.region.name, t)
   const range = `${f.price(result.low)} – ${f.price(result.high)}`
   const trend = growth === null ? t.estimate.noGrowth : t.estimate.trend[marketTrend(growth.rate)]
   const notes = [
     result.warnings.includes('OUTSIDE_TRAINING_RANGE') && t.estimate.warnings.OUTSIDE_TRAINING_RANGE,
-    result.warnings.includes('VALUATION_AFTER_DATA_PERIOD') &&
+    (result.projection || result.warnings.includes('VALUATION_AFTER_DATA_PERIOD')) &&
       t.estimate.warnings.VALUATION_AFTER_DATA_PERIOD(f.monthYear(periodEnd(market))),
   ].filter((x): x is string => Boolean(x))
 
@@ -355,12 +361,13 @@ function Results({ result, input, market, horizon }: { result: EstimateResult; i
           <div>
             <p className="result-hero__value">≈ {f.price(result.price)}</p>
             <p className="result-hero__sub">≈ {f.perM2(result.pricePerM2)}</p>
+            {result.projection && <p className="fd-note">{t.estimate.projectedNote(f.monthYear(result.projection.from))}</p>}
           </div>
         </div>
         <HouseArt />
       </FocusCard>
 
-      <ForecastCard result={result} horizon={horizon} />
+      <ForecastCard result={result} targetYear={targetYear} />
 
       <div className="metric-row">
         <FocusCard
@@ -420,6 +427,7 @@ function Results({ result, input, market, horizon }: { result: EstimateResult; i
             showYAxis={false}
             showGrid={false}
             smooth
+            forecastFrom={seriesProjected}
             activeIndex={series.length - 1}
           />
         </div>
@@ -445,46 +453,45 @@ interface ForecastChart {
   xTicks: { index: number; label: string }[]
 }
 
-/** Last two years of data, then the forecast up to `years`, with its range. */
-function forecastChart(market: MarketSnapshot, result: EstimateResult, fc: Forecast, years: number): ForecastChart {
+/** Last two years of data, then the forecast up to `until`, with its range. */
+function forecastChart(market: MarketSnapshot, result: EstimateResult, fc: Forecast, until: Date): ForecastChart {
   const history = valueSeries(market, result.region, fc.startValue, fc.start).slice(-24)
-  const ahead = fc.points.slice(0, years * 12)
-  const startRange = { low: (fc.startValue * result.low) / result.price, high: (fc.startValue * result.high) / result.price }
+  const target = forecastAt(fc, until)
+  const ahead = fc.points.slice(0, fc.points.indexOf(target) + 1)
   const points = [...history, ...ahead]
+  const years = points.length / 12
+  const every = years > 24 ? 10 : years > 10 ? 5 : 1
   return {
     points,
-    band: [...history.map((_, i) => (i === history.length - 1 ? startRange : null)), ...ahead.map(({ low, high }) => ({ low, high }))],
+    band: [
+      ...history.map((_, i) => (i === history.length - 1 ? { low: fc.startLow, high: fc.startHigh } : null)),
+      ...ahead.map(({ low, high }) => ({ low, high })),
+    ],
     forecastFrom: history.length,
     xTicks: points
       .map((p, index) => ({ index, date: p.date }))
-      .filter(({ date }) => date.getMonth() === 0)
+      .filter(({ date }) => date.getMonth() === 0 && date.getFullYear() % every === 0)
       .map(({ index, date }) => ({ index, label: String(date.getFullYear()) })),
   }
 }
 
-function ForecastCard({ result, horizon }: { result: EstimateResult; horizon: number }) {
+/** Same month as today in the target year. */
+function targetDate(year: number): Date {
+  return new Date(year, new Date().getMonth(), 1)
+}
+
+function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYear: number }) {
   const { t, f } = useI18n()
   const { market } = useMarket()
-  const fc = forecast(market, result.region, result, new Date(result.valuationDate))
-  if (!fc) {
-    return (
-      <section className="card forecast">
-        <h2 className="card__title card__title--icon">
-          <IconTrend size={24} /> {t.estimate.horizon}
-        </h2>
-        <p className="fd-note">{t.estimate.forecastNone}</p>
-      </section>
-    )
-  }
-  const target = fc.years[horizon - 1]
-  const year = target.date.getFullYear()
-  const chart = forecastChart(market, result, fc, horizon)
+  const fc = forecast(market, result)
+  const target = forecastAt(fc, targetDate(targetYear))
+  const chart = forecastChart(market, result, fc, targetDate(targetYear))
   const range = `${f.price(target.low)} – ${f.price(target.high)}`
 
   return (
     <FocusCard
       className="card card--tint forecast"
-      title={t.estimate.forecastTitle(year)}
+      title={t.estimate.forecastTitle(targetYear)}
       headline={
         <>
           <p className="fd-big">≈ {f.price(target.value)}</p>
@@ -496,11 +503,11 @@ function ForecastCard({ result, horizon }: { result: EstimateResult; horizon: nu
       <div className="forecast__head">
         <div>
           <h2 className="card__title card__title--icon">
-            <IconTrend size={24} /> {t.estimate.forecastTitle(year)}
+            <IconTrend size={24} /> {t.estimate.forecastTitle(targetYear)}
           </h2>
           <p className="forecast__value">≈ {f.price(target.value)}</p>
           <p className="forecast__sub">{range}</p>
-          <p className="fd-note">{t.estimate.forecastRate(f.percent(fc.rate))}</p>
+          <p className="fd-note">{t.estimate.forecastRate(f.percent(fc.rate), f.percent(LONG_RUN_GROWTH))}</p>
         </div>
         <div className="forecast__chart">
           <LineChart
@@ -521,11 +528,19 @@ function ForecastCard({ result, horizon }: { result: EstimateResult; horizon: nu
   )
 }
 
+/** Today, the next five years, then every five years up to FORECAST_LAST_YEAR. */
+function milestoneYears(): number[] {
+  const years = new Set<number>()
+  for (let i = 1; i <= 5; i++) years.add(CURRENT_YEAR + i)
+  for (let y = Math.ceil((CURRENT_YEAR + 6) / 5) * 5; y <= FORECAST_LAST_YEAR; y += 5) years.add(y)
+  return [...years].filter((y) => y <= FORECAST_LAST_YEAR).sort((a, b) => a - b)
+}
+
 function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }) {
   const { t, f } = useI18n()
   const { market } = useMarket()
   const pct = usePlainPercent()
-  const chart = forecastChart(market, result, fc, FORECAST_MAX_YEARS)
+  const chart = forecastChart(market, result, fc, targetDate(FORECAST_LAST_YEAR))
   return (
     <>
       <LineChart
@@ -541,6 +556,7 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
       <div className="fd-stats">
         <Stat label={t.focus.forecast.start(f.monthYear(fc.start))} value={`≈ ${f.price(fc.startValue)}`} />
         <Stat label={t.focus.forecast.trend} value={`${f.percent(fc.rate)} p. a.`} />
+        <Stat label={t.focus.forecast.longRun} value={`${f.percent(LONG_RUN_GROWTH)} p. a.`} />
       </div>
       <table className="fd-table">
         <thead>
@@ -551,18 +567,28 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
           </tr>
         </thead>
         <tbody>
-          {fc.years.map((p) => (
-            <tr key={p.date.getFullYear()}>
-              <td>{p.date.getFullYear()}</td>
-              <td>≈ {f.price(p.value)}</td>
-              <td>
-                {f.price(p.low)} – {f.price(p.high)}
-              </td>
-            </tr>
-          ))}
+          <tr>
+            <td>{t.focus.forecast.today}</td>
+            <td>≈ {f.price(result.price)}</td>
+            <td>
+              {f.price(result.low)} – {f.price(result.high)}
+            </td>
+          </tr>
+          {milestoneYears().map((year) => {
+            const p = forecastAt(fc, targetDate(year))
+            return (
+              <tr key={year}>
+                <td>{year}</td>
+                <td>≈ {f.price(p.value)}</td>
+                <td>
+                  {f.price(p.low)} – {f.price(p.high)}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
-      <p className="fd-note">{t.focus.forecast.method(fc.dataYears, pct(FORECAST_DAMPING))}</p>
+      <p className="fd-note">{t.focus.forecast.method(fc.dataYears, pct(FORECAST_DAMPING), pct(LONG_RUN_GROWTH))}</p>
       <p className="fd-note">{t.focus.forecast.caveat}</p>
       <DataNote />
     </>
@@ -596,6 +622,9 @@ function PriceDetail({ result, input }: { result: EstimateResult; input: Propert
       .filter((x) => Math.abs(x.factor - 1) > 0.0005)
       .map((x) => ({ key: x.key as string, label: t.focus.factors[x.key], factor: x.factor })),
     { key: 'market', label: t.focus.marketFactor, factor: marketIndex },
+    ...(result.projection
+      ? [{ key: 'projection', label: t.focus.projectionFactor(f.monthYear(result.projection.from)), factor: result.projection.factor }]
+      : []),
   ]
 
   return (
@@ -736,6 +765,7 @@ function MarketDetail({ result, input }: { result: EstimateResult; input: Proper
         xTicks={xTicks}
         formatY={f.price}
         smooth
+        forecastFrom={projectedFrom(series)}
         activeIndex={series.length - 1}
         height={230}
       />

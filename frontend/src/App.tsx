@@ -132,7 +132,7 @@ export default function App() {
           />
         )}
       </main>
-      <Footer />
+      <Footer market={marketData?.market ?? null} />
     </I18nContext.Provider>
   )
 }

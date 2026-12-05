@@ -11,7 +11,7 @@ export const REPO_URL = 'https://github.com/MrNague/ImmoLens'
 export function Logo() {
   return (
     <span className="brand">
-      <IconHome size={30} className="brand__icon" />
+      <IconHome size={24} className="brand__icon" />
       <span className="brand__text">
         Immo<span className="brand__accent">Lens</span>
       </span>
