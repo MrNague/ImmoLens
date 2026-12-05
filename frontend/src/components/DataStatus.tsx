@@ -44,7 +44,8 @@ export default function DataStatus({ state, sourceKind, onRetry }: DataStatusPro
             <div>
               <h2>{t.data.errorTitle}</h2>
               <p>{t.data.errors[state.error]}</p>
-              {sourceKind === 'api' && <p className="data-status__hint">{t.data.apiHint}</p>}
+              {/* Developer hint only; visitors get the error text and the retry button. */}
+              {import.meta.env.DEV && sourceKind === 'api' && <p className="data-status__hint">{t.data.apiHint}</p>}
               <button type="button" className="btn btn--primary" onClick={onRetry}>
                 {t.data.retry}
               </button>

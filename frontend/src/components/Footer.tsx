@@ -1,10 +1,8 @@
-import { Logo, REPO_URL } from './Header'
-import { IconInfo } from './Icons'
+import { Logo } from './Header'
 import { PAGES } from '../routes'
 import { regionLabel, useI18n } from '../i18n/context'
 import type { MarketSnapshot } from '../data/contract'
 
-const PORTFOLIO_URL = 'https://portfolio.naguepc.de'
 const YEAR = new Date().getFullYear()
 
 /** `market` is null until the snapshot has loaded (the note then keeps the synthetic text). */
@@ -20,7 +18,7 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
             <a href="#/uebersicht" className="brand-link" aria-label={t.homeAria}>
               <Logo />
             </a>
-            {!publicData && <p className="footer__tagline">{t.footer.tagline}</p>}
+            <p className="footer__tagline">{publicData ? t.footer.taglinePublic : t.footer.tagline}</p>
           </div>
 
           <nav className="footer__col" aria-label={t.footer.navAria}>
@@ -34,35 +32,14 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
             </ul>
           </nav>
 
-          <div className="footer__col">
-            <p className="footer__heading">{t.footer.project}</p>
-            <ul>
-              <li>
-                <a href={REPO_URL} target="_blank" rel="noreferrer">
-                  {t.footer.repo}
-                </a>
-              </li>
-              <li>
-                <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer">
-                  {t.footer.portfolio}
-                </a>
-              </li>
-              <li>
-                <a href="#/methodik">{t.footer.dataMethod}</a>
-              </li>
-            </ul>
-          </div>
-
           <div className="footer__col footer__note">
-            <p className="footer__heading">
-              <IconInfo size={18} /> {t.footer.note}
-            </p>
+            <p className="footer__heading">{t.footer.note}</p>
             <p>{publicData ? t.footer.noteTextPublic(regionLabel(market.national.name, t)) : t.footer.noteText}</p>
           </div>
         </div>
 
         <div className="footer__bottom">
-          <span>© {YEAR} ImmoLens · Pascal Nague</span>
+          <span>© {YEAR} ImmoLens</span>
         </div>
       </div>
     </footer>
