@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { IconClose, IconHome, IconMenu, IconMoon, IconSun } from './Icons'
+import { IconBars, IconClose, IconHome, IconMenu, IconMoon, IconSun } from './Icons'
 import { PAGES } from '../routes'
 import type { PageId } from '../routes'
 import { useI18n } from '../i18n/context'
 import type { Lang } from '../i18n/translations'
 import type { Theme } from '../theme'
+
+export const REPO_URL = 'https://github.com/MrNague/ImmoLens'
 
 export function Logo() {
   return (
@@ -30,16 +32,17 @@ export default function Header({ page, theme, onToggleTheme }: HeaderProps) {
   // Menu state is tied to the page it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<PageId | null>(null)
   const open = openOn === page
+  const [scrolled, setScrolled] = useState(false)
 
-  // Any navigation (links, back button, typed URL) closes the menu.
   useEffect(() => {
-    const close = () => setOpenOn(null)
-    window.addEventListener('hashchange', close)
-    return () => window.removeEventListener('hashchange', close)
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   return (
-    <header className="topbar">
+    <header className={`topbar${scrolled || open ? ' topbar--solid' : ''}`}>
       <div className="container topbar__inner">
         <a href="#/uebersicht" className="brand-link" aria-label={t.homeAria}>
           <Logo />
@@ -79,11 +82,10 @@ export default function Header({ page, theme, onToggleTheme }: HeaderProps) {
             {theme === 'dark' ? <IconSun size={20} /> : <IconMoon size={20} />}
           </button>
 
-          {page !== 'estimate' && (
-            <a className="btn btn--primary topbar__cta" href="#/schaetzung">
-              {t.startValuation}
-            </a>
-          )}
+          <a className="btn btn--primary btn--pill topbar__cta" href={REPO_URL} target="_blank" rel="noreferrer">
+            <IconBars size={18} />
+            {t.project}
+          </a>
 
           <button
             type="button"
@@ -102,16 +104,13 @@ export default function Header({ page, theme, onToggleTheme }: HeaderProps) {
         <nav id="mobile-nav" className="mobile-nav" aria-label={t.mainNav}>
           <div className="container">
             {PAGES.map((p) => (
-              <a
-                key={p.id}
-                href={`#/${p.slug}`}
-                className="mobile-nav__link"
-                aria-current={p.id === page ? 'page' : undefined}
-                onClick={() => setOpenOn(null)}
-              >
+              <a key={p.id} href={`#/${p.slug}`} className="mobile-nav__link" aria-current={p.id === page ? 'page' : undefined}>
                 {t.nav[p.id]}
               </a>
             ))}
+            <a className="mobile-nav__link mobile-nav__link--muted" href={REPO_URL} target="_blank" rel="noreferrer">
+              {t.projectOnGithub}
+            </a>
           </div>
         </nav>
       )}

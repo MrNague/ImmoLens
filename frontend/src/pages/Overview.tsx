@@ -59,6 +59,7 @@ function OverviewContent({ entry, isExample }: { entry: HistoryEntry; isExample:
   return (
     <>
       <Hero
+        accentBar
         title={t.overview.title}
         subtitle={
           <>
