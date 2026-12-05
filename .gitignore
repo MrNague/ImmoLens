@@ -49,6 +49,7 @@ data/public/
 data/public/*
 !data/public/kc_house_data.csv
 !data/public/kc_house_listings.csv
+!data/public/fhfa_king_county.csv
 !data/public/README.md
 !modelle/
 modelle/*

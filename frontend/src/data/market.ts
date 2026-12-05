@@ -82,7 +82,7 @@ export function periodEnd(market: MarketSnapshot): Date {
 export interface SeriesPoint {
   date: Date
   value: number
-  /** After the end of the data: carried forward by the trend model, not observed. */
+  /** After the data and the observed index: from the trend model, not observed. */
   projected: boolean
 }
 
@@ -92,7 +92,7 @@ export interface SeriesPoint {
  */
 export function valueSeries(market: MarketSnapshot, region: MarketRegion, price: number, date: Date): SeriesPoint[] {
   const now = Math.max(0, monthOffset(market, date))
-  const last = indexLength(market) - 1
+  const last = knownLast(market)
   const anchor = marketLevel(market, region, now)
   const points: SeriesPoint[] = []
   for (let m = 0; m <= now; m++) {
@@ -148,49 +148,99 @@ export function deriveWarnings(market: MarketSnapshot, matched: boolean, date: D
   return warnings
 }
 
-/* ---------- trend model: from the end of the data to 2050 ---------- */
+/* ---------- after the data: observed index, then trend model to 2050 ---------- */
 
 /**
- * The data only trains and evaluates the model; values for today and later years are
- * carried forward from the last month of data by this trend model:
+ * The sales data only trains and evaluates the model. After its last month the value
+ * follows, in this order:
  *
- *   growth(t) = longRun + (recent − longRun) · DAMPING^t      (t in years after the data)
+ * 1. the observed house price index of the region (`region.observed`), when the bundle
+ *    has one, up to `priceIndex.observedUntil`;
+ * 2. the trend model, up to FORECAST_LAST_YEAR:
  *
- * `recent` is the region's year-over-year trend, blended with the national one by listing
- * count; it fades towards LONG_RUN_GROWTH, so far horizons follow the long-run rate.
+ *      growth(t) = longRun + (recent − longRun) · DAMPING^t     (t in years after the known period)
+ *
+ *    `recent` is the region's compound annual growth over the last (up to) five known
+ *    years, blended with the whole market's; it fades towards `longRun`, which is
+ *    measured from the price index (or LONG_RUN_GROWTH without one).
  */
 export const FORECAST_DAMPING = 0.85
-/** Long-run annual price growth (nominal) the trend fades towards. An assumption until the data spans decades. */
+/** Long-run annual growth when no price index measures it. */
 export const LONG_RUN_GROWTH = 0.03
-/** Uncertainty of the long-run rate itself (one standard deviation, per year). */
-const LONG_RUN_SD = 0.01
-/** Annual price volatility around the trend. */
-const VOLATILITY = 0.05
-/** Regions with this many listings get half their own trend, half the national one. */
+/** Without a price index: uncertainty of the long-run rate and annual volatility. */
+const DEFAULT_LONG_RUN_SD = 0.01
+const DEFAULT_VOLATILITY = 0.05
+/** How far one property can drift from its region's price index (log, one standard deviation). */
+const OBSERVED_SD = 0.04
+/** Regions with this many listings get half their own trend, half the market's (no index). */
 const SHRINK = 300
+/** Weight of a region's own trend when it has its own price index. */
+const INDEXED_WEIGHT = 0.8
 /** 10 % / 90 % quantile of a normal distribution, matching the 10–90 % price range. */
 const Z80 = 1.2816
 /** Last year the app forecasts. */
 export const FORECAST_LAST_YEAR = 2050
 
+export interface LongRun {
+  growth: number
+  growthSd: number
+  volatility: number
+  /** Years the growth was measured over; null when it is the built-in assumption. */
+  measured: { fromYear: number; toYear: number } | null
+}
+
+export function longRun(market: MarketSnapshot): LongRun {
+  const index = market.priceIndex
+  if (!index) return { growth: LONG_RUN_GROWTH, growthSd: DEFAULT_LONG_RUN_SD, volatility: DEFAULT_VOLATILITY, measured: null }
+  const { growth, growthSd, volatility, fromYear, toYear } = index.longRun
+  return { growth, growthSd, volatility, measured: { fromYear, toYear } }
+}
+
+function observedOf(market: MarketSnapshot, region: MarketRegion): number[] {
+  return region.observed ?? market.national.observed ?? []
+}
+
+/** Offset of the last month whose price level is known (data, then observed index). */
+function knownLast(market: MarketSnapshot): number {
+  return indexLength(market) - 1 + (market.national.observed?.length ?? 0)
+}
+
+/** Last month with a known price level: end of the data or of the observed index. */
+export function knownEnd(market: MarketSnapshot): Date {
+  return monthDate(market, knownLast(market))
+}
+
+/** Price level at a known month (inside the data or the observed index). */
+function knownLevel(market: MarketSnapshot, region: MarketRegion, offset: number): number {
+  const last = indexLength(market) - 1
+  if (offset <= last) return region.index[Math.max(0, offset)]
+  const observed = observedOf(market, region)
+  return region.index[last] * observed[Math.min(offset - last, observed.length) - 1]
+}
+
 interface Trend {
-  /** Log growth per year right after the data. */
+  /** Log growth per year right after the known period. */
   recent: number
   /** Uncertainty of `recent` (log, per year). */
   spread: number
-  /** Whole years of data the recent trend is measured over (0: none, long-run only). */
-  dataYears: number
+  /** Whole years the recent trend is measured over (0: none, long-run only). */
+  years: number
+}
+
+/** Compound annual log growth over the last (up to) five known years. */
+function knownGrowth(market: MarketSnapshot, region: MarketRegion): { log: number; years: number } | null {
+  const end = knownLast(market)
+  const years = Math.min(5, Math.floor(end / 12))
+  if (years < 1) return null
+  return { log: Math.log(knownLevel(market, region, end) / knownLevel(market, region, end - years * 12)) / years, years }
 }
 
 /** Spread of the regional trends, used as the uncertainty of one region's trend. */
 const trendSpread = new WeakMap<MarketSnapshot, number>()
-function spreadOf(market: MarketSnapshot, end: Date): number {
+function spreadOf(market: MarketSnapshot): number {
   const cached = trendSpread.get(market)
   if (cached !== undefined) return cached
-  const rates = market.regions
-    .map((r) => regionalGrowth(market, r, end))
-    .filter((g): g is Growth => g !== null)
-    .map((g) => Math.log1p(g.rate))
+  const rates = market.regions.map((r) => knownGrowth(market, r)).filter((g) => g !== null).map((g) => g.log)
   const mean = rates.reduce((a, b) => a + b, 0) / Math.max(1, rates.length)
   const sd = rates.length > 1 ? Math.sqrt(rates.reduce((a, b) => a + (b - mean) ** 2, 0) / (rates.length - 1)) : 0.03
   trendSpread.set(market, sd)
@@ -201,18 +251,18 @@ const trends = new WeakMap<MarketRegion, Trend>()
 function trendOf(market: MarketSnapshot, region: MarketRegion): Trend {
   const cached = trends.get(region)
   if (cached) return cached
-  const end = periodEnd(market)
-  const own = regionalGrowth(market, region, end)
-  const national = regionalGrowth(market, market.national, end)
+  const own = knownGrowth(market, region)
+  const whole = knownGrowth(market, market.national)
   let trend: Trend
-  if (!own || !national) {
-    trend = { recent: Math.log1p(LONG_RUN_GROWTH), spread: 0.03, dataYears: 0 }
+  if (!own || !whole) {
+    trend = { recent: Math.log1p(longRun(market).growth), spread: 0.03, years: 0 }
   } else {
-    const weight = region === market.national ? 1 : region.listings / (region.listings + SHRINK)
+    const weight =
+      region === market.national ? 1 : region.observed ? INDEXED_WEIGHT : region.listings / (region.listings + SHRINK)
     trend = {
-      recent: weight * Math.log1p(own.rate) + (1 - weight) * Math.log1p(national.rate),
-      spread: spreadOf(market, end) * Math.sqrt(1 - weight),
-      dataYears: own.years,
+      recent: weight * own.log + (1 - weight) * whole.log,
+      spread: spreadOf(market) * Math.sqrt(1 - weight),
+      years: own.years,
     }
   }
   trends.set(region, trend)
@@ -221,21 +271,33 @@ function trendOf(market: MarketSnapshot, region: MarketRegion): Trend {
 
 const DECAY = -Math.log(FORECAST_DAMPING)
 
-/** Log growth and its uncertainty `t` years after the last month of data. */
-function growth(trend: Trend, t: number): { log: number; sigma: number } {
-  const longRun = Math.log1p(LONG_RUN_GROWTH)
+/** Log growth and its uncertainty `t` years after the known period. */
+function growth(market: MarketSnapshot, trend: Trend, t: number): { log: number; sigma: number } {
+  const lr = longRun(market)
+  const target = Math.log1p(lr.growth)
   const faded = (1 - Math.exp(-DECAY * t)) / DECAY
   return {
-    log: longRun * t + (trend.recent - longRun) * faded,
-    sigma: Math.sqrt(t * VOLATILITY ** 2 + (trend.spread * faded) ** 2 + (LONG_RUN_SD * t) ** 2),
+    log: target * t + (trend.recent - target) * faded,
+    sigma: Math.sqrt(t * lr.volatility ** 2 + (trend.spread * faded) ** 2 + (lr.growthSd * t) ** 2),
   }
 }
 
-/** Price level of a region at a month offset: the index inside the data, the trend model after it. */
+/** Price level of a region at a month offset: data, observed index, then the trend model. */
 export function marketLevel(market: MarketSnapshot, region: MarketRegion, offset: number): number {
+  const known = knownLast(market)
+  if (offset <= known) return knownLevel(market, region, offset)
+  return knownLevel(market, region, known) * Math.exp(growth(market, trendOf(market, region), (offset - known) / 12).log)
+}
+
+/** Uncertainty (log, one standard deviation) added after the data at a month offset. */
+function sigmaAt(market: MarketSnapshot, region: MarketRegion, offset: number): number {
   const last = indexLength(market) - 1
-  if (offset <= last) return region.index[Math.max(0, offset)]
-  return region.index[last] * Math.exp(growth(trendOf(market, region), (offset - last) / 12).log)
+  if (offset <= last) return 0
+  const indexed = observedOf(market, region).length > 0 ? OBSERVED_SD : 0
+  const known = knownLast(market)
+  if (offset <= known) return indexed
+  const { sigma } = growth(market, trendOf(market, region), (offset - known) / 12)
+  return Math.sqrt(indexed ** 2 + sigma ** 2)
 }
 
 export interface Projection {
@@ -251,14 +313,15 @@ export interface Projection {
 
 /**
  * Carries an estimate made at the end of the data forward to its valuation date: the
- * price follows the trend, the range widens with the distance. Unchanged inside the data.
+ * price follows the observed index and then the trend, the range widens with the
+ * distance. Unchanged inside the data.
  */
 export function projectToDate(market: MarketSnapshot, result: EstimateResult): EstimateResult {
   const last = indexLength(market) - 1
-  const months = monthOffset(market, new Date(result.valuationDate)) - last
-  if (months <= 0) return { ...result, projection: null }
-  const { log, sigma } = growth(trendOf(market, result.region), months / 12)
-  const factor = Math.exp(log)
+  const offset = monthOffset(market, new Date(result.valuationDate))
+  if (offset <= last) return { ...result, projection: null }
+  const factor = marketLevel(market, result.region, offset) / result.region.index[last]
+  const sigma = sigmaAt(market, result.region, offset)
   return {
     ...result,
     price: result.price * factor,
@@ -274,19 +337,23 @@ export interface ForecastPoint {
   value: number
   low: number
   high: number
+  /** After the observed index: from the trend model. */
+  projected: boolean
 }
 
 export interface Forecast {
-  /** Last month with data; the forecast starts here. */
+  /** Last month of sales data. */
   start: Date
   /** Estimate at `start`. */
   startValue: number
   startLow: number
   startHigh: number
-  /** Trend right after the data (annual rate). */
+  /** Last month with a known price level (end of the observed index, or `start`). */
+  knownUntil: Date
+  /** Trend right after the known period (annual rate). */
   rate: number
-  /** Whole years of data behind `rate` (0: only the long-run rate). */
-  dataYears: number
+  /** Whole years behind `rate` (0: only the long-run rate). */
+  rateYears: number
   /** Monthly points from the month after `start` to December FORECAST_LAST_YEAR. */
   points: ForecastPoint[]
 }
@@ -294,25 +361,29 @@ export interface Forecast {
 /** Value of the property for every month from the end of the data to FORECAST_LAST_YEAR. */
 export function forecast(market: MarketSnapshot, result: EstimateResult): Forecast {
   const last = indexLength(market) - 1
+  const known = knownLast(market)
   const start = periodEnd(market)
-  const trend = trendOf(market, result.region)
+  const region = result.region
+  const trend = trendOf(market, region)
   // Estimate at the end of the data (results inside the data period are moved to its end).
   const back = result.projection
     ? { price: result.projection.dataPrice, low: result.projection.dataLow, high: result.projection.dataHigh }
     : (() => {
-        const ratio = result.region.index[last] / result.region.index[monthIndex(market, new Date(result.valuationDate))]
+        const ratio = region.index[last] / region.index[monthIndex(market, new Date(result.valuationDate))]
         return { price: result.price * ratio, low: result.low * ratio, high: result.high * ratio }
       })()
   const months = (FORECAST_LAST_YEAR - start.getFullYear()) * 12 + 11 - start.getMonth()
   const points: ForecastPoint[] = []
   for (let m = 1; m <= months; m++) {
-    const { log, sigma } = growth(trend, m / 12)
-    const factor = Math.exp(log)
+    const offset = last + m
+    const factor = marketLevel(market, region, offset) / region.index[last]
+    const sigma = sigmaAt(market, region, offset)
     points.push({
-      date: monthDate(market, last + m),
+      date: monthDate(market, offset),
       value: back.price * factor,
       low: back.low * factor * Math.exp(-Z80 * sigma),
       high: back.high * factor * Math.exp(Z80 * sigma),
+      projected: offset > known,
     })
   }
   return {
@@ -320,8 +391,9 @@ export function forecast(market: MarketSnapshot, result: EstimateResult): Foreca
     startValue: back.price,
     startLow: back.low,
     startHigh: back.high,
+    knownUntil: monthDate(market, known),
     rate: Math.expm1(trend.recent),
-    dataYears: trend.dataYears,
+    rateYears: trend.years,
     points,
   }
 }

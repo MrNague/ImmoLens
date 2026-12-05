@@ -20,6 +20,7 @@ from pathlib import Path
 
 from .contract import DATA_MODES, PRICE_KINDS, load_listings
 from .model import save_bundle, train
+from .price_index import attach, load_index
 
 
 DEFAULT_CSV = "data/synthetic/listings.csv"
@@ -42,6 +43,8 @@ def run(
     min_region_listings=30,
     market_name="Deutschland",
     currency="EUR",
+    price_index=None,
+    price_index_license=None,
 ) -> dict:
     listings, report = load_listings(csv, separator=separator, encoding=encoding, min_rows=min_rows)
     source = {"name": source_name, "license": license_name, "url": source_url, "price_kind": price_kind}
@@ -55,8 +58,13 @@ def run(
         market_name=market_name,
         currency=currency,
     )
+    if price_index:
+        attach(market, load_index(price_index), license_name=price_index_license)
     metadata = save_bundle(model, market, metadata, output_dir)
-    return {"model_id": metadata["model_id"], "load_report": report.as_dict(), "metrics": market["metrics"], "regions": len(market["regions"])}
+    summary = {"model_id": metadata["model_id"], "load_report": report.as_dict(), "metrics": market["metrics"], "regions": len(market["regions"])}
+    if "price_index" in market:
+        summary["price_index"] = {k: v for k, v in market["price_index"].items() if k != "source"}
+    return summary
 
 
 def main() -> None:
@@ -75,6 +83,8 @@ def main() -> None:
     parser.add_argument("--min-region-listings", type=int, default=30)
     parser.add_argument("--market-name", default="Deutschland", help="Label of the fallback (whole market) region")
     parser.add_argument("--currency", default="EUR", help="ISO 4217 code of price_eur values (EUR for German data)")
+    parser.add_argument("--price-index", default=None, help="price-index CSV (adapters/fhfa_hpi.py): observed movement after the data")
+    parser.add_argument("--price-index-license", default=None)
     args = parser.parse_args()
 
     if args.data_mode == "public" and not (args.source_name and args.license_name):
@@ -99,6 +109,8 @@ def main() -> None:
         min_region_listings=args.min_region_listings,
         market_name=args.market_name,
         currency=args.currency.upper(),
+        price_index=args.price_index,
+        price_index_license=args.price_index_license,
     )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     print(f"Bundle saved in: {Path(args.output_dir).resolve()}")

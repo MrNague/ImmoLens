@@ -102,15 +102,19 @@ card goes on to any year up to 2050 (`data/market.ts`):
 - **recent:** the region's compound annual growth over the whole years of data
   (year over year, so seasonal swings cancel out), blended with the national
   trend by listing count (a region with 300 listings gets half of each).
-- **longRun:** 3 % a year (`LONG_RUN_GROWTH`). This is an assumption until a
-  dataset spanning decades lets it be estimated.
+- **Observed index first:** with `--price-index`, training adds each region's
+  monthly price level from a house price index after the sales data
+  (`observed`, relative to the last data month) and long-run statistics
+  (`price_index`). Values follow the index up to its last month, and the trend
+  model starts from there.
+- **longRun:** measured from the index (King County 1995–2025: +5.5 % a year,
+  6.7 % volatility); 3 % (`LONG_RUN_GROWTH`) only without an index.
 - **Range:** the model's 10–90 % range, widened by 5 % annual volatility, by the
   spread of the regional trends and by ±1 % a year of uncertainty on the
   long-run rate.
 
 It is a scenario from past prices. Interest rates, the economy and supply are
-not modelled, and with King County's 13 months the recent trend rests on one
-year.
+not modelled.
 
 ## Pipeline test: King County
 
@@ -120,7 +124,10 @@ only to prove the chain end to end and is not German market data.
 
 ```powershell
 python -m immolens_market.adapters.kc_house
+python -m immolens_market.adapters.fhfa_hpi    # needs the three FHFA files in data/public/fhfa/
 python -m immolens_market.train --csv data/public/kc_house_listings.csv --data-mode public `
+  --price-index data/public/fhfa_king_county.csv `
+  --price-index-license "U.S. government data (FHFA); terms not verified" `
   --currency USD --market-name "King County" --price-kind sale --min-region-listings 50 `
   --source-name "House Sales in King County, USA (Kaggle)" --license "CC0 1.0 (as listed on Kaggle)" `
   --output-dir modelle/market-kc

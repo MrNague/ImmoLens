@@ -39,6 +39,19 @@ export interface MarketRegion {
   medianPerM2: Record<PropertyType, number | null>
   /** Monthly price index from indexStart; ≈ 1.0 at the reference month. */
   index: number[]
+  /**
+   * Observed price level after the data (house price index), relative to the last
+   * month of `index` (1.0), from the month after it to priceIndex.observedUntil.
+   */
+  observed?: number[]
+}
+
+export interface PriceIndexInfo {
+  source: { name: string; url: string | null; license: string | null }
+  /** 'YYYY-MM' of the last observed month. */
+  observedUntil: string
+  /** Growth measured over many years of the index, used beyond the observed period. */
+  longRun: { growth: number; growthSd: number; volatility: number; fromYear: number; toYear: number }
 }
 
 export interface MarketMetrics {
@@ -68,6 +81,8 @@ export interface MarketSnapshot {
   /** Whole-market fallback when an address is not recognised. */
   national: MarketRegion
   regions: MarketRegion[]
+  /** House price index after the data, when the bundle has one. */
+  priceIndex?: PriceIndexInfo | null
 }
 
 export type FactorKey = 'size' | 'type' | 'age' | 'condition' | 'rooms' | 'floor' | 'balcony' | 'garden' | 'station'
