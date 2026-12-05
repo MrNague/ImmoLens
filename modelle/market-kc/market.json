@@ -9,7 +9,7 @@
   "price_kind": "sale"
  },
  "currency": "USD",
- "trained_at": "2026-12-04T22:21:17+00:00",
+ "trained_at": "2026-12-05T03:21:54+00:00",
  "dataset": {
   "size": 21474,
   "cities": 70,
@@ -81,11 +81,11 @@
  },
  "regions": [
   {
-   "id": "zip-98103",
-   "name": "ZIP 98103",
+   "id": "seattle-98103",
+   "name": "Seattle 98103",
    "state": "Washington",
    "aliases": [
-    "zip 98103"
+    "seattle 98103"
    ],
    "plz": [
     "98103"
@@ -113,11 +113,11 @@
    ]
   },
   {
-   "id": "zip-98038",
-   "name": "ZIP 98038",
+   "id": "maple-valley-98038",
+   "name": "Maple Valley 98038",
    "state": "Washington",
    "aliases": [
-    "zip 98038"
+    "maple valley 98038"
    ],
    "plz": [
     "98038"
@@ -145,11 +145,11 @@
    ]
   },
   {
-   "id": "zip-98115",
-   "name": "ZIP 98115",
+   "id": "seattle-98115",
+   "name": "Seattle 98115",
    "state": "Washington",
    "aliases": [
-    "zip 98115"
+    "seattle 98115"
    ],
    "plz": [
     "98115"
@@ -177,11 +177,11 @@
    ]
   },
   {
-   "id": "zip-98052",
-   "name": "ZIP 98052",
+   "id": "redmond-98052",
+   "name": "Redmond 98052",
    "state": "Washington",
    "aliases": [
-    "zip 98052"
+    "redmond 98052"
    ],
    "plz": [
     "98052"
@@ -209,11 +209,11 @@
    ]
   },
   {
-   "id": "zip-98117",
-   "name": "ZIP 98117",
+   "id": "seattle-98117",
+   "name": "Seattle 98117",
    "state": "Washington",
    "aliases": [
-    "zip 98117"
+    "seattle 98117"
    ],
    "plz": [
     "98117"
@@ -241,11 +241,11 @@
    ]
   },
   {
-   "id": "zip-98042",
-   "name": "ZIP 98042",
+   "id": "kent-98042",
+   "name": "Kent 98042",
    "state": "Washington",
    "aliases": [
-    "zip 98042"
+    "kent 98042"
    ],
    "plz": [
     "98042"
@@ -273,11 +273,11 @@
    ]
   },
   {
-   "id": "zip-98034",
-   "name": "ZIP 98034",
+   "id": "kirkland-98034",
+   "name": "Kirkland 98034",
    "state": "Washington",
    "aliases": [
-    "zip 98034"
+    "kirkland 98034"
    ],
    "plz": [
     "98034"
@@ -305,11 +305,11 @@
    ]
   },
   {
-   "id": "zip-98118",
-   "name": "ZIP 98118",
+   "id": "seattle-98118",
+   "name": "Seattle 98118",
    "state": "Washington",
    "aliases": [
-    "zip 98118"
+    "seattle 98118"
    ],
    "plz": [
     "98118"
@@ -337,11 +337,11 @@
    ]
   },
   {
-   "id": "zip-98023",
-   "name": "ZIP 98023",
+   "id": "federal-way-98023",
+   "name": "Federal Way 98023",
    "state": "Washington",
    "aliases": [
-    "zip 98023"
+    "federal way 98023"
    ],
    "plz": [
     "98023"
@@ -369,11 +369,11 @@
    ]
   },
   {
-   "id": "zip-98133",
-   "name": "ZIP 98133",
+   "id": "seattle-98133",
+   "name": "Seattle 98133",
    "state": "Washington",
    "aliases": [
-    "zip 98133"
+    "seattle 98133"
    ],
    "plz": [
     "98133"
@@ -401,11 +401,11 @@
    ]
   },
   {
-   "id": "zip-98006",
-   "name": "ZIP 98006",
+   "id": "bellevue-98006",
+   "name": "Bellevue 98006",
    "state": "Washington",
    "aliases": [
-    "zip 98006"
+    "bellevue 98006"
    ],
    "plz": [
     "98006"
@@ -433,11 +433,11 @@
    ]
   },
   {
-   "id": "zip-98059",
-   "name": "ZIP 98059",
+   "id": "renton-98059",
+   "name": "Renton 98059",
    "state": "Washington",
    "aliases": [
-    "zip 98059"
+    "renton 98059"
    ],
    "plz": [
     "98059"
@@ -465,11 +465,11 @@
    ]
   },
   {
-   "id": "zip-98058",
-   "name": "ZIP 98058",
+   "id": "renton-98058",
+   "name": "Renton 98058",
    "state": "Washington",
    "aliases": [
-    "zip 98058"
+    "renton 98058"
    ],
    "plz": [
     "98058"
@@ -497,11 +497,11 @@
    ]
   },
   {
-   "id": "zip-98155",
-   "name": "ZIP 98155",
+   "id": "shoreline-98155",
+   "name": "Shoreline 98155",
    "state": "Washington",
    "aliases": [
-    "zip 98155"
+    "shoreline 98155"
    ],
    "plz": [
     "98155"
@@ -529,11 +529,11 @@
    ]
   },
   {
-   "id": "zip-98074",
-   "name": "ZIP 98074",
+   "id": "sammamish-98074",
+   "name": "Sammamish 98074",
    "state": "Washington",
    "aliases": [
-    "zip 98074"
+    "sammamish 98074"
    ],
    "plz": [
     "98074"
@@ -561,11 +561,11 @@
    ]
   },
   {
-   "id": "zip-98033",
-   "name": "ZIP 98033",
+   "id": "kirkland-98033",
+   "name": "Kirkland 98033",
    "state": "Washington",
    "aliases": [
-    "zip 98033"
+    "kirkland 98033"
    ],
    "plz": [
     "98033"
@@ -593,11 +593,11 @@
    ]
   },
   {
-   "id": "zip-98125",
-   "name": "ZIP 98125",
+   "id": "seattle-98125",
+   "name": "Seattle 98125",
    "state": "Washington",
    "aliases": [
-    "zip 98125"
+    "seattle 98125"
    ],
    "plz": [
     "98125"
@@ -625,11 +625,11 @@
    ]
   },
   {
-   "id": "zip-98027",
-   "name": "ZIP 98027",
+   "id": "issaquah-98027",
+   "name": "Issaquah 98027",
    "state": "Washington",
    "aliases": [
-    "zip 98027"
+    "issaquah 98027"
    ],
    "plz": [
     "98027"
@@ -657,11 +657,11 @@
    ]
   },
   {
-   "id": "zip-98056",
-   "name": "ZIP 98056",
+   "id": "renton-98056",
+   "name": "Renton 98056",
    "state": "Washington",
    "aliases": [
-    "zip 98056"
+    "renton 98056"
    ],
    "plz": [
     "98056"
@@ -689,11 +689,11 @@
    ]
   },
   {
-   "id": "zip-98053",
-   "name": "ZIP 98053",
+   "id": "redmond-98053",
+   "name": "Redmond 98053",
    "state": "Washington",
    "aliases": [
-    "zip 98053"
+    "redmond 98053"
    ],
    "plz": [
     "98053"
@@ -721,11 +721,11 @@
    ]
   },
   {
-   "id": "zip-98001",
-   "name": "ZIP 98001",
+   "id": "auburn-98001",
+   "name": "Auburn 98001",
    "state": "Washington",
    "aliases": [
-    "zip 98001"
+    "auburn 98001"
    ],
    "plz": [
     "98001"
@@ -753,11 +753,11 @@
    ]
   },
   {
-   "id": "zip-98075",
-   "name": "ZIP 98075",
+   "id": "sammamish-98075",
+   "name": "Sammamish 98075",
    "state": "Washington",
    "aliases": [
-    "zip 98075"
+    "sammamish 98075"
    ],
    "plz": [
     "98075"
@@ -785,11 +785,11 @@
    ]
   },
   {
-   "id": "zip-98126",
-   "name": "ZIP 98126",
+   "id": "seattle-98126",
+   "name": "Seattle 98126",
    "state": "Washington",
    "aliases": [
-    "zip 98126"
+    "seattle 98126"
    ],
    "plz": [
     "98126"
@@ -817,11 +817,11 @@
    ]
   },
   {
-   "id": "zip-98092",
-   "name": "ZIP 98092",
+   "id": "auburn-98092",
+   "name": "Auburn 98092",
    "state": "Washington",
    "aliases": [
-    "zip 98092"
+    "auburn 98092"
    ],
    "plz": [
     "98092"
@@ -849,11 +849,11 @@
    ]
   },
   {
-   "id": "zip-98144",
-   "name": "ZIP 98144",
+   "id": "seattle-98144",
+   "name": "Seattle 98144",
    "state": "Washington",
    "aliases": [
-    "zip 98144"
+    "seattle 98144"
    ],
    "plz": [
     "98144"
@@ -881,11 +881,11 @@
    ]
   },
   {
-   "id": "zip-98106",
-   "name": "ZIP 98106",
+   "id": "seattle-98106",
+   "name": "Seattle 98106",
    "state": "Washington",
    "aliases": [
-    "zip 98106"
+    "seattle 98106"
    ],
    "plz": [
     "98106"
@@ -913,11 +913,11 @@
    ]
   },
   {
-   "id": "zip-98116",
-   "name": "ZIP 98116",
+   "id": "seattle-98116",
+   "name": "Seattle 98116",
    "state": "Washington",
    "aliases": [
-    "zip 98116"
+    "seattle 98116"
    ],
    "plz": [
     "98116"
@@ -945,11 +945,11 @@
    ]
   },
   {
-   "id": "zip-98029",
-   "name": "ZIP 98029",
+   "id": "issaquah-98029",
+   "name": "Issaquah 98029",
    "state": "Washington",
    "aliases": [
-    "zip 98029"
+    "issaquah 98029"
    ],
    "plz": [
     "98029"
@@ -977,11 +977,11 @@
    ]
   },
   {
-   "id": "zip-98199",
-   "name": "ZIP 98199",
+   "id": "seattle-98199",
+   "name": "Seattle 98199",
    "state": "Washington",
    "aliases": [
-    "zip 98199"
+    "seattle 98199"
    ],
    "plz": [
     "98199"
@@ -1009,11 +1009,11 @@
    ]
   },
   {
-   "id": "zip-98065",
-   "name": "ZIP 98065",
+   "id": "snoqualmie-98065",
+   "name": "Snoqualmie 98065",
    "state": "Washington",
    "aliases": [
-    "zip 98065"
+    "snoqualmie 98065"
    ],
    "plz": [
     "98065"
@@ -1041,11 +1041,11 @@
    ]
   },
   {
-   "id": "zip-98004",
-   "name": "ZIP 98004",
+   "id": "bellevue-98004",
+   "name": "Bellevue 98004",
    "state": "Washington",
    "aliases": [
-    "zip 98004"
+    "bellevue 98004"
    ],
    "plz": [
     "98004"
@@ -1073,11 +1073,11 @@
    ]
   },
   {
-   "id": "zip-98122",
-   "name": "ZIP 98122",
+   "id": "seattle-98122",
+   "name": "Seattle 98122",
    "state": "Washington",
    "aliases": [
-    "zip 98122"
+    "seattle 98122"
    ],
    "plz": [
     "98122"
@@ -1105,11 +1105,11 @@
    ]
   },
   {
-   "id": "zip-98146",
-   "name": "ZIP 98146",
+   "id": "burien-98146",
+   "name": "Burien 98146",
    "state": "Washington",
    "aliases": [
-    "zip 98146"
+    "burien 98146"
    ],
    "plz": [
     "98146"
@@ -1137,11 +1137,11 @@
    ]
   },
   {
-   "id": "zip-98028",
-   "name": "ZIP 98028",
+   "id": "kenmore-98028",
+   "name": "Kenmore 98028",
    "state": "Washington",
    "aliases": [
-    "zip 98028"
+    "kenmore 98028"
    ],
    "plz": [
     "98028"
@@ -1169,11 +1169,11 @@
    ]
   },
   {
-   "id": "zip-98198",
-   "name": "ZIP 98198",
+   "id": "des-moines-98198",
+   "name": "Des Moines 98198",
    "state": "Washington",
    "aliases": [
-    "zip 98198"
+    "des moines 98198"
    ],
    "plz": [
     "98198"
@@ -1201,11 +1201,11 @@
    ]
   },
   {
-   "id": "zip-98008",
-   "name": "ZIP 98008",
+   "id": "bellevue-98008",
+   "name": "Bellevue 98008",
    "state": "Washington",
    "aliases": [
-    "zip 98008"
+    "bellevue 98008"
    ],
    "plz": [
     "98008"
@@ -1233,11 +1233,11 @@
    ]
   },
   {
-   "id": "zip-98003",
-   "name": "ZIP 98003",
+   "id": "federal-way-98003",
+   "name": "Federal Way 98003",
    "state": "Washington",
    "aliases": [
-    "zip 98003"
+    "federal way 98003"
    ],
    "plz": [
     "98003"
@@ -1265,11 +1265,11 @@
    ]
   },
   {
-   "id": "zip-98031",
-   "name": "ZIP 98031",
+   "id": "kent-98031",
+   "name": "Kent 98031",
    "state": "Washington",
    "aliases": [
-    "zip 98031"
+    "kent 98031"
    ],
    "plz": [
     "98031"
@@ -1297,11 +1297,11 @@
    ]
   },
   {
-   "id": "zip-98040",
-   "name": "ZIP 98040",
+   "id": "mercer-island-98040",
+   "name": "Mercer Island 98040",
    "state": "Washington",
    "aliases": [
-    "zip 98040"
+    "mercer island 98040"
    ],
    "plz": [
     "98040"
@@ -1329,11 +1329,11 @@
    ]
   },
   {
-   "id": "zip-98168",
-   "name": "ZIP 98168",
+   "id": "tukwila-98168",
+   "name": "Tukwila 98168",
    "state": "Washington",
    "aliases": [
-    "zip 98168"
+    "tukwila 98168"
    ],
    "plz": [
     "98168"
@@ -1361,11 +1361,11 @@
    ]
   },
   {
-   "id": "zip-98072",
-   "name": "ZIP 98072",
+   "id": "woodinville-98072",
+   "name": "Woodinville 98072",
    "state": "Washington",
    "aliases": [
-    "zip 98072"
+    "woodinville 98072"
    ],
    "plz": [
     "98072"
@@ -1393,11 +1393,11 @@
    ]
   },
   {
-   "id": "zip-98055",
-   "name": "ZIP 98055",
+   "id": "renton-98055",
+   "name": "Renton 98055",
    "state": "Washington",
    "aliases": [
-    "zip 98055"
+    "renton 98055"
    ],
    "plz": [
     "98055"
@@ -1425,11 +1425,11 @@
    ]
   },
   {
-   "id": "zip-98107",
-   "name": "ZIP 98107",
+   "id": "seattle-98107",
+   "name": "Seattle 98107",
    "state": "Washington",
    "aliases": [
-    "zip 98107"
+    "seattle 98107"
    ],
    "plz": [
     "98107"
@@ -1457,11 +1457,11 @@
    ]
   },
   {
-   "id": "zip-98112",
-   "name": "ZIP 98112",
+   "id": "seattle-98112",
+   "name": "Seattle 98112",
    "state": "Washington",
    "aliases": [
-    "zip 98112"
+    "seattle 98112"
    ],
    "plz": [
     "98112"
@@ -1489,11 +1489,11 @@
    ]
   },
   {
-   "id": "zip-98136",
-   "name": "ZIP 98136",
+   "id": "seattle-98136",
+   "name": "Seattle 98136",
    "state": "Washington",
    "aliases": [
-    "zip 98136"
+    "seattle 98136"
    ],
    "plz": [
     "98136"
@@ -1521,11 +1521,11 @@
    ]
   },
   {
-   "id": "zip-98178",
-   "name": "ZIP 98178",
+   "id": "seattle-98178",
+   "name": "Seattle 98178",
    "state": "Washington",
    "aliases": [
-    "zip 98178"
+    "seattle 98178"
    ],
    "plz": [
     "98178"
@@ -1553,11 +1553,11 @@
    ]
   },
   {
-   "id": "zip-98030",
-   "name": "ZIP 98030",
+   "id": "kent-98030",
+   "name": "Kent 98030",
    "state": "Washington",
    "aliases": [
-    "zip 98030"
+    "kent 98030"
    ],
    "plz": [
     "98030"
@@ -1585,11 +1585,11 @@
    ]
   },
   {
-   "id": "zip-98166",
-   "name": "ZIP 98166",
+   "id": "burien-98166",
+   "name": "Burien 98166",
    "state": "Washington",
    "aliases": [
-    "zip 98166"
+    "burien 98166"
    ],
    "plz": [
     "98166"
@@ -1617,11 +1617,11 @@
    ]
   },
   {
-   "id": "zip-98177",
-   "name": "ZIP 98177",
+   "id": "shoreline-98177",
+   "name": "Shoreline 98177",
    "state": "Washington",
    "aliases": [
-    "zip 98177"
+    "shoreline 98177"
    ],
    "plz": [
     "98177"
@@ -1649,11 +1649,11 @@
    ]
   },
   {
-   "id": "zip-98022",
-   "name": "ZIP 98022",
+   "id": "enumclaw-98022",
+   "name": "Enumclaw 98022",
    "state": "Washington",
    "aliases": [
-    "zip 98022"
+    "enumclaw 98022"
    ],
    "plz": [
     "98022"
@@ -1681,11 +1681,11 @@
    ]
   },
   {
-   "id": "zip-98105",
-   "name": "ZIP 98105",
+   "id": "seattle-98105",
+   "name": "Seattle 98105",
    "state": "Washington",
    "aliases": [
-    "zip 98105"
+    "seattle 98105"
    ],
    "plz": [
     "98105"
@@ -1713,11 +1713,11 @@
    ]
   },
   {
-   "id": "zip-98045",
-   "name": "ZIP 98045",
+   "id": "north-bend-98045",
+   "name": "North Bend 98045",
    "state": "Washington",
    "aliases": [
-    "zip 98045"
+    "north bend 98045"
    ],
    "plz": [
     "98045"
@@ -1745,11 +1745,11 @@
    ]
   },
   {
-   "id": "zip-98002",
-   "name": "ZIP 98002",
+   "id": "auburn-98002",
+   "name": "Auburn 98002",
    "state": "Washington",
    "aliases": [
-    "zip 98002"
+    "auburn 98002"
    ],
    "plz": [
     "98002"
@@ -1777,11 +1777,11 @@
    ]
   },
   {
-   "id": "zip-98011",
-   "name": "ZIP 98011",
+   "id": "bothell-98011",
+   "name": "Bothell 98011",
    "state": "Washington",
    "aliases": [
-    "zip 98011"
+    "bothell 98011"
    ],
    "plz": [
     "98011"
@@ -1809,11 +1809,11 @@
    ]
   },
   {
-   "id": "zip-98077",
-   "name": "ZIP 98077",
+   "id": "woodinville-98077",
+   "name": "Woodinville 98077",
    "state": "Washington",
    "aliases": [
-    "zip 98077"
+    "woodinville 98077"
    ],
    "plz": [
     "98077"
@@ -1841,11 +1841,11 @@
    ]
   },
   {
-   "id": "zip-98019",
-   "name": "ZIP 98019",
+   "id": "duvall-98019",
+   "name": "Duvall 98019",
    "state": "Washington",
    "aliases": [
-    "zip 98019"
+    "duvall 98019"
    ],
    "plz": [
     "98019"
@@ -1873,11 +1873,11 @@
    ]
   },
   {
-   "id": "zip-98108",
-   "name": "ZIP 98108",
+   "id": "seattle-98108",
+   "name": "Seattle 98108",
    "state": "Washington",
    "aliases": [
-    "zip 98108"
+    "seattle 98108"
    ],
    "plz": [
     "98108"
@@ -1905,11 +1905,11 @@
    ]
   },
   {
-   "id": "zip-98119",
-   "name": "ZIP 98119",
+   "id": "seattle-98119",
+   "name": "Seattle 98119",
    "state": "Washington",
    "aliases": [
-    "zip 98119"
+    "seattle 98119"
    ],
    "plz": [
     "98119"
@@ -1937,11 +1937,11 @@
    ]
   },
   {
-   "id": "zip-98005",
-   "name": "ZIP 98005",
+   "id": "bellevue-98005",
+   "name": "Bellevue 98005",
    "state": "Washington",
    "aliases": [
-    "zip 98005"
+    "bellevue 98005"
    ],
    "plz": [
     "98005"
@@ -1969,11 +1969,11 @@
    ]
   },
   {
-   "id": "zip-98007",
-   "name": "ZIP 98007",
+   "id": "bellevue-98007",
+   "name": "Bellevue 98007",
    "state": "Washington",
    "aliases": [
-    "zip 98007"
+    "bellevue 98007"
    ],
    "plz": [
     "98007"
@@ -2001,11 +2001,11 @@
    ]
   },
   {
-   "id": "zip-98188",
-   "name": "ZIP 98188",
+   "id": "seatac-98188",
+   "name": "SeaTac 98188",
    "state": "Washington",
    "aliases": [
-    "zip 98188"
+    "seatac 98188"
    ],
    "plz": [
     "98188"
@@ -2033,11 +2033,11 @@
    ]
   },
   {
-   "id": "zip-98032",
-   "name": "ZIP 98032",
+   "id": "kent-98032",
+   "name": "Kent 98032",
    "state": "Washington",
    "aliases": [
-    "zip 98032"
+    "kent 98032"
    ],
    "plz": [
     "98032"
@@ -2065,11 +2065,11 @@
    ]
   },
   {
-   "id": "zip-98014",
-   "name": "ZIP 98014",
+   "id": "carnation-98014",
+   "name": "Carnation 98014",
    "state": "Washington",
    "aliases": [
-    "zip 98014"
+    "carnation 98014"
    ],
    "plz": [
     "98014"
@@ -2097,11 +2097,11 @@
    ]
   },
   {
-   "id": "zip-98070",
-   "name": "ZIP 98070",
+   "id": "vashon-98070",
+   "name": "Vashon 98070",
    "state": "Washington",
    "aliases": [
-    "zip 98070"
+    "vashon 98070"
    ],
    "plz": [
     "98070"
@@ -2129,11 +2129,11 @@
    ]
   },
   {
-   "id": "zip-98109",
-   "name": "ZIP 98109",
+   "id": "seattle-98109",
+   "name": "Seattle 98109",
    "state": "Washington",
    "aliases": [
-    "zip 98109"
+    "seattle 98109"
    ],
    "plz": [
     "98109"
@@ -2161,11 +2161,11 @@
    ]
   },
   {
-   "id": "zip-98102",
-   "name": "ZIP 98102",
+   "id": "seattle-98102",
+   "name": "Seattle 98102",
    "state": "Washington",
    "aliases": [
-    "zip 98102"
+    "seattle 98102"
    ],
    "plz": [
     "98102"
@@ -2193,11 +2193,11 @@
    ]
   },
   {
-   "id": "zip-98010",
-   "name": "ZIP 98010",
+   "id": "black-diamond-98010",
+   "name": "Black Diamond 98010",
    "state": "Washington",
    "aliases": [
-    "zip 98010"
+    "black diamond 98010"
    ],
    "plz": [
     "98010"
@@ -2225,11 +2225,11 @@
    ]
   },
   {
-   "id": "zip-98024",
-   "name": "ZIP 98024",
+   "id": "fall-city-98024",
+   "name": "Fall City 98024",
    "state": "Washington",
    "aliases": [
-    "zip 98024"
+    "fall city 98024"
    ],
    "plz": [
     "98024"
@@ -2257,11 +2257,11 @@
    ]
   },
   {
-   "id": "zip-98148",
-   "name": "ZIP 98148",
+   "id": "burien-98148",
+   "name": "Burien 98148",
    "state": "Washington",
    "aliases": [
-    "zip 98148"
+    "burien 98148"
    ],
    "plz": [
     "98148"

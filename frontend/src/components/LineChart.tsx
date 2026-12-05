@@ -20,6 +20,10 @@ interface LineChartProps {
   tooltip?: ReactNode
   ariaLabel: string
   yTickCount?: number
+  /** Points from this index on are a forecast: dashed line, no area fill. */
+  forecastFrom?: number
+  /** Uncertainty range per point (null where there is none), drawn as a shaded band. */
+  band?: ({ low: number; high: number } | null)[]
 }
 
 function niceStep(raw: number): number {
@@ -63,6 +67,8 @@ export default function LineChart({
   tooltip,
   ariaLabel,
   yTickCount = 5,
+  forecastFrom,
+  band = [],
 }: LineChartProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(560)
@@ -83,7 +89,8 @@ export default function LineChart({
   // On narrow screens the y axis takes too much room (phone layout shows the line only).
   const yAxis = showYAxis && width >= 420
 
-  const values = points.map((p) => p.value)
+  const bandValues = band.flatMap((b) => (b ? [b.low, b.high] : []))
+  const values = [...points.map((p) => p.value), ...bandValues]
   const min = Math.min(...values)
   const max = Math.max(...values)
   const step = niceStep(Math.max(max - min, max * 0.02) / (yTickCount - 1))
@@ -104,9 +111,20 @@ export default function LineChart({
   const y = (v: number) => pad.top + innerH - ((v - lo) / (hi - lo)) * innerH
 
   const coords = points.map((p, i) => [x(i), y(p.value)] as [number, number])
-  const line = buildPath(coords, smooth)
+  const split = forecastFrom === undefined ? coords.length : Math.min(Math.max(forecastFrom, 1), coords.length)
+  const past = coords.slice(0, split)
+  const line = buildPath(past, smooth)
+  const future = split < coords.length ? buildPath(coords.slice(split - 1), smooth) : ''
   const baseY = pad.top + innerH
-  const area = `${line}L${coords[coords.length - 1][0].toFixed(1)},${baseY}L${coords[0][0].toFixed(1)},${baseY}Z`
+  const area = `${line}L${past[past.length - 1][0].toFixed(1)},${baseY}L${past[0][0].toFixed(1)},${baseY}Z`
+  const banded = band.map((b, i) => (b ? { i, b } : null)).filter((v): v is { i: number; b: { low: number; high: number } } => v !== null)
+  const bandPath =
+    banded.length > 1
+      ? `${banded.map(({ i, b }, k) => `${k ? 'L' : 'M'}${x(i).toFixed(1)},${y(b.high).toFixed(1)}`).join('')}${banded
+          .reverse()
+          .map(({ i, b }) => `L${x(i).toFixed(1)},${y(b.low).toFixed(1)}`)
+          .join('')}Z`
+      : ''
   const active = activeIndex !== undefined ? coords[activeIndex] : undefined
 
   // Thin out x labels so they never collide; keep the most recent one.
@@ -137,8 +155,10 @@ export default function LineChart({
         {yAxis && <line x1={pad.left} x2={pad.left} y1={pad.top} y2={baseY} className="chart__axis" />}
 
         <path d={area} fill={`url(#${gradientId})`} />
+        {bandPath && <path d={bandPath} className="chart__band" />}
         {active && <line x1={active[0]} x2={active[0]} y1={active[1]} y2={baseY} className="chart__drop" />}
         <path d={line} className="chart__line" />
+        {future && <path d={future} className="chart__line chart__line--forecast" />}
 
         {dots &&
           coords.map(([cx, cy], i) => (

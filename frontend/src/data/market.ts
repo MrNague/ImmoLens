@@ -134,3 +134,126 @@ export function deriveWarnings(market: MarketSnapshot, matched: boolean, date: D
   if (monthOffset(market, date) > indexLength(market) - 1) warnings.push('VALUATION_AFTER_DATA_PERIOD')
   return warnings
 }
+
+/* ---------- forecast ---------- */
+
+/** Each further year keeps this share of the trend (the trend fades instead of compounding forever). */
+export const FORECAST_DAMPING = 0.85
+/** Annual price volatility assumed on top of the trend uncertainty. */
+const FORECAST_VOLATILITY = 0.05
+/** Regions with this many listings get half their own trend, half the national one. */
+const FORECAST_SHRINK = 300
+/** 10 % / 90 % quantile of a normal distribution, matching the 10–90 % price range. */
+const Z80 = 1.2816
+export const FORECAST_MAX_YEARS = 5
+
+export interface ForecastPoint {
+  date: Date
+  value: number
+  low: number
+  high: number
+}
+
+export interface Forecast {
+  /** Last month with data; the forecast starts here. */
+  start: Date
+  /** Value of the property at `start`. */
+  startValue: number
+  /** Trend at the start (annual rate, after blending with the national trend). */
+  rate: number
+  /** Whole years of data the trend is measured over. */
+  dataYears: number
+  /** Monthly points, month 1 … FORECAST_MAX_YEARS × 12. */
+  points: ForecastPoint[]
+  /** One point per whole year ahead (index 0 = +1 year). */
+  years: ForecastPoint[]
+}
+
+/** Spread of the regional trends, used as the uncertainty of one region's trend. */
+const trendSpread = new WeakMap<MarketSnapshot, number>()
+function spreadOf(market: MarketSnapshot, end: Date): number {
+  const cached = trendSpread.get(market)
+  if (cached !== undefined) return cached
+  const rates = market.regions
+    .map((r) => regionalGrowth(market, r, end))
+    .filter((g): g is Growth => g !== null)
+    .map((g) => Math.log1p(g.rate))
+  const mean = rates.reduce((a, b) => a + b, 0) / Math.max(1, rates.length)
+  const sd = rates.length > 1 ? Math.sqrt(rates.reduce((a, b) => a + (b - mean) ** 2, 0) / (rates.length - 1)) : 0.03
+  trendSpread.set(market, sd)
+  return sd
+}
+
+/**
+ * Value of the property for the coming years.
+ *
+ * Trend: the region's compound annual growth over the data period (year-over-year, so
+ * seasonal swings cancel out), blended with the national trend by listing count, then
+ * damped by FORECAST_DAMPING per year. Range: the model's 10–90 % range, widened each
+ * year by market volatility and by how far regional trends spread. Null with less than
+ * a year of data.
+ */
+export function forecast(
+  market: MarketSnapshot,
+  region: MarketRegion,
+  estimate: { price: number; low: number; high: number },
+  valuationDate: Date,
+): Forecast | null {
+  const end = periodEnd(market)
+  const own = regionalGrowth(market, region, end)
+  const national = regionalGrowth(market, market.national, end)
+  if (!own || !national) return null
+
+  const last = indexLength(market) - 1
+  const startValue = (estimate.price * region.index[last]) / region.index[monthIndex(market, valuationDate)]
+  const weight = region === market.national ? 1 : region.listings / (region.listings + FORECAST_SHRINK)
+  const logRate = weight * Math.log1p(own.rate) + (1 - weight) * Math.log1p(national.rate)
+  const decay = -Math.log(FORECAST_DAMPING)
+  const spread = spreadOf(market, end) * Math.sqrt(1 - weight)
+  const lowRatio = estimate.low / estimate.price
+  const highRatio = estimate.high / estimate.price
+
+  const points: ForecastPoint[] = []
+  for (let m = 1; m <= FORECAST_MAX_YEARS * 12; m++) {
+    const t = m / 12
+    const value = startValue * Math.exp((logRate * (1 - Math.exp(-decay * t))) / decay)
+    const sigma = Math.sqrt(t * FORECAST_VOLATILITY ** 2 + (t * spread) ** 2)
+    points.push({
+      date: monthDate(market, last + m),
+      value,
+      low: value * lowRatio * Math.exp(-Z80 * sigma),
+      high: value * highRatio * Math.exp(Z80 * sigma),
+    })
+  }
+
+  return {
+    start: end,
+    startValue,
+    rate: Math.expm1(logRate),
+    dataYears: own.years,
+    points,
+    years: points.filter((_, i) => (i + 1) % 12 === 0),
+  }
+}
+
+/* ---------- region list ---------- */
+
+export interface RegionGroup {
+  /** City name, or '' for regions without a postal code in their name. */
+  label: string
+  regions: { region: MarketRegion; label: string }[]
+}
+
+/** Regions grouped by city for a picker: "Seattle 98103" → group "Seattle", option "98103". */
+export function regionGroups(market: MarketSnapshot): RegionGroup[] {
+  const groups = new Map<string, RegionGroup>()
+  const sorted = [...market.regions].sort((a, b) => a.name.localeCompare(b.name))
+  for (const region of sorted) {
+    const parts = /^(.*\S)\s+(\d{4,5})$/.exec(region.name)
+    const label = parts?.[1] ?? ''
+    const group = groups.get(label) ?? { label, regions: [] }
+    group.regions.push({ region, label: parts?.[2] ?? region.name })
+    groups.set(label, group)
+  }
+  return [...groups.values()]
+}
