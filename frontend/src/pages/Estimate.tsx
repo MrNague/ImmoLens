@@ -17,9 +17,10 @@ import { DataSourceError } from '../data/contract'
 import {
   FORECAST_DAMPING,
   FORECAST_LAST_YEAR,
-  LONG_RUN_GROWTH,
   forecast,
   forecastAt,
+  knownEnd,
+  longRun,
   projectedFrom,
   marketTrend,
   matchRegion,
@@ -336,7 +337,7 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
   const notes = [
     result.warnings.includes('OUTSIDE_TRAINING_RANGE') && t.estimate.warnings.OUTSIDE_TRAINING_RANGE,
     (result.projection || result.warnings.includes('VALUATION_AFTER_DATA_PERIOD')) &&
-      t.estimate.warnings.VALUATION_AFTER_DATA_PERIOD(f.monthYear(periodEnd(market))),
+      t.estimate.warnings.VALUATION_AFTER_DATA_PERIOD(f.monthYear(periodEnd(market)), indexEndLabel(market, f.monthYear)),
   ].filter((x): x is string => Boolean(x))
 
   return (
@@ -361,7 +362,9 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
           <div>
             <p className="result-hero__value">≈ {f.price(result.price)}</p>
             <p className="result-hero__sub">≈ {f.perM2(result.pricePerM2)}</p>
-            {result.projection && <p className="fd-note">{t.estimate.projectedNote(f.monthYear(result.projection.from))}</p>}
+            {result.projection && (
+              <p className="fd-note">{t.estimate.projectedNote(f.monthYear(result.projection.from), indexEndLabel(market, f.monthYear))}</p>
+            )}
           </div>
         </div>
         <HouseArt />
@@ -459,6 +462,7 @@ function forecastChart(market: MarketSnapshot, result: EstimateResult, fc: Forec
   const target = forecastAt(fc, until)
   const ahead = fc.points.slice(0, fc.points.indexOf(target) + 1)
   const points = [...history, ...ahead]
+  const firstProjected = ahead.findIndex((p) => p.projected)
   const years = points.length / 12
   const every = years > 24 ? 10 : years > 10 ? 5 : 1
   return {
@@ -467,12 +471,18 @@ function forecastChart(market: MarketSnapshot, result: EstimateResult, fc: Forec
       ...history.map((_, i) => (i === history.length - 1 ? { low: fc.startLow, high: fc.startHigh } : null)),
       ...ahead.map(({ low, high }) => ({ low, high })),
     ],
-    forecastFrom: history.length,
+    // Data and observed index are drawn solid; the trend model from its first point on, dashed.
+    forecastFrom: history.length + (firstProjected < 0 ? ahead.length : firstProjected),
     xTicks: points
       .map((p, index) => ({ index, date: p.date }))
       .filter(({ date }) => date.getMonth() === 0 && date.getFullYear() % every === 0)
       .map(({ index, date }) => ({ index, label: String(date.getFullYear()) })),
   }
+}
+
+/** Last month of the observed price index, formatted; null without an index. */
+function indexEndLabel(market: MarketSnapshot, format: (d: Date) => string): string | null {
+  return market.priceIndex ? format(knownEnd(market)) : null
 }
 
 /** Same month as today in the target year. */
@@ -507,7 +517,7 @@ function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYe
           </h2>
           <p className="forecast__value">≈ {f.price(target.value)}</p>
           <p className="forecast__sub">{range}</p>
-          <p className="fd-note">{t.estimate.forecastRate(f.percent(fc.rate), f.percent(LONG_RUN_GROWTH))}</p>
+          <p className="fd-note">{t.estimate.forecastRate(f.percent(fc.rate), f.percent(longRun(market).growth))}</p>
         </div>
         <div className="forecast__chart">
           <LineChart
@@ -541,6 +551,7 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
   const { market } = useMarket()
   const pct = usePlainPercent()
   const chart = forecastChart(market, result, fc, targetDate(FORECAST_LAST_YEAR))
+  const lr = longRun(market)
   return (
     <>
       <LineChart
@@ -555,8 +566,12 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
       />
       <div className="fd-stats">
         <Stat label={t.focus.forecast.start(f.monthYear(fc.start))} value={`≈ ${f.price(fc.startValue)}`} />
+        {market.priceIndex && <Stat label={t.focus.forecast.observedUntil} value={f.monthYear(fc.knownUntil)} />}
         <Stat label={t.focus.forecast.trend} value={`${f.percent(fc.rate)} p. a.`} />
-        <Stat label={t.focus.forecast.longRun} value={`${f.percent(LONG_RUN_GROWTH)} p. a.`} />
+        <Stat
+          label={`${t.focus.forecast.longRun} (${lr.measured ? t.focus.forecast.longRunMeasured(lr.measured.fromYear, lr.measured.toYear) : t.focus.forecast.longRunAssumed})`}
+          value={`${f.percent(lr.growth)} p. a.`}
+        />
       </div>
       <table className="fd-table">
         <thead>
@@ -588,7 +603,21 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
           })}
         </tbody>
       </table>
-      <p className="fd-note">{t.focus.forecast.method(fc.dataYears, pct(FORECAST_DAMPING), pct(LONG_RUN_GROWTH))}</p>
+      <p className="fd-note">
+        {t.focus.forecast.method({
+          years: fc.rateYears,
+          damping: pct(FORECAST_DAMPING),
+          longRun: pct(lr.growth),
+          measured: lr.measured ? t.focus.forecast.longRunMeasured(lr.measured.fromYear, lr.measured.toYear) : null,
+          indexEnd: indexEndLabel(market, f.monthYear),
+        })}
+      </p>
+      {market.priceIndex && (
+        <p className="fd-note">
+          {market.priceIndex.source.name}
+          {market.priceIndex.source.license ? ` · ${market.priceIndex.source.license}` : ''}
+        </p>
+      )}
       <p className="fd-note">{t.focus.forecast.caveat}</p>
       <DataNote />
     </>

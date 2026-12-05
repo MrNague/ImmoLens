@@ -28,6 +28,13 @@ interface WireRegion {
   price_per_m2: number
   median_per_m2: Record<PropertyType, number | null>
   index: number[]
+  observed?: number[]
+}
+
+interface WirePriceIndex {
+  source: { name: string; url: string | null; license: string | null }
+  observed_until: string
+  long_run: { growth: number; growth_sd: number; volatility: number; from_year: number; to_year: number }
 }
 
 interface WireMarket {
@@ -52,6 +59,7 @@ interface WireMarket {
   reference_month: number
   national: WireRegion
   regions: WireRegion[]
+  price_index?: WirePriceIndex
 }
 
 interface WireEstimate {
@@ -102,6 +110,7 @@ function toRegion(wire: WireRegion): MarketRegion {
     pricePerM2: wire.price_per_m2,
     medianPerM2: wire.median_per_m2,
     index: wire.index,
+    observed: wire.observed,
   }
 }
 
@@ -136,6 +145,19 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
     referenceMonth: wire.reference_month,
     national: toRegion(wire.national),
     regions: wire.regions.map(toRegion),
+    priceIndex: wire.price_index
+      ? {
+          source: wire.price_index.source,
+          observedUntil: wire.price_index.observed_until,
+          longRun: {
+            growth: wire.price_index.long_run.growth,
+            growthSd: wire.price_index.long_run.growth_sd,
+            volatility: wire.price_index.long_run.volatility,
+            fromYear: wire.price_index.long_run.from_year,
+            toYear: wire.price_index.long_run.to_year,
+          },
+        }
+      : null,
   }
 }
 

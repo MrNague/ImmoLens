@@ -166,3 +166,38 @@ def test_kc_house_adapter_maps_to_contract():
     assert row["city"] == "Seattle 98178" and row["postcode"] == "98178"
     assert row["area_m2"] == pytest.approx(109.6, abs=0.1)
     assert row["rooms"] == 4 and row["condition"] == "gepflegt" and row["garden"] == 1
+
+
+def test_price_index_attaches_observed_levels_and_long_run():
+    from immolens_market.price_index import attach
+
+    rows = []
+    for year in range(1990, 2017):
+        rows.append({"kind": "county", "series": "53033", "year": year, "quarter": 0, "hpi": 100 * 1.05 ** (year - 1990)})
+        rows.append({"kind": "zip", "series": "98103", "year": year, "quarter": 0, "hpi": 100 * 1.10 ** (year - 1990)})
+        for quarter in range(1, 5):
+            rows.append({"kind": "msa", "series": "42644", "year": year, "quarter": quarter,
+                         "hpi": 100 * 1.05 ** (year - 1990 + (quarter - 1) / 4)})
+    rows.append({"kind": "msa", "series": "42644", "year": 2017, "quarter": 1, "hpi": 100 * 1.05 ** 27})
+    market = {
+        "index_start": "2014-05",
+        "national": {"index": [1.0] * 13},
+        "regions": [
+            {"id": "a", "plz": ["98103"], "index": [1.0] * 13},
+            {"id": "b", "plz": ["98999"], "index": [1.0] * 13},
+        ],
+    }
+    attach(market, pd.DataFrame(rows))
+
+    info = market["price_index"]
+    assert info["observed_until"] == "2017-02"
+    assert info["long_run"]["growth"] == pytest.approx(0.05, abs=1e-4)
+    assert info["regions_covered"] == 1
+    # Data ends May 2015; 21 observed months to Feb 2017.
+    zip_levels = market["regions"][0]["observed"]
+    assert len(zip_levels) == 21 == len(market["national"]["observed"])
+    # The ZIP grows 10 % a year up to its last annual point (July 2016)...
+    assert zip_levels[13] == pytest.approx(1.10 ** (14 / 12), rel=1e-3)
+    # ...then follows the metro area; a region without its own series uses the county.
+    assert zip_levels[-1] / zip_levels[13] == pytest.approx(1.05 ** (7 / 12), rel=1e-3)
+    assert market["regions"][1]["observed"] == market["national"]["observed"]

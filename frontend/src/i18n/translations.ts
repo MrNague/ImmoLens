@@ -78,10 +78,13 @@ const de = {
     addressUnknown: 'Ort nicht erkannt – es wird der bundesweite Durchschnitt verwendet.',
     region: 'Region',
     horizon: 'Prognosejahr',
-    projectedNote: (date: string) => `Heutiger Wert, fortgeschrieben ab Datenstand ${date}`,
+    projectedNote: (dataEnd: string, indexEnd: string | null) =>
+      indexEnd
+        ? `Heutiger Wert: Modell bis ${dataEnd}, danach Preisindex bis ${indexEnd}, dann Trend`
+        : `Heutiger Wert, fortgeschrieben ab Datenstand ${dataEnd}`,
     horizonOption: (year: number, years: number) => `${year} (in ${years} ${years === 1 ? 'Jahr' : 'Jahren'})`,
     forecastTitle: (year: number) => `Prognose ${year}`,
-    forecastRate: (rate: string, longRun: string) => `Trend ≈ ${rate} p. a. nach Datenstand, langfristig ${longRun} p. a.`,
+    forecastRate: (rate: string, longRun: string) => `Trend zuletzt ≈ ${rate} p. a., langfristig ${longRun} p. a.`,
     forecastAria: 'Wertverlauf mit Prognose und Unsicherheitsbereich',
     type: 'Immobilientyp',
     typeShort: 'Typ',
@@ -116,7 +119,10 @@ const de = {
     noGrowth: 'Datenzeitraum zu kurz für einen Jahrestrend',
     warnings: {
       OUTSIDE_TRAINING_RANGE: 'Fläche oder Baujahr liegen außerhalb der Trainingsdaten – die Schätzung ist unsicherer.',
-      VALUATION_AFTER_DATA_PERIOD: (end: string) => `Trainingsdaten bis ${end}; danach ist der Wert mit dem Markttrend fortgeschrieben und unsicherer.`,
+      VALUATION_AFTER_DATA_PERIOD: (end: string, indexEnd: string | null) =>
+        indexEnd
+          ? `Trainingsdaten bis ${end}. Die Preisentwicklung danach stammt aus dem regionalen Preisindex (bis ${indexEnd}); dieses Haus kann davon abweichen.`
+          : `Trainingsdaten bis ${end}; danach ist der Wert mit dem Markttrend fortgeschrieben und unsicherer.`,
     },
   },
 
@@ -139,7 +145,7 @@ const de = {
       station: 'Nähe zum Bahnhof',
     },
     marketFactor: 'Marktentwicklung (Stichtag)',
-    projectionFactor: (date: string) => `Fortschreibung seit ${date}`,
+    projectionFactor: (date: string) => `Preisentwicklung seit ${date}`,
     result: 'Geschätzter Wert',
     factorNote: 'Effekte relativ zu einer Referenzwohnung (85 m², Baujahr um 1990, gepflegt, ohne Extras).',
     valuationDate: 'Bewertungsstichtag',
@@ -148,11 +154,14 @@ const de = {
       value: 'Prognosewert',
       range: 'Spanne (10–90 %)',
       start: (date: string) => `Ausgangswert ${date}`,
-      trend: 'Trend nach Datenstand',
+      trend: 'Trend zuletzt',
       longRun: 'Langfristiger Trend',
+      longRunMeasured: (from: number, to: number) => `gemessen ${from}–${to}`,
+      longRunAssumed: 'Annahme',
+      observedUntil: 'Preisindex bis',
       today: 'Heute',
-      method: (years: number, damping: string, longRun: string) =>
-        `Die Daten dienen nur dem Training und der Bewertung des Modells. Danach wird der Wert fortgeschrieben: zuerst mit dem regionalen Jahrestrend ${years === 0 ? '(keiner messbar)' : `der letzten ${years === 1 ? '12 Monate' : `${years} Jahre`}`}, bei wenigen Verkäufen mit dem Gesamttrend gemischt. Jedes Jahr nähert sich der Trend dem langfristigen Wachstum von ${longRun} p. a. (${damping} der Abweichung bleiben). Die Spanne wächst mit dem Abstand zum Datenstand.`,
+      method: (o: { years: number; damping: string; longRun: string; measured: string | null; indexEnd: string | null }) =>
+        `Die Verkaufsdaten dienen nur dem Training und der Bewertung des Modells. ${o.indexEnd ? `Danach folgt der Wert dem Preisindex der Region bis ${o.indexEnd}. ` : ''}Ab dann wird er fortgeschrieben: zuerst mit dem regionalen Jahrestrend ${o.years === 0 ? '(keiner messbar)' : `der letzten ${o.years === 1 ? '12 Monate' : `${o.years} Jahre`}`}, mit dem Gesamttrend gemischt. Jedes Jahr nähert sich der Trend dem langfristigen Wachstum von ${o.longRun} p. a. (${o.measured ? `${o.measured} im Preisindex` : 'angenommen'}; ${o.damping} der Abweichung bleiben). Die Spanne wächst mit dem Abstand.`,
       caveat: 'Ein Szenario aus vergangenen Preisen, keine Garantie: Zinsen, Konjunktur und Angebot sind nicht modelliert.',
     },
     region: 'Region',
@@ -329,10 +338,13 @@ const en: Dict = {
     addressUnknown: 'Town not recognised – the national average is used.',
     region: 'Region',
     horizon: 'Forecast year',
-    projectedNote: (date: string) => `Today's value, carried forward from the data (${date})`,
+    projectedNote: (dataEnd: string, indexEnd: string | null) =>
+      indexEnd
+        ? `Today's value: model up to ${dataEnd}, then the price index up to ${indexEnd}, then the trend`
+        : `Today's value, carried forward from the data (${dataEnd})`,
     horizonOption: (year: number, years: number) => `${year} (in ${years} ${years === 1 ? 'year' : 'years'})`,
     forecastTitle: (year: number) => `Forecast ${year}`,
-    forecastRate: (rate: string, longRun: string) => `Trend ≈ ${rate} p.a. after the data, ${longRun} p.a. in the long run`,
+    forecastRate: (rate: string, longRun: string) => `Recent trend ≈ ${rate} p.a., ${longRun} p.a. in the long run`,
     forecastAria: 'Value over time with forecast and uncertainty range',
     type: 'Property type',
     typeShort: 'Type',
@@ -367,7 +379,10 @@ const en: Dict = {
     noGrowth: 'Data period too short for a yearly trend',
     warnings: {
       OUTSIDE_TRAINING_RANGE: 'Area or year built lie outside the training data – the estimate is less certain.',
-      VALUATION_AFTER_DATA_PERIOD: (end: string) => `Training data ends in ${end}; after that the value follows the market trend and is less certain.`,
+      VALUATION_AFTER_DATA_PERIOD: (end: string, indexEnd: string | null) =>
+        indexEnd
+          ? `Training data ends in ${end}. Price movement after that comes from the regional price index (up to ${indexEnd}); this house may differ.`
+          : `Training data ends in ${end}; after that the value follows the market trend and is less certain.`,
     },
   },
 
@@ -389,7 +404,7 @@ const en: Dict = {
       station: 'Distance to station',
     },
     marketFactor: 'Market trend (valuation date)',
-    projectionFactor: (date: string) => `Carried forward since ${date}`,
+    projectionFactor: (date: string) => `Price movement since ${date}`,
     result: 'Estimated value',
     factorNote: 'Effects relative to a reference flat (85 m², built around 1990, well kept, no extras).',
     valuationDate: 'Valuation date',
@@ -398,11 +413,14 @@ const en: Dict = {
       value: 'Forecast value',
       range: 'Range (10–90 %)',
       start: (date: string) => `Starting value ${date}`,
-      trend: 'Trend after the data',
+      trend: 'Recent trend',
       longRun: 'Long-run trend',
+      longRunMeasured: (from: number, to: number) => `measured ${from}–${to}`,
+      longRunAssumed: 'assumption',
+      observedUntil: 'Price index up to',
       today: 'Today',
-      method: (years: number, damping: string, longRun: string) =>
-        `The data only trains and evaluates the model. After it the value is carried forward: first with the region's annual trend ${years === 0 ? '(none measurable)' : `over the last ${years === 1 ? '12 months' : `${years} years`}`}, blended with the overall trend where there are few sales. Each year the trend moves towards long-run growth of ${longRun} p.a. (${damping} of the gap remains). The range widens with the distance from the data.`,
+      method: (o: { years: number; damping: string; longRun: string; measured: string | null; indexEnd: string | null }) =>
+        `The sales data only trains and evaluates the model. ${o.indexEnd ? `After it the value follows the region's price index up to ${o.indexEnd}. ` : ''}From then on it is carried forward: first with the region's annual trend ${o.years === 0 ? '(none measurable)' : `over the last ${o.years === 1 ? '12 months' : `${o.years} years`}`}, blended with the overall trend. Each year the trend moves towards long-run growth of ${o.longRun} p.a. (${o.measured ? `${o.measured} in the price index` : 'assumed'}; ${o.damping} of the gap remains). The range widens with the distance.`,
       caveat: 'A scenario based on past prices, not a guarantee: interest rates, the economy and supply are not modelled.',
     },
     region: 'Region',
