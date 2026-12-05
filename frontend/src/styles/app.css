@@ -892,6 +892,15 @@ a {
   gap: 16px 14px;
 }
 
+/* Four fields read better as two pairs than as three plus one. */
+.form-row--pairs {
+  grid-template-columns: 1fr 1fr;
+}
+
+.form-note {
+  margin-top: -4px;
+}
+
 .field {
   display: flex;
   flex-direction: column;

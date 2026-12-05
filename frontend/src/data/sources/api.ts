@@ -1,10 +1,12 @@
 /** 'api' data source: the backend market model (GET /v2/market, POST /v2/estimate). */
 import { DataSourceError } from '../contract'
 import type {
+  Condition,
   DataSource,
   EstimateResult,
   EstimateWarning,
   FactorKey,
+  FixedInputs,
   MarketRegion,
   MarketSnapshot,
   PropertyInput,
@@ -62,6 +64,27 @@ interface WireMarket {
   national: WireRegion
   regions: WireRegion[]
   price_index?: WirePriceIndex
+  fixed_inputs?: WireFixedInputs
+}
+
+interface WireFixedInputs {
+  property_type?: PropertyType
+  condition?: Condition
+  floor?: number
+  balcony?: number
+  garden?: number
+  station_km?: number
+}
+
+function toFixedInputs(wire: WireFixedInputs = {}): FixedInputs {
+  const fixed: FixedInputs = {}
+  if (wire.property_type !== undefined) fixed.type = wire.property_type
+  if (wire.condition !== undefined) fixed.condition = wire.condition
+  if (wire.floor !== undefined) fixed.floor = wire.floor
+  if (wire.balcony !== undefined) fixed.balcony = Boolean(wire.balcony)
+  if (wire.garden !== undefined) fixed.garden = Boolean(wire.garden)
+  if (wire.station_km !== undefined) fixed.stationKm = wire.station_km
+  return fixed
 }
 
 interface WireEstimate {
@@ -160,6 +183,7 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
           },
         }
       : null,
+    fixedInputs: toFixedInputs(wire.fixed_inputs),
   }
 }
 

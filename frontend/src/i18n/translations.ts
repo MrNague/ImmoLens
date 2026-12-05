@@ -1,3 +1,5 @@
+import type { FixedField, PropertyType } from '../data/contract'
+
 export type Lang = 'de' | 'en'
 
 const de = {
@@ -98,6 +100,12 @@ const de = {
     balcony: 'Balkon / Terrasse',
     garden: 'Garten',
     station: 'Entfernung zum Bahnhof (km)',
+    fixedNote: (onlyType: PropertyType | null, fields: FixedField[]) => {
+      const names = fields.map((key) => ({ balcony: 'Balkon', stationKm: 'Bahnhofsnähe', floor: 'Etage', garden: 'Garten', condition: 'Zustand' })[key])
+      const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} und ${names.at(-1)}` : names[0]
+      const typeText = onlyType ? `Die Trainingsdaten enthalten nur ${onlyType === 'haus' ? 'Häuser' : 'Wohnungen'}. ` : ''
+      return list ? `${typeText}${list} ${names.length > 1 ? 'sind' : 'ist'} darin nicht erfasst und deshalb ausgeblendet.` : typeText.trim()
+    },
     submit: 'Wert schätzen',
     saved: 'Schätzung aktualisiert und im Verlauf gespeichert.',
     roomsRange: '1 – 12 Zimmer',
@@ -359,6 +367,13 @@ const en: Dict = {
     balcony: 'Balcony / terrace',
     garden: 'Garden',
     station: 'Distance to station (km)',
+    fixedNote: (onlyType: PropertyType | null, fields: FixedField[]) => {
+      const names = fields.map((key) => ({ balcony: 'balcony', stationKm: 'distance to the station', floor: 'floor', garden: 'garden', condition: 'condition' })[key])
+      const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
+      const typeText = onlyType ? `The training data contains ${onlyType === 'haus' ? 'houses' : 'flats'} only. ` : ''
+      if (!list) return typeText.trim()
+      return `${typeText}${list[0].toUpperCase()}${list.slice(1)} ${names.length > 1 ? 'are' : 'is'} not recorded there, so ${names.length > 1 ? 'they are' : 'it is'} hidden.`
+    },
     submit: 'Estimate value',
     saved: 'Valuation updated and saved to your history.',
     roomsRange: '1 – 12 rooms',

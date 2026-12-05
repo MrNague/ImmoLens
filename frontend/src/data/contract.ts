@@ -68,6 +68,13 @@ export interface MarketMetrics {
   baselineMae?: number
 }
 
+/**
+ * Inputs that never vary in the training data. The model cannot learn their
+ * effect, so estimates use the one value it has seen and the form hides them.
+ */
+export type FixedInputs = Partial<Pick<PropertyInput, 'type' | 'condition' | 'floor' | 'balcony' | 'garden' | 'stationKm'>>
+export type FixedField = Exclude<keyof FixedInputs, 'type'>
+
 export interface MarketSnapshot {
   modelId: string
   dataMode: DataMode
@@ -83,6 +90,7 @@ export interface MarketSnapshot {
   regions: MarketRegion[]
   /** House price index after the data, when the bundle has one. */
   priceIndex?: PriceIndexInfo | null
+  fixedInputs?: FixedInputs
 }
 
 export type FactorKey = 'size' | 'type' | 'age' | 'condition' | 'rooms' | 'floor' | 'balcony' | 'garden' | 'station'

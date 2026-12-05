@@ -12,7 +12,7 @@ import {
   IconTarget,
   IconTrend,
 } from '../components/Icons'
-import type { Condition, DataErrorCode, EstimateResult, MarketSnapshot, PropertyInput, PropertyType } from '../data/contract'
+import type { Condition, DataErrorCode, EstimateResult, FixedField, FixedInputs, MarketSnapshot, PropertyInput, PropertyType } from '../data/contract'
 import { DataSourceError } from '../data/contract'
 import {
   FORECAST_DAMPING,
@@ -78,6 +78,17 @@ function errorText(field: ErrorField, t: Dict): string {
   }
 }
 
+/** The input with the market's fixed values filled in (the model ignores the rest). */
+function withFixed(input: PropertyInput, fixed: FixedInputs): PropertyInput {
+  return { ...input, ...fixed }
+}
+
+/** Fixed fields the note names; floor only matters when flats are possible. */
+function hiddenFields(fixed: FixedInputs): FixedField[] {
+  const order: FixedField[] = ['condition', 'floor', 'balcony', 'garden', 'stationKm']
+  return order.filter((key) => fixed[key] !== undefined && !(key === 'floor' && fixed.type === 'haus'))
+}
+
 function toForm(input: PropertyInput): FormState {
   return {
     ...input,
@@ -135,8 +146,13 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   const { t } = useI18n()
   const { market, source } = useMarket()
   const pickList = market.dataMode !== 'synthetic' && market.regions.length > 0
+  const fixed = market.fixedInputs ?? {}
+  const shows = (key: keyof FixedInputs) => fixed[key] === undefined
+  const showFloor = shows('floor') && shows('type')
+  const mainFields = 4 + (shows('type') ? 1 : 0) + (showFloor ? 1 : 0) + (shows('condition') ? 0 : -1)
+  const fixedNote = t.estimate.fixedNote(fixed.type ?? null, hiddenFields(fixed))
   const [form, setForm] = useState<FormState>(() => {
-    const state = toForm(initialInput)
+    const state = toForm(withFixed(initialInput, fixed))
     return pickList ? { ...state, address: regionName(market, state.address) } : state
   })
   const [targetYear, setTargetYear] = useState(DEFAULT_TARGET_YEAR)
@@ -243,10 +259,12 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
             </Field>
             )}
 
-            <div className="form-row">
-              <Field label={t.estimate.type} mobileLabel={t.estimate.typeShort} id="type">
-                <Select id="type" value={form.type} onChange={(v) => update('type', v as PropertyType)} options={t.propertyTypes} />
-              </Field>
+            <div className={`form-row${mainFields === 4 ? ' form-row--pairs' : ''}`}>
+              {shows('type') && (
+                <Field label={t.estimate.type} mobileLabel={t.estimate.typeShort} id="type">
+                  <Select id="type" value={form.type} onChange={(v) => update('type', v as PropertyType)} options={t.propertyTypes} />
+                </Field>
+              )}
               <Field label={t.estimate.area} mobileLabel={t.estimate.areaShort} id="area" error={err('area')}>
                 <input id="area" inputMode="decimal" value={form.area} onChange={(e) => update('area', e.target.value)} aria-invalid={Boolean(errors.area)} />
               </Field>
@@ -256,25 +274,31 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
               <Field label={t.yearBuilt} id="yearBuilt" error={err('yearBuilt')}>
                 <input id="yearBuilt" inputMode="numeric" value={form.yearBuilt} onChange={(e) => update('yearBuilt', e.target.value)} aria-invalid={Boolean(errors.yearBuilt)} />
               </Field>
-              <Field label={t.estimate.condition} id="condition">
-                <Select id="condition" value={form.condition} onChange={(v) => update('condition', v as Condition)} options={t.conditions} />
-              </Field>
-              <Field label={t.estimate.floor} id="floor" error={err('floor')}>
-                <input
-                  id="floor"
-                  inputMode="numeric"
-                  value={form.type === 'haus' ? '–' : form.floor}
-                  disabled={form.type === 'haus'}
-                  onChange={(e) => update('floor', e.target.value)}
-                  aria-invalid={Boolean(errors.floor)}
-                />
-              </Field>
+              {shows('condition') && (
+                <Field label={t.estimate.condition} id="condition">
+                  <Select id="condition" value={form.condition} onChange={(v) => update('condition', v as Condition)} options={t.conditions} />
+                </Field>
+              )}
+              {showFloor && (
+                <Field label={t.estimate.floor} id="floor" error={err('floor')}>
+                  <input
+                    id="floor"
+                    inputMode="numeric"
+                    value={form.type === 'haus' ? '–' : form.floor}
+                    disabled={form.type === 'haus'}
+                    onChange={(e) => update('floor', e.target.value)}
+                    aria-invalid={Boolean(errors.floor)}
+                  />
+                </Field>
+              )}
             </div>
+            {fixedNote && <p className="field__hint form-note">{fixedNote}</p>}
 
             <Field label={t.estimate.horizon} id="horizon" className="field--full">
               <Select id="horizon" value={String(targetYear)} onChange={(v) => setTargetYear(Number(v))} options={yearOptions} />
             </Field>
 
+            {(shows('balcony') || shows('garden') || shows('stationKm')) && (
             <div className={`more${moreOpen ? ' more--open' : ''}`}>
               <button type="button" className="more__toggle" aria-expanded={moreOpen} aria-controls="more-fields" onClick={() => setMoreOpen((v) => !v)}>
                 <IconSparkle size={18} />
@@ -285,20 +309,27 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
               </button>
               {moreOpen && (
                 <div id="more-fields" className="more__body">
-                  <label className="check">
-                    <input type="checkbox" checked={form.balcony} onChange={(e) => update('balcony', e.target.checked)} />
-                    {t.estimate.balcony}
-                  </label>
-                  <label className="check">
-                    <input type="checkbox" checked={form.garden} onChange={(e) => update('garden', e.target.checked)} />
-                    {t.estimate.garden}
-                  </label>
-                  <Field label={t.estimate.station} id="stationKm" error={err('stationKm')}>
-                    <input id="stationKm" inputMode="decimal" value={form.stationKm} onChange={(e) => update('stationKm', e.target.value)} aria-invalid={Boolean(errors.stationKm)} />
-                  </Field>
+                  {shows('balcony') && (
+                    <label className="check">
+                      <input type="checkbox" checked={form.balcony} onChange={(e) => update('balcony', e.target.checked)} />
+                      {t.estimate.balcony}
+                    </label>
+                  )}
+                  {shows('garden') && (
+                    <label className="check">
+                      <input type="checkbox" checked={form.garden} onChange={(e) => update('garden', e.target.checked)} />
+                      {t.estimate.garden}
+                    </label>
+                  )}
+                  {shows('stationKm') && (
+                    <Field label={t.estimate.station} id="stationKm" error={err('stationKm')}>
+                      <input id="stationKm" inputMode="decimal" value={form.stationKm} onChange={(e) => update('stationKm', e.target.value)} aria-invalid={Boolean(errors.stationKm)} />
+                    </Field>
+                  )}
                 </div>
               )}
             </div>
+            )}
 
             <button type="submit" className="btn btn--primary btn--block btn--lg" disabled={pending} aria-busy={pending}>
               <IconSparkle size={20} />

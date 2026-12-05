@@ -9,7 +9,7 @@
   "price_kind": "sale"
  },
  "currency": "USD",
- "trained_at": "2026-12-05T04:02:14+00:00",
+ "trained_at": "2026-12-05T14:56:36+00:00",
  "dataset": {
   "size": 21474,
   "cities": 70,
@@ -50,6 +50,12 @@
    1904,
    2014
   ]
+ },
+ "fixed_inputs": {
+  "property_type": "haus",
+  "floor": 0,
+  "balcony": 0,
+  "station_km": 1.0
  },
  "national": {
   "id": "de",
