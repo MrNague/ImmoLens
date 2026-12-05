@@ -1,0 +1,211 @@
+/** 'api' data source: the backend market model (GET /v2/market, POST /v2/estimate). */
+import { DataSourceError } from '../contract'
+import type {
+  DataSource,
+  EstimateResult,
+  EstimateWarning,
+  FactorKey,
+  MarketRegion,
+  MarketSnapshot,
+  PropertyInput,
+  PropertyType,
+} from '../contract'
+import { findRegion } from '../market'
+
+const BASE = import.meta.env.VITE_API_BASE ?? '/api'
+const TIMEOUT_MS = 20_000
+const CONTRACT_VERSION = 1
+
+/* Wire format (snake_case, as served by api.py) ---------------------- */
+
+interface WireRegion {
+  id: string
+  name: string
+  state: string
+  aliases: string[]
+  plz: string[]
+  listings: number
+  price_per_m2: number
+  median_per_m2: Record<PropertyType, number | null>
+  index: number[]
+  observed?: number[]
+}
+
+interface WirePriceIndex {
+  source: { name: string; url: string | null; license: string | null }
+  observed_until: string
+  long_run: { growth: number; growth_sd: number; volatility: number; from_year: number; to_year: number }
+}
+
+interface WireMarket {
+  contract_version: number
+  model_id: string
+  data_mode: 'synthetic' | 'public'
+  source: { name: string; license: string; url: string | null; price_kind: 'sale' | 'asking' }
+  currency?: string
+  dataset: { size: number; cities: number; period_start: string; period_end: string }
+  metrics: {
+    r2: number
+    mae: number
+    rmse: number
+    ratio_low: number
+    ratio_high: number
+    train_size: number
+    test_size: number
+    split: 'chronological' | 'random'
+    baseline_mae?: number
+  }
+  index_start: string
+  reference_month: number
+  national: WireRegion
+  regions: WireRegion[]
+  price_index?: WirePriceIndex
+}
+
+interface WireEstimate {
+  price: number
+  price_per_m2: number
+  low: number
+  high: number
+  region_id: string
+  region_matched: boolean
+  valuation_date: string
+  base_price: number
+  factors: { key: FactorKey; factor: number }[]
+  market_factor: number
+  model_id: string
+  warnings: string[]
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const timeout = AbortSignal.timeout(TIMEOUT_MS)
+  const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout
+
+  let response: Response
+  try {
+    response = await fetch(`${BASE}${path}`, { ...init, signal })
+  } catch (error) {
+    if (init.signal?.aborted) throw error
+    if (timeout.aborted) throw new DataSourceError('timeout', 'Request timed out')
+    throw new DataSourceError('network', 'API not reachable')
+  }
+
+  if (response.status === 503) throw new DataSourceError('unavailable', 'Model not loaded')
+  if (response.status === 422) throw new DataSourceError('invalid', 'Input rejected')
+  if (!response.ok) throw new DataSourceError('http', `HTTP ${response.status}`)
+  if (!(response.headers.get('content-type') ?? '').includes('application/json')) {
+    throw new DataSourceError('contract', 'Unexpected response type')
+  }
+  return (await response.json()) as T
+}
+
+function toRegion(wire: WireRegion): MarketRegion {
+  return {
+    id: wire.id,
+    name: wire.name,
+    state: wire.state,
+    aliases: wire.aliases,
+    plz: wire.plz,
+    listings: wire.listings,
+    pricePerM2: wire.price_per_m2,
+    medianPerM2: wire.median_per_m2,
+    index: wire.index,
+    observed: wire.observed,
+  }
+}
+
+export function toSnapshot(wire: WireMarket): MarketSnapshot {
+  if (wire.contract_version !== CONTRACT_VERSION) {
+    throw new DataSourceError('contract', `Unsupported contract version ${wire.contract_version}`)
+  }
+  const m = wire.metrics
+  return {
+    modelId: wire.model_id,
+    dataMode: wire.data_mode,
+    source: { name: wire.source.name, license: wire.source.license, url: wire.source.url, priceKind: wire.source.price_kind },
+    currency: wire.currency ?? 'EUR',
+    dataset: {
+      size: wire.dataset.size,
+      cities: wire.dataset.cities,
+      periodStart: wire.dataset.period_start,
+      periodEnd: wire.dataset.period_end,
+    },
+    metrics: {
+      r2: m.r2,
+      mae: m.mae,
+      rmse: m.rmse,
+      ratioLow: m.ratio_low,
+      ratioHigh: m.ratio_high,
+      trainSize: m.train_size,
+      testSize: m.test_size,
+      split: m.split,
+      baselineMae: m.baseline_mae,
+    },
+    indexStart: wire.index_start,
+    referenceMonth: wire.reference_month,
+    national: toRegion(wire.national),
+    regions: wire.regions.map(toRegion),
+    priceIndex: wire.price_index
+      ? {
+          source: wire.price_index.source,
+          observedUntil: wire.price_index.observed_until,
+          longRun: {
+            growth: wire.price_index.long_run.growth,
+            growthSd: wire.price_index.long_run.growth_sd,
+            volatility: wire.price_index.long_run.volatility,
+            fromYear: wire.price_index.long_run.from_year,
+            toYear: wire.price_index.long_run.to_year,
+          },
+        }
+      : null,
+  }
+}
+
+function isoDay(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+export const apiSource: DataSource = {
+  kind: 'api',
+
+  async loadMarket(signal?: AbortSignal) {
+    return toSnapshot(await request<WireMarket>('/v2/market', { signal }))
+  },
+
+  async estimate(input: PropertyInput, market: MarketSnapshot, date: Date = new Date()): Promise<EstimateResult> {
+    const wire = await request<WireEstimate>('/v2/estimate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        address: input.address,
+        property_type: input.type,
+        area_m2: input.area,
+        rooms: input.rooms,
+        year_built: input.yearBuilt,
+        condition: input.condition,
+        floor: input.floor,
+        balcony: input.balcony,
+        garden: input.garden,
+        station_km: input.stationKm,
+        valuation_date: isoDay(date),
+      }),
+    })
+    if (wire.model_id !== market.modelId) {
+      throw new DataSourceError('contract', 'The API now serves another model; reload the page')
+    }
+    return {
+      price: wire.price,
+      pricePerM2: wire.price_per_m2,
+      low: wire.low,
+      high: wire.high,
+      region: findRegion(market, wire.region_id),
+      regionMatched: wire.region_matched,
+      valuationDate: date.toISOString(),
+      basePrice: wire.base_price,
+      factors: wire.factors,
+      marketFactor: wire.market_factor,
+      modelId: wire.model_id,
+      warnings: wire.warnings as EstimateWarning[],
+    }
+  },
+}
