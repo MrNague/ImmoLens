@@ -1,13 +1,16 @@
 import { Logo, REPO_URL } from './Header'
 import { IconInfo } from './Icons'
 import { PAGES } from '../routes'
-import { useI18n } from '../i18n/context'
+import { regionLabel, useI18n } from '../i18n/context'
+import type { MarketSnapshot } from '../data/contract'
 
 const PORTFOLIO_URL = 'https://portfolio.naguepc.de'
 const YEAR = new Date().getFullYear()
 
-export default function Footer() {
+/** `market` is null until the snapshot has loaded (the note then keeps the synthetic text). */
+export default function Footer({ market }: { market: MarketSnapshot | null }) {
   const { t } = useI18n()
+  const publicData = market !== null && market.dataMode !== 'synthetic'
 
   return (
     <footer className="footer">
@@ -17,7 +20,7 @@ export default function Footer() {
             <a href="#/uebersicht" className="brand-link" aria-label={t.homeAria}>
               <Logo />
             </a>
-            <p className="footer__tagline">{t.footer.tagline}</p>
+            {!publicData && <p className="footer__tagline">{t.footer.tagline}</p>}
           </div>
 
           <nav className="footer__col" aria-label={t.footer.navAria}>
@@ -54,7 +57,7 @@ export default function Footer() {
             <p className="footer__heading">
               <IconInfo size={18} /> {t.footer.note}
             </p>
-            <p>{t.footer.noteText}</p>
+            <p>{publicData ? t.footer.noteTextPublic(regionLabel(market.national.name, t)) : t.footer.noteText}</p>
           </div>
         </div>
 

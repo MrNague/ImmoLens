@@ -86,12 +86,20 @@ export interface EstimateResult {
   region: MarketRegion
   regionMatched: boolean
   valuationDate: string
-  /** price = basePrice × Π factors × marketFactor */
+  /** price = basePrice × Π factors × marketFactor (× projection.factor when projected) */
   basePrice: number
   factors: { key: FactorKey; factor: number }[]
   marketFactor: number
   modelId: string
   warnings: EstimateWarning[]
+  /** Set when the valuation date lies after the data and the value was carried forward. */
+  projection?: {
+    factor: number
+    from: Date
+    dataPrice: number
+    dataLow: number
+    dataHigh: number
+  } | null
 }
 
 export type DataSourceKind = 'synthetic' | 'api'

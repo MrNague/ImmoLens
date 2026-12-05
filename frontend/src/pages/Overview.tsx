@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import Hero from '../components/Hero'
 import LineChart from '../components/LineChart'
 import { IconArea, IconBars, IconBed, IconCalendar, IconDatabase, IconHome, IconLayers, IconPin } from '../components/Icons'
-import { matchRegion, regionalMedian, valueSeries } from '../data/market'
+import { matchRegion, projectedFrom, regionalMedian, valueSeries } from '../data/market'
 import { useMarket } from '../data/source'
 import { createEntry, exampleInput } from '../data/history'
 import type { HistoryEntry } from '../data/history'
@@ -105,6 +105,7 @@ function OverviewContent({ entry, isExample }: { entry: HistoryEntry; isExample:
               xTicks={xTicks}
               formatY={f.price}
               smooth
+              forecastFrom={projectedFrom(series)}
               activeIndex={series.length - 1}
               height={250}
             />

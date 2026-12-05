@@ -90,21 +90,27 @@ For a trained market the address field becomes a list of the regions, grouped
 by city when a name ends in a postal code ("Seattle 98103"). The synthetic
 source keeps the free address field.
 
-### Forecast
+### Today's value and forecast to 2050
 
-The estimate page also projects the value 1–5 years past the end of the data
-(`forecast()` in `data/market.ts`, computed from the snapshot, so both sources
-behave the same):
+The data only trains and evaluates the model. Both sources value a property
+as of the last month of data; `withProjection` in `data/source.ts` then
+carries the value forward to the valuation date (today), and the forecast
+card goes on to any year up to 2050 (`data/market.ts`):
 
-- **Trend:** the region's compound annual growth over the whole years of data
-  (year over year, so seasonal swings cancel out). It is blended with the
-  national trend by listing count (a region with 300 listings gets half of each).
-- **Damping:** each further year keeps 85 % of the trend.
-- **Range:** the model's 10–90 % range, widened each year by 5 % annual
-  volatility and by the spread of the regional trends.
+    growth(t) = longRun + (recent − longRun) · 0.85^t     (t = years after the data)
+
+- **recent:** the region's compound annual growth over the whole years of data
+  (year over year, so seasonal swings cancel out), blended with the national
+  trend by listing count (a region with 300 listings gets half of each).
+- **longRun:** 3 % a year (`LONG_RUN_GROWTH`). This is an assumption until a
+  dataset spanning decades lets it be estimated.
+- **Range:** the model's 10–90 % range, widened by 5 % annual volatility, by the
+  spread of the regional trends and by ±1 % a year of uncertainty on the
+  long-run rate.
 
 It is a scenario from past prices. Interest rates, the economy and supply are
-not modelled, and with King County's 13 months the trend rests on one year.
+not modelled, and with King County's 13 months the recent trend rests on one
+year.
 
 ## Pipeline test: King County
 
