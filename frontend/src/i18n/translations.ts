@@ -12,8 +12,7 @@ const de = {
   homeAria: 'ImmoLens – Übersicht',
   menuOpen: 'Menü öffnen',
   menuClose: 'Menü schließen',
-  project: 'Projekt',
-  projectOnGithub: 'Projekt auf GitHub',
+  startValuation: 'Bewertung starten',
   themeToDark: 'Dunkles Design aktivieren',
   themeToLight: 'Helles Design aktivieren',
   language: 'Sprache',
@@ -69,12 +68,10 @@ const de = {
 
   // Schätzung
   estimate: {
-    title1: 'Immobilienwert',
-    title2: 'präzise ',
-    titleAccent: 'schätzen.',
+    title: 'Immobilie bewerten',
     /** `market` is the trained market's name; null keeps the German product line. */
-    subtitle: (market: string | null) => `KI-gestützte Bewertung von Immobilien ${market ? `– Markt: ${market}` : 'in Deutschland'}`,
-    subtitleTail: ' – schnell, transparent und datenbasiert',
+    subtitle: (market: string | null) =>
+      `Marktwert, Preisspanne und Prognose für Wohnimmobilien ${market ? `in ${market}` : 'in Deutschland'}.`,
     formTitle: 'Immobiliendaten',
     address: 'Adresse',
     addressError: 'Bitte geben Sie eine Adresse oder einen Ort ein.',
@@ -245,9 +242,9 @@ const de = {
     noticeTitle: 'Hinweis zur Datengrundlage',
     dataItemsPublic: (size: string, cities: number, period: string, source: string) => [
       `${size} Objekte aus dem öffentlichen Datensatz „${source}“ (${period})`,
-      'Auf das ImmoLens-Datenformat (Vertrag v1) abgebildet und geprüft',
+      'Vor dem Training geprüft: unvollständige und unplausible Einträge werden entfernt',
       `${cities} Regionen; Regionen mit genügend Objekten erhalten einen eigenen Monatsindex`,
-      'Training reproduzierbar per Skript (python -m immolens_market.train)',
+      'Bewertet auf Verkäufen, die das Modell beim Training nicht gesehen hat',
     ],
     algorithmTextPublic: 'Gradient Boosting auf log. Preisen mit Region und Monat; Index und Faktoren aus dem Modell abgeleitet',
     testSplitChrono: (test: string, total: string) => `Test auf den neuesten ${test} von ${total} Objekten (zeitlich getrennt)`,
@@ -260,12 +257,9 @@ const de = {
   // Footer
   footer: {
     tagline: 'Datenbasierte Bewertung von Wohnimmobilien in Deutschland – transparent und nachvollziehbar.',
+    taglinePublic: 'Marktwerte, Preisspannen und Prognosen für Wohnimmobilien – nachvollziehbar berechnet.',
     navAria: 'Fußzeilennavigation',
     navigation: 'Navigation',
-    project: 'Projekt',
-    repo: 'GitHub-Repository',
-    portfolio: 'Portfolio',
-    dataMethod: 'Daten & Methodik',
     note: 'Hinweis',
     noteText: 'Alle Werte basieren derzeit auf synthetischen Daten und stellen keine reale Marktwertermittlung dar.',
     noteTextPublic: (market: string) =>
@@ -284,8 +278,7 @@ const en: Dict = {
   homeAria: 'ImmoLens – Overview',
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
-  project: 'Project',
-  projectOnGithub: 'Project on GitHub',
+  startValuation: 'Start valuation',
   themeToDark: 'Switch to dark theme',
   themeToLight: 'Switch to light theme',
   language: 'Language',
@@ -337,11 +330,9 @@ const en: Dict = {
   },
 
   estimate: {
-    title1: 'Estimate property',
-    title2: 'values ',
-    titleAccent: 'precisely.',
-    subtitle: (market: string | null) => `AI-assisted valuation of residential property ${market ? `– market: ${market}` : 'in Germany'}`,
-    subtitleTail: ' – fast, transparent and data-driven',
+    title: 'Value a property',
+    subtitle: (market: string | null) =>
+      `Market value, price range and forecast for residential property ${market ? `in ${market}` : 'in Germany'}.`,
     formTitle: 'Property details',
     address: 'Address',
     addressError: 'Please enter an address or a town.',
@@ -510,9 +501,9 @@ const en: Dict = {
     noticeTitle: 'About the data',
     dataItemsPublic: (size: string, cities: number, period: string, source: string) => [
       `${size} properties from the public dataset “${source}” (${period})`,
-      'Mapped to the ImmoLens data format (contract v1) and validated',
+      'Checked before training: incomplete and implausible records are removed',
       `${cities} regions; regions with enough properties get their own monthly index`,
-      'Reproducible training script (python -m immolens_market.train)',
+      'Evaluated on sales the model did not see during training',
     ],
     algorithmTextPublic: 'Gradient boosting on log prices with region and month; index and factors derived from the model',
     testSplitChrono: (test: string, total: string) => `Tested on the most recent ${test} of ${total} properties (time-based split)`,
@@ -524,12 +515,9 @@ const en: Dict = {
 
   footer: {
     tagline: 'Data-driven valuation of residential property in Germany – transparent and traceable.',
+    taglinePublic: 'Market values, price ranges and forecasts for residential property – with every step shown.',
     navAria: 'Footer navigation',
     navigation: 'Navigation',
-    project: 'Project',
-    repo: 'GitHub repository',
-    portfolio: 'Portfolio',
-    dataMethod: 'Data & methodology',
     note: 'Note',
     noteText: 'All values are currently based on synthetic data and are not a real market valuation.',
     noteTextPublic: (market: string) =>
