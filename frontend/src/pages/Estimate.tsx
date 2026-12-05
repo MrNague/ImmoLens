@@ -173,7 +173,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
         }
         subtitle={
           <>
-            {t.estimate.subtitle}
+            {t.estimate.subtitle(market.dataMode === 'synthetic' ? null : market.national.name)}
             <span className="hide-mobile">{t.estimate.subtitleTail}</span>.
           </>
         }

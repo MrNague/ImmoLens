@@ -31,10 +31,11 @@ MODEL_DIR = Path(
 )
 
 # Contract v1 bundle (python -m immolens_market.train), synthetic or public.
+# The committed default is the King County bundle (public pipeline-test data).
 MARKET_DIR = Path(
     os.environ.get(
         "IMMOLENS_MARKET_DIR",
-        Path(__file__).parent / "modelle" / "market",
+        Path(__file__).parent / "modelle" / "market-kc",
     )
 )
 

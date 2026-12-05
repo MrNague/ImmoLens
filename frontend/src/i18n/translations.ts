@@ -40,7 +40,7 @@ const de = {
       contract: 'Der Dienst liefert ein unerwartetes Datenformat.',
       http: 'Die Anfrage konnte nicht verarbeitet werden.',
     },
-    apiHint: 'Lokal: python -m immolens_market.train, dann python api.py starten.',
+    apiHint: 'Lokal: python api.py starten (Port 8000).',
     retry: 'Erneut versuchen',
   },
 
@@ -69,7 +69,8 @@ const de = {
     title1: 'Immobilienwert',
     title2: 'präzise ',
     titleAccent: 'schätzen.',
-    subtitle: 'KI-gestützte Bewertung von Immobilien in Deutschland',
+    /** `market` is the trained market's name; null keeps the German product line. */
+    subtitle: (market: string | null) => `KI-gestützte Bewertung von Immobilien ${market ? `– Markt: ${market}` : 'in Deutschland'}`,
     subtitleTail: ' – schnell, transparent und datenbasiert',
     formTitle: 'Immobiliendaten',
     address: 'Adresse',
@@ -271,7 +272,7 @@ const en: Dict = {
       contract: 'The service returned an unexpected data format.',
       http: 'The request could not be processed.',
     },
-    apiHint: 'Locally: run python -m immolens_market.train, then start python api.py.',
+    apiHint: 'Locally: start python api.py (port 8000).',
     retry: 'Try again',
   },
 
@@ -298,7 +299,7 @@ const en: Dict = {
     title1: 'Estimate property',
     title2: 'values ',
     titleAccent: 'precisely.',
-    subtitle: 'AI-assisted valuation of residential property in Germany',
+    subtitle: (market: string | null) => `AI-assisted valuation of residential property ${market ? `– market: ${market}` : 'in Germany'}`,
     subtitleTail: ' – fast, transparent and data-driven',
     formTitle: 'Property details',
     address: 'Address',

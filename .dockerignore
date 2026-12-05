@@ -3,6 +3,7 @@
 __pycache__
 .pytest_cache
 modelle
+!modelle/market-kc
 mlruns
 mlartifacts
 *.db

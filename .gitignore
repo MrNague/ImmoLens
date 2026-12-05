@@ -42,3 +42,15 @@ data/synthetic/
 data/public/
 .env.local
 .env.*.local
+
+# Committed on purpose: King County pipeline-test data (CC0) and its trained bundle,
+# so the app shows real data right after cloning. Must stay after the rules above.
+!data/public/
+data/public/*
+!data/public/kc_house_data.csv
+!data/public/kc_house_listings.csv
+!data/public/README.md
+!modelle/
+modelle/*
+!modelle/market-kc/
+!modelle/market-kc/*.joblib

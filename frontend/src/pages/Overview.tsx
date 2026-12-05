@@ -5,7 +5,7 @@ import LineChart from '../components/LineChart'
 import { IconArea, IconBars, IconBed, IconCalendar, IconDatabase, IconHome, IconLayers, IconPin } from '../components/Icons'
 import { matchRegion, regionalMedian, valueSeries } from '../data/market'
 import { useMarket } from '../data/source'
-import { DEFAULT_INPUT, createEntry } from '../data/history'
+import { createEntry, exampleInput } from '../data/history'
 import type { HistoryEntry } from '../data/history'
 import { regionLabel, useI18n } from '../i18n/context'
 
@@ -16,8 +16,9 @@ function useDisplayedEntry(latest: HistoryEntry | undefined): HistoryEntry | nul
   useEffect(() => {
     if (latest) return
     let current = true
-    source.estimate(DEFAULT_INPUT, market).then(
-      (result) => current && setExample(createEntry(DEFAULT_INPUT, result)),
+    const input = exampleInput(market)
+    source.estimate(input, market).then(
+      (result) => current && setExample(createEntry(input, result)),
       () => undefined,
     )
     return () => {

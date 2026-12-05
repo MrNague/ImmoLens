@@ -1,8 +1,8 @@
 /**
  * The one place that decides where data comes from.
  *
- *   VITE_DATA_SOURCE=synthetic (default)  in-browser synthetic model
- *   VITE_DATA_SOURCE=api                  backend /v2/* (trained bundle, synthetic or public)
+ *   VITE_DATA_SOURCE=api (default)   backend /v2/* (trained bundle, synthetic or public)
+ *   VITE_DATA_SOURCE=synthetic       in-browser synthetic model, no backend needed
  */
 import { createContext, useContext } from 'react'
 import type { DataSource, DataSourceKind, MarketSnapshot } from './contract'
@@ -10,7 +10,7 @@ import { syntheticSource } from './sources/synthetic'
 import { apiSource } from './sources/api'
 
 export function sourceKind(value: string | undefined = import.meta.env.VITE_DATA_SOURCE): DataSourceKind {
-  return value?.trim().toLowerCase() === 'api' ? 'api' : 'synthetic'
+  return value?.trim().toLowerCase() === 'synthetic' ? 'synthetic' : 'api'
 }
 
 export function createDataSource(kind: DataSourceKind = sourceKind()): DataSource {
