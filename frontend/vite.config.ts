@@ -8,7 +8,8 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        // Backend address; override with IMMOLENS_API_URL (e.g. a second API on another port).
+        target: process.env.IMMOLENS_API_URL ?? 'http://127.0.0.1:8000',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },

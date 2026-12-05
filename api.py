@@ -1,6 +1,7 @@
 """ImmoLens API using the fitted training pipeline."""
 
 from contextlib import asynccontextmanager
+from datetime import date
 import hashlib
 import io
 import json
@@ -17,6 +18,7 @@ import sklearn
 import uvicorn
 
 from features import CITIES, FEATURE_COLUMNS
+from immolens_market.model import MarketModel
 
 
 logger = logging.getLogger(__name__)
@@ -25,6 +27,15 @@ MODEL_DIR = Path(
     os.environ.get(
         "IMMOLENS_MODEL_DIR",
         Path(__file__).parent / "modelle",
+    )
+)
+
+# Contract v1 bundle (python -m immolens_market.train), synthetic or public.
+# The committed default is the King County bundle (public pipeline-test data).
+MARKET_DIR = Path(
+    os.environ.get(
+        "IMMOLENS_MARKET_DIR",
+        Path(__file__).parent / "modelle" / "market-kc",
     )
 )
 
@@ -82,6 +93,15 @@ def load_bundle(directory):
 async def lifespan(app):
     app.state.pipeline = None
     app.state.metadata = None
+    app.state.market = None
+
+    try:
+        app.state.market = MarketModel.load(MARKET_DIR)
+    except Exception:
+        logger.exception(
+            "Market model unavailable. Run python -m immolens_market.train, "
+            "then restart the API."
+        )
 
     try:
         pipeline, metadata = load_bundle(MODEL_DIR)
@@ -96,6 +116,7 @@ async def lifespan(app):
 
     app.state.pipeline = None
     app.state.metadata = None
+    app.state.market = None
 
 
 app = FastAPI(
@@ -258,6 +279,85 @@ def get_model_info():
         "coverage": metadata["coverage"],
         "metrics": metadata["metrics"],
     }
+
+
+# ---------------------------------------------------------------------------
+# Contract v1 endpoints used by the frontend (VITE_DATA_SOURCE=api)
+# ---------------------------------------------------------------------------
+
+
+class MarketEstimateInput(BaseModel):
+    """Mirrors the frontend PropertyInput (snake_case)."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    address: str = Field(min_length=3, max_length=200)
+    property_type: Literal["wohnung", "haus"]
+    area_m2: float = Field(ge=15, le=500)
+    rooms: int = Field(ge=1, le=12)
+    year_built: int = Field(ge=1850)
+    condition: Literal["neuwertig", "gepflegt", "renovierung"]
+    floor: int = Field(ge=0, le=30)
+    balcony: bool
+    garden: bool
+    station_km: float = Field(ge=0, le=50)
+    valuation_date: date | None = None
+
+    @model_validator(mode="after")
+    def validate_year(self):
+        if self.year_built > date.today().year:
+            raise ValueError("Construction year lies in the future")
+        return self
+
+
+class Factor(BaseModel):
+    key: Literal[
+        "size", "type", "age", "condition", "rooms",
+        "floor", "balcony", "garden", "station",
+    ]
+    factor: float
+
+
+class MarketEstimateResponse(BaseModel):
+    price: float
+    price_per_m2: float
+    low: float
+    high: float
+    region_id: str
+    region_matched: bool
+    valuation_date: date
+    base_price: float
+    factors: list[Factor]
+    market_factor: float
+    model_id: str
+    data_mode: Literal["synthetic", "public"]
+    warnings: list[str]
+
+
+def _market():
+    market = getattr(app.state, "market", None)
+
+    if market is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Market model unavailable. Run python -m immolens_market.train and restart the API.",
+        )
+
+    return market
+
+
+@app.get("/v2/market")
+def get_market():
+    """Model card, metrics, regions and monthly indices (contract v1)."""
+    return _market().market
+
+
+@app.post("/v2/estimate", response_model=MarketEstimateResponse)
+def post_estimate(prop: MarketEstimateInput):
+    market = _market()
+    values = prop.model_dump()
+    when = values.pop("valuation_date") or date.today()
+    return market.estimate(values, when)
 
 
 if __name__ == "__main__":

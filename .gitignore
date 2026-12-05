@@ -21,3 +21,37 @@ frontend/dist/
 .venv-broken/
 .venv/
 .venv-repair/
+
+# Restricted research: defense in depth (ignored files can still be force-added)
+.vscode/
+research-private/
+data/private/
+data/restricted/
+*.parquet
+*.joblib
+*.pkl
+*.feather
+*.rds
+*.dta
+*.sav
+*.sqlite
+*.sqlite3
+
+# Market model inputs: synthetic CSV is regenerated, public data keeps its own license
+data/synthetic/
+data/public/
+.env.local
+.env.*.local
+
+# Committed on purpose: King County pipeline-test data (CC0) and its trained bundle,
+# so the app shows real data right after cloning. Must stay after the rules above.
+!data/public/
+data/public/*
+!data/public/kc_house_data.csv
+!data/public/kc_house_listings.csv
+!data/public/fhfa_king_county.csv
+!data/public/README.md
+!modelle/
+modelle/*
+!modelle/market-kc/
+!modelle/market-kc/*.joblib

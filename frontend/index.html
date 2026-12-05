@@ -8,8 +8,17 @@
       href="/brand/immolens-logo.png"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#142d4e" />
-    <title>ImmoLens – Immobilien verstehen</title>
+    <meta name="theme-color" content="#0b1b45" />
+    <script>
+      try {
+        var t = localStorage.getItem('immolens.theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+        var l = localStorage.getItem('immolens.lang')
+        if (l === 'en') document.documentElement.lang = 'en'
+      } catch (e) {}
+    </script>
+    <title>ImmoLens – Immobilienwerte präzise schätzen</title>
   </head>
   <body>
     <div id="root"></div>
