@@ -1,10 +1,26 @@
+# Only what the Dockerfile copies is needed; keep everything else, and anything
+# private, out of the build context.
 .git
-.venv
-__pycache__
+.github
+.venv*
+**/__pycache__
 .pytest_cache
-modelle
-!modelle/market-kc
+.vscode
+.qodo
+.claude
+.env
+.env.*
+*.db
 mlruns
 mlartifacts
-*.db
-.env
+research
+research-private
+data
+docs
+tests
+scripts
+src
+frontend/node_modules
+frontend/dist
+modelle
+!modelle/market-kc

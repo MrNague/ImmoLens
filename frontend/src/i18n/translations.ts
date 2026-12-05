@@ -31,6 +31,7 @@ const de = {
     sourceSynthetic: 'Synthetisches Modell im Browser',
     sourceApi: 'Marktmodell über die ImmoLens-API',
     loading: 'Marktdaten und Modell werden geladen …',
+    wakingUp: 'Der Server startet gerade – das kann bis zu einer Minute dauern.',
     errorTitle: 'Marktdaten nicht verfügbar',
     errors: {
       network: 'Keine Verbindung zum Dienst.',
@@ -294,6 +295,7 @@ const en: Dict = {
     sourceSynthetic: 'Synthetic model in the browser',
     sourceApi: 'Market model via the ImmoLens API',
     loading: 'Loading market data and model …',
+    wakingUp: 'The server is starting up – this can take up to a minute.',
     errorTitle: 'Market data unavailable',
     errors: {
       network: 'Cannot reach the service.',
