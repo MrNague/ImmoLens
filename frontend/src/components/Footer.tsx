@@ -63,7 +63,6 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
 
         <div className="footer__bottom">
           <span>© {YEAR} ImmoLens · Pascal Nague</span>
-          <span>React · TypeScript · Vite</span>
         </div>
       </div>
     </footer>
