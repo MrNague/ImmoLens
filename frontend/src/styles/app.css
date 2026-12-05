@@ -694,6 +694,13 @@ a {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+.chart__line--forecast {
+  stroke-dasharray: 2 7;
+}
+.chart__band {
+  fill: var(--blue-500);
+  opacity: 0.13;
+}
 
 .chart__drop {
   stroke: rgba(47, 107, 255, 0.35);
@@ -1087,6 +1094,53 @@ a {
   bottom: -6px;
   width: 150px;
   opacity: 0.55;
+}
+
+.forecast {
+  padding: 20px 22px;
+}
+.forecast__head {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 18px;
+}
+.forecast__value {
+  margin-top: 8px;
+  font-size: clamp(1.8rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.forecast__sub {
+  margin: 4px 0 6px;
+  color: var(--icon);
+  font-weight: 700;
+}
+.forecast__head > * {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .forecast__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.fd-table th,
+.fd-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line, rgba(127, 127, 127, 0.2));
+}
+.fd-table th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .metric-row {

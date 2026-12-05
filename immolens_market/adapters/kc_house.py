@@ -29,14 +29,54 @@ SQFT_TO_M2 = 0.09290304
 # King County condition 1-5 -> contract condition
 CONDITION = {1: "renovierung", 2: "renovierung", 3: "gepflegt", 4: "neuwertig", 5: "neuwertig"}
 
+# The data has ZIP codes only. Region names read "City ZIP" so people can pick
+# a place they know; Seattle-area suburbs get their common city name.
+_CITIES = {
+    "Auburn": "98001 98002 98092",
+    "Federal Way": "98003 98023",
+    "Bellevue": "98004 98005 98006 98007 98008",
+    "Black Diamond": "98010",
+    "Bothell": "98011",
+    "Carnation": "98014",
+    "Duvall": "98019",
+    "Enumclaw": "98022",
+    "Fall City": "98024",
+    "Issaquah": "98027 98029",
+    "Kenmore": "98028",
+    "Kent": "98030 98031 98032 98042",
+    "Kirkland": "98033 98034",
+    "Maple Valley": "98038",
+    "Medina": "98039",
+    "Mercer Island": "98040",
+    "North Bend": "98045",
+    "Redmond": "98052 98053",
+    "Renton": "98055 98056 98058 98059",
+    "Snoqualmie": "98065",
+    "Vashon": "98070",
+    "Woodinville": "98072 98077",
+    "Sammamish": "98074 98075",
+    "Burien": "98146 98148 98166",
+    "Shoreline": "98155 98177",
+    "Tukwila": "98168",
+    "SeaTac": "98188",
+    "Des Moines": "98198",
+}
+CITY_BY_ZIP = {zipcode: city for city, codes in _CITIES.items() for zipcode in codes.split()}
+
+
+def city_name(zipcode: str) -> str:
+    """'Seattle 98103'; other 981xx codes are Seattle, unknown codes keep 'ZIP'."""
+    city = CITY_BY_ZIP.get(zipcode) or ("Seattle" if zipcode.startswith("981") else "ZIP")
+    return f"{city} {zipcode}"
+
 
 def convert(raw: pd.DataFrame) -> pd.DataFrame:
     zipcode = raw["zipcode"].astype(str).str.zfill(5)
     return pd.DataFrame({
         "listing_date": pd.to_datetime(raw["date"].astype(str).str[:8], format="%Y%m%d").dt.strftime("%Y-%m-%d"),
         "postcode": zipcode,
-        # No city column: each ZIP code becomes its own region.
-        "city": "ZIP " + zipcode,
+        # No city column: each ZIP code becomes its own region, named "City ZIP".
+        "city": zipcode.map(city_name),
         "state": "Washington",
         "property_type": "haus",
         "area_m2": (raw["sqft_living"] * SQFT_TO_M2).round(1),

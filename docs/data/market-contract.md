@@ -86,6 +86,26 @@ Pages only use `MarketSnapshot` and `DataSource.estimate()`, defined in
 
 The Vite proxy target can be overridden with `IMMOLENS_API_URL`.
 
+For a trained market the address field becomes a list of the regions, grouped
+by city when a name ends in a postal code ("Seattle 98103"). The synthetic
+source keeps the free address field.
+
+### Forecast
+
+The estimate page also projects the value 1–5 years past the end of the data
+(`forecast()` in `data/market.ts`, computed from the snapshot, so both sources
+behave the same):
+
+- **Trend:** the region's compound annual growth over the whole years of data
+  (year over year, so seasonal swings cancel out). It is blended with the
+  national trend by listing count (a region with 300 listings gets half of each).
+- **Damping:** each further year keeps 85 % of the trend.
+- **Range:** the model's 10–90 % range, widened each year by 5 % annual
+  volatility and by the spread of the regional trends.
+
+It is a scenario from past prices. Interest rates, the economy and supply are
+not modelled, and with King County's 13 months the trend rests on one year.
+
 ## Pipeline test: King County
 
 `immolens_market/adapters/kc_house.py` maps Kaggle's *House Sales in King
@@ -104,5 +124,6 @@ The data and the bundle are committed, so `python api.py` and `npm run dev`
 show the King County market right after cloning. The bundle checks the
 scikit-learn version pinned in `requirements.txt` (1.6.1) when it loads.
 
-Result: 21,474 rows kept, 69 ZIP-code regions, R² 0.793 and MAE ≈ 87k USD on
+Regions are ZIP codes named "City ZIP" (e.g. "Seattle 98103", city names in
+the adapter). Result: 21,474 rows kept, 69 ZIP-code regions, R² 0.793 and MAE ≈ 87k USD on
 the most recent 20 %. A naive regional price/m² baseline has an MAE of 103k USD.

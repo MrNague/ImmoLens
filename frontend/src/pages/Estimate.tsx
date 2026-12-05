@@ -14,7 +14,20 @@ import {
 } from '../components/Icons'
 import type { Condition, DataErrorCode, EstimateResult, MarketSnapshot, PropertyInput, PropertyType } from '../data/contract'
 import { DataSourceError } from '../data/contract'
-import { marketTrend, matchRegion, periodEnd, regionalGrowth, regionalMedian, valueSeries } from '../data/market'
+import {
+  FORECAST_DAMPING,
+  FORECAST_MAX_YEARS,
+  forecast,
+  marketTrend,
+  matchRegion,
+  periodEnd,
+  regionGroups,
+  regionalGrowth,
+  regionalMedian,
+  valueSeries,
+} from '../data/market'
+import type { Forecast } from '../data/market'
+import { exampleInput } from '../data/history'
 import { useMarket } from '../data/source'
 import { regionLabel, useI18n } from '../i18n/context'
 import type { Dict } from '../i18n/translations'
@@ -36,6 +49,13 @@ type ErrorField = 'address' | 'area' | 'rooms' | 'yearBuilt' | 'floor' | 'statio
 type Errors = Partial<Record<ErrorField, true>>
 
 const CURRENT_YEAR = new Date().getFullYear()
+const DEFAULT_HORIZON = 3
+
+/** Name of the listed region an address belongs to (trained markets pick from a list). */
+function regionName(market: MarketSnapshot, address: string): string {
+  const match = matchRegion(market, address)
+  return match.matched ? match.region.name : exampleInput(market).address
+}
 
 function errorText(field: ErrorField, t: Dict): string {
   switch (field) {
@@ -110,7 +130,16 @@ interface EstimateProps {
 export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   const { t } = useI18n()
   const { market, source } = useMarket()
-  const [form, setForm] = useState<FormState>(() => toForm(initialInput))
+  const pickList = market.dataMode !== 'synthetic' && market.regions.length > 0
+  const [form, setForm] = useState<FormState>(() => {
+    const state = toForm(initialInput)
+    return pickList ? { ...state, address: regionName(market, state.address) } : state
+  })
+  const [horizon, setHorizon] = useState(DEFAULT_HORIZON)
+  const lastYear = periodEnd(market).getFullYear()
+  const horizonOptions = Object.fromEntries(
+    Array.from({ length: FORECAST_MAX_YEARS }, (_, i) => [String(i + 1), t.estimate.horizonOption(lastYear + i + 1, i + 1)]),
+  )
   const [errors, setErrors] = useState<Errors>({})
   const [moreOpen, setMoreOpen] = useState(false)
   const [input, setInput] = useState<PropertyInput>(initialInput)
@@ -186,6 +215,11 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
               <IconHome size={26} /> {t.estimate.formTitle}
             </h2>
 
+            {pickList ? (
+              <Field label={t.estimate.region} id="address" className="field--full">
+                <RegionSelect id="address" market={market} value={form.address} onChange={(v) => update('address', v)} />
+              </Field>
+            ) : (
             <Field label={t.estimate.address} id="address" error={err('address')} className="field--full">
               <div className="input-icon">
                 <input
@@ -201,6 +235,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
                 <p className="field__hint">{t.estimate.addressUnknown}</p>
               )}
             </Field>
+            )}
 
             <div className="form-row">
               <Field label={t.estimate.type} mobileLabel={t.estimate.typeShort} id="type">
@@ -229,6 +264,10 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
                 />
               </Field>
             </div>
+
+            <Field label={t.estimate.horizon} id="horizon" className="field--full">
+              <Select id="horizon" value={String(horizon)} onChange={(v) => setHorizon(Number(v))} options={horizonOptions} />
+            </Field>
 
             <div className={`more${moreOpen ? ' more--open' : ''}`}>
               <button type="button" className="more__toggle" aria-expanded={moreOpen} aria-controls="more-fields" onClick={() => setMoreOpen((v) => !v)}>
@@ -265,7 +304,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
           </form>
 
           {result ? (
-            <Results result={result} input={input} market={market} />
+            <Results result={result} input={input} market={market} horizon={horizon} />
           ) : (
             <div className="results">
               <section className="card data-status" role="status">
@@ -279,7 +318,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   )
 }
 
-function Results({ result, input, market }: { result: EstimateResult; input: PropertyInput; market: MarketSnapshot }) {
+function Results({ result, input, market, horizon }: { result: EstimateResult; input: PropertyInput; market: MarketSnapshot; horizon: number }) {
   const { t, f } = useI18n()
   const metrics = market.metrics
   const date = new Date(result.valuationDate)
@@ -320,6 +359,8 @@ function Results({ result, input, market }: { result: EstimateResult; input: Pro
         </div>
         <HouseArt />
       </FocusCard>
+
+      <ForecastCard result={result} horizon={horizon} />
 
       <div className="metric-row">
         <FocusCard
@@ -392,6 +433,139 @@ function Results({ result, input, market }: { result: EstimateResult; input: Pro
         </ul>
       )}
     </div>
+  )
+}
+
+/* ---------- forecast ---------- */
+
+interface ForecastChart {
+  points: { date: Date; value: number }[]
+  band: ({ low: number; high: number } | null)[]
+  forecastFrom: number
+  xTicks: { index: number; label: string }[]
+}
+
+/** Last two years of data, then the forecast up to `years`, with its range. */
+function forecastChart(market: MarketSnapshot, result: EstimateResult, fc: Forecast, years: number): ForecastChart {
+  const history = valueSeries(market, result.region, fc.startValue, fc.start).slice(-24)
+  const ahead = fc.points.slice(0, years * 12)
+  const startRange = { low: (fc.startValue * result.low) / result.price, high: (fc.startValue * result.high) / result.price }
+  const points = [...history, ...ahead]
+  return {
+    points,
+    band: [...history.map((_, i) => (i === history.length - 1 ? startRange : null)), ...ahead.map(({ low, high }) => ({ low, high }))],
+    forecastFrom: history.length,
+    xTicks: points
+      .map((p, index) => ({ index, date: p.date }))
+      .filter(({ date }) => date.getMonth() === 0)
+      .map(({ index, date }) => ({ index, label: String(date.getFullYear()) })),
+  }
+}
+
+function ForecastCard({ result, horizon }: { result: EstimateResult; horizon: number }) {
+  const { t, f } = useI18n()
+  const { market } = useMarket()
+  const fc = forecast(market, result.region, result, new Date(result.valuationDate))
+  if (!fc) {
+    return (
+      <section className="card forecast">
+        <h2 className="card__title card__title--icon">
+          <IconTrend size={24} /> {t.estimate.horizon}
+        </h2>
+        <p className="fd-note">{t.estimate.forecastNone}</p>
+      </section>
+    )
+  }
+  const target = fc.years[horizon - 1]
+  const year = target.date.getFullYear()
+  const chart = forecastChart(market, result, fc, horizon)
+  const range = `${f.price(target.low)} – ${f.price(target.high)}`
+
+  return (
+    <FocusCard
+      className="card card--tint forecast"
+      title={t.estimate.forecastTitle(year)}
+      headline={
+        <>
+          <p className="fd-big">≈ {f.price(target.value)}</p>
+          <p className="fd-sub">{range}</p>
+        </>
+      }
+      detail={<ForecastDetail result={result} fc={fc} />}
+    >
+      <div className="forecast__head">
+        <div>
+          <h2 className="card__title card__title--icon">
+            <IconTrend size={24} /> {t.estimate.forecastTitle(year)}
+          </h2>
+          <p className="forecast__value">≈ {f.price(target.value)}</p>
+          <p className="forecast__sub">{range}</p>
+          <p className="fd-note">{t.estimate.forecastRate(f.percent(fc.rate))}</p>
+        </div>
+        <div className="forecast__chart">
+          <LineChart
+            ariaLabel={t.estimate.forecastAria}
+            points={chart.points}
+            band={chart.band}
+            forecastFrom={chart.forecastFrom}
+            xTicks={chart.xTicks}
+            height={150}
+            showYAxis={false}
+            showGrid={false}
+            smooth
+            activeIndex={chart.points.length - 1}
+          />
+        </div>
+      </div>
+    </FocusCard>
+  )
+}
+
+function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }) {
+  const { t, f } = useI18n()
+  const { market } = useMarket()
+  const pct = usePlainPercent()
+  const chart = forecastChart(market, result, fc, FORECAST_MAX_YEARS)
+  return (
+    <>
+      <LineChart
+        ariaLabel={t.estimate.forecastAria}
+        points={chart.points}
+        band={chart.band}
+        forecastFrom={chart.forecastFrom}
+        xTicks={chart.xTicks}
+        formatY={f.price}
+        smooth
+        height={230}
+      />
+      <div className="fd-stats">
+        <Stat label={t.focus.forecast.start(f.monthYear(fc.start))} value={`≈ ${f.price(fc.startValue)}`} />
+        <Stat label={t.focus.forecast.trend} value={`${f.percent(fc.rate)} p. a.`} />
+      </div>
+      <table className="fd-table">
+        <thead>
+          <tr>
+            <th scope="col">{t.focus.forecast.year}</th>
+            <th scope="col">{t.focus.forecast.value}</th>
+            <th scope="col">{t.focus.forecast.range}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fc.years.map((p) => (
+            <tr key={p.date.getFullYear()}>
+              <td>{p.date.getFullYear()}</td>
+              <td>≈ {f.price(p.value)}</td>
+              <td>
+                {f.price(p.low)} – {f.price(p.high)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="fd-note">{t.focus.forecast.method(fc.dataYears, pct(FORECAST_DAMPING))}</p>
+      <p className="fd-note">{t.focus.forecast.caveat}</p>
+      <DataNote />
+    </>
   )
 }
 
@@ -639,6 +813,31 @@ function Select({ id, value, onChange, options }: { id: string; value: string; o
             {label}
           </option>
         ))}
+      </select>
+      <IconChevronDown size={18} />
+    </div>
+  )
+}
+
+/** Listed regions, grouped by city ("Seattle" → 98103, 98105, …). */
+function RegionSelect({ id, market, value, onChange }: { id: string; market: MarketSnapshot; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="select">
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {regionGroups(market).map((group) => {
+          const options = group.regions.map(({ region, label }) => (
+            <option key={region.id} value={region.name}>
+              {group.label ? `${group.label} ${label}` : label}
+            </option>
+          ))
+          return group.label && group.regions.length > 1 ? (
+            <optgroup key={group.label} label={group.label}>
+              {options}
+            </optgroup>
+          ) : (
+            options
+          )
+        })}
       </select>
       <IconChevronDown size={18} />
     </div>

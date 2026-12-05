@@ -163,6 +163,6 @@ def test_kc_house_adapter_maps_to_contract():
     clean, report = validate_listings(convert(raw), min_rows=1)
     row = clean.iloc[0]
     assert report.rows_kept == 1
-    assert row["city"] == "ZIP 98178" and row["postcode"] == "98178"
+    assert row["city"] == "Seattle 98178" and row["postcode"] == "98178"
     assert row["area_m2"] == pytest.approx(109.6, abs=0.1)
     assert row["rooms"] == 4 and row["condition"] == "gepflegt" and row["garden"] == 1
