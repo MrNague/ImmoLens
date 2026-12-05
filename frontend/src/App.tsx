@@ -6,7 +6,7 @@ import Overview from './pages/Overview'
 import Estimate from './pages/Estimate'
 import History from './pages/History'
 import Method from './pages/Method'
-import { DEFAULT_INPUT, createEntry, loadHistory, saveHistory, seedHistory, sortByDate } from './data/history'
+import { createEntry, exampleInput, loadHistory, saveHistory, seedHistory, sortByDate } from './data/history'
 import type { HistoryEntry } from './data/history'
 import type { EstimateResult, MarketSnapshot, PropertyInput } from './data/contract'
 import { DataSourceError } from './data/contract'
@@ -116,7 +116,7 @@ export default function App() {
           <MarketContext.Provider value={marketData}>
             {page === 'overview' && <Overview latest={latest} />}
             {page === 'estimate' && (
-              <Estimate key={draftKey} initialInput={draft ?? latest?.input ?? DEFAULT_INPUT} onEstimate={addEstimate} />
+              <Estimate key={draftKey} initialInput={draft ?? latest?.input ?? exampleInput(marketData.market)} onEstimate={addEstimate} />
             )}
             {page === 'history' && <History entries={entries} onReuse={reuse} />}
             {page === 'method' && <Method />}

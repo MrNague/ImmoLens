@@ -58,7 +58,8 @@ A bundle is three files written to `modelle/market/`:
 A public bundle without a source name and licence is refused, both when it is
 trained and when it is loaded.
 
-`data/public/`, `data/synthetic/` and `modelle/` are not committed.
+`data/synthetic/` and `modelle/` are not committed, except the King County
+data in `data/public/` and its bundle in `modelle/market-kc/`.
 
 ## 3. API
 
@@ -71,14 +72,14 @@ trained and when it is loaded.
   `price = base_price × Π factors × market_factor` holds exactly.
 
 The bundle directory is set with `IMMOLENS_MARKET_DIR`. The default is
-`modelle/market`.
+`modelle/market-kc`, the committed King County bundle.
 
 ## 4. Frontend
 
 `frontend/src/data/source.ts` picks the source:
 
-- `VITE_DATA_SOURCE=synthetic` (the default) runs the in-browser model.
-- `VITE_DATA_SOURCE=api` uses the backend.
+- `VITE_DATA_SOURCE=api` (the default) uses the backend.
+- `VITE_DATA_SOURCE=synthetic` runs the in-browser model without a backend.
 
 Pages only use `MarketSnapshot` and `DataSource.estimate()`, defined in
 `data/contract.ts`. Each source keeps its own history.
@@ -98,6 +99,10 @@ python -m immolens_market.train --csv data/public/kc_house_listings.csv --data-m
   --source-name "House Sales in King County, USA (Kaggle)" --license "CC0 1.0 (as listed on Kaggle)" `
   --output-dir modelle/market-kc
 ```
+
+The data and the bundle are committed, so `python api.py` and `npm run dev`
+show the King County market right after cloning. The bundle checks the
+scikit-learn version pinned in `requirements.txt` (1.6.1) when it loads.
 
 Result: 21,474 rows kept, 69 ZIP-code regions, R² 0.793 and MAE ≈ 87k USD on
 the most recent 20 %. A naive regional price/m² baseline has an MAE of 103k USD.

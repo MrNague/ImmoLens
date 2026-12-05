@@ -16,11 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
-
-# joblib otherwise probes the CPU through a subprocess and warns on Windows.
-os.environ.setdefault("LOKY_MAX_CPU_COUNT", str(os.cpu_count() or 1))
 
 from .contract import DATA_MODES, PRICE_KINDS, load_listings
 from .model import save_bundle, train

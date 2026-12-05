@@ -1,4 +1,5 @@
-import type { DataSource, DataSourceKind, EstimateResult, MarketSnapshot, PropertyInput } from './contract'
+import type { DataSource, DataSourceKind, EstimateResult, MarketRegion, MarketSnapshot, PropertyInput } from './contract'
+import { indexLength, monthDate } from './market'
 
 export interface HistoryEntry {
   id: string
@@ -45,10 +46,45 @@ export function createEntry(input: PropertyInput, result: EstimateResult, date: 
   }
 }
 
+/**
+ * Example property for a market. Synthetic data keeps the German default; a trained
+ * market gets a property in its largest region, of a type it actually has listings for.
+ */
+export function exampleInput(market: MarketSnapshot): PropertyInput {
+  if (market.dataMode === 'synthetic') return DEFAULT_INPUT
+  const region = market.regions.reduce<MarketRegion>((a, b) => (b.listings > a.listings ? b : a), market.regions[0] ?? market.national)
+  const hasFlats = market.national.medianPerM2.wohnung != null
+  if (hasFlats) return { ...DEFAULT_INPUT, address: region.name }
+  return {
+    address: region.name,
+    type: 'haus',
+    area: 160,
+    rooms: 4,
+    yearBuilt: 1990,
+    condition: 'gepflegt',
+    floor: 0,
+    balcony: false,
+    garden: true,
+    stationKm: 1.0,
+  }
+}
+
+/** Example valuation dates: recent for synthetic data, inside the data period otherwise. */
+function seedDates(market: MarketSnapshot): Date[] {
+  if (market.dataMode === 'synthetic') {
+    return ['2026-08-15', '2026-09-02', '2026-09-18', '2026-10-07', '2026-11-28'].map((d) => new Date(`${d}T10:00:00`))
+  }
+  const last = indexLength(market) - 1
+  return [10, 8, 6, 3, 0].map((back, i) => {
+    const month = monthDate(market, Math.max(0, last - back))
+    return new Date(month.getFullYear(), month.getMonth(), 5 + i * 5, 10)
+  })
+}
+
 /** Example history so the Verlauf page is not empty on first visit. */
 export function seedHistory(source: DataSource, market: MarketSnapshot): Promise<HistoryEntry[]> {
-  const dates = ['2026-08-15', '2026-09-02', '2026-09-18', '2026-10-07', '2026-11-28'].map((d) => new Date(`${d}T10:00:00`))
-  return Promise.all(dates.map(async (date) => createEntry(DEFAULT_INPUT, await source.estimate(DEFAULT_INPUT, market, date), date)))
+  const input = exampleInput(market)
+  return Promise.all(seedDates(market).map(async (date) => createEntry(input, await source.estimate(input, market, date), date)))
 }
 
 /** Stored entries, or null when this source has no history yet. */
