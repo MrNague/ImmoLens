@@ -16,3 +16,11 @@ as indicated per row.
 
 These are annual averages across different dwellings. Changes in the mix of
 apartments sold can affect the average.
+
+## German consumer price index
+
+`inflation/destatis-cpi.csv` contains the monthly overall consumer price index
+for Germany (2020 = 100). Source: **Statistisches Bundesamt (Destatis)**,
+[long series workbook](https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.html)
+and the [most recent monthly table](https://www.destatis.de/DE/Themen/Wirtschaft/Konjunkturindikatoren/Basisdaten/vpi001a.html).
+The series was selected, combined and reshaped to CSV. [Destatis reuse terms](https://www.destatis.de/DE/Service/Impressum/copyright-allgemein.html).

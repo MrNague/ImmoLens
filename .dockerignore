@@ -21,6 +21,9 @@ data/public/*
 !data/public/berlin/
 data/public/berlin/*
 !data/public/berlin/apartment-prices.csv
+!data/public/inflation/
+data/public/inflation/*
+!data/public/inflation/destatis-cpi.csv
 docs
 tests
 scripts

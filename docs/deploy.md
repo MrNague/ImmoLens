@@ -2,7 +2,8 @@
 
 The app runs as one container: `server.py` serves the API under `/api` and the
 built frontend at `/`. Berlin apartment reference prices are served from the
-the bundled annual Berlin reports data. The image needs no training step.
+the bundled annual Berlin reports data. The build includes the German consumer
+price index for inflation-adjusted values. The image needs no training step.
 
 ```powershell
 docker build -t immolens .

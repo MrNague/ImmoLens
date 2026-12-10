@@ -1,5 +1,5 @@
 /** Source-independent helpers over a MarketSnapshot (contract v1). */
-import type { EstimateResult, EstimateWarning, MarketRegion, MarketSnapshot, PropertyInput } from './contract'
+import type { EstimateResult, EstimateWarning, MarketRegion, MarketSnapshot, PropertyInput, RealPrice } from './contract'
 import { clamp } from '../utils/random'
 
 const UMLAUTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }
@@ -342,6 +342,7 @@ export interface ForecastPoint {
   /** After the observed index: from the trend model. */
   projected: boolean
   source?: ForecastSource
+  real?: RealPrice | null
 }
 
 export interface Forecast {

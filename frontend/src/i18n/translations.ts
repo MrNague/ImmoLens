@@ -4,6 +4,12 @@ export type Lang = 'de' | 'en'
 
 const de = {
   locale: 'de-DE',
+  inflation: {
+    inReferenceEuros: (year: number) => `in Euro von ${year}`,
+    observed: 'gemessene Inflation',
+    assumption: (rate: string) => `Inflationsannahme ${rate} pro Jahr`,
+    methodology: (date: string) => `Verbraucherpreisindex bis ${date}.`,
+  },
 
   benchmark: {
     title: 'Richtwert für Berliner Eigentumswohnungen',
@@ -287,6 +293,12 @@ export type Dict = typeof de
 
 const en: Dict = {
   locale: 'en-GB',
+  inflation: {
+    inReferenceEuros: (year: number) => `in ${year} euros`,
+    observed: 'observed inflation',
+    assumption: (rate: string) => `${rate} annual inflation assumption`,
+    methodology: (date: string) => `Consumer price index through ${date}.`,
+  },
 
   benchmark: {
     title: 'Berlin apartment benchmark',
