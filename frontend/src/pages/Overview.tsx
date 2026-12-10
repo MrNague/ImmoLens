@@ -97,7 +97,7 @@ function OverviewContent({ entry, isExample }: { entry: HistoryEntry; isExample:
               ? <MiniStat icon={<IconLayers />} label={t.benchmark.anchor} value={f.perM2(benchmark.anchorPricePerM2)} caption={String(benchmark.anchorYear)} />
               : <MiniStat icon={<IconLayers />} label={t.overview.comparables} value={f.price(medianValue)} caption={t.overview.regionalMedian} />}
             {metrics && <MiniStat icon={<IconBars />} label={t.overview.modelQuality} value={`R² = ${f.r2(metrics.r2)}`} caption={market.dataMode === 'public' ? t.overview.testDataPublic : t.overview.testData} />}
-            <MiniStat icon={<IconDatabase />} label={t.overview.dataBasis} value={f.int(market.dataset.size)} caption={benchmark ? t.benchmark.quarters : t.overview.properties} />
+            <MiniStat icon={<IconDatabase />} label={t.overview.dataBasis} value={f.int(market.dataset.size)} caption={benchmark ? t.benchmark.years : t.overview.properties} />
           </div>
         </div>
 

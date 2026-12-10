@@ -1,17 +1,18 @@
 # Public data
 
-## Berlin apartment benchmark
+## Berlin apartment reference prices
 
-The local pilot uses two files under `data/public/greix/`. The
-[GREIX legal notice](https://greix.de/legal-notice) requires express permission
-for republication of its datasets. Keep the downloaded series and its
-derived CSV local until permission is recorded in issue #34.
+`berlin/apartment-prices.csv` contains the annual mean EUR per m² for
+privately sold Berlin condominiums excluding package sales, from the official
+Berlin property market reports. Each row gives a source report and its licence.
+We selected and transcribed the citywide values in section 5.5 or their
+equivalent in the report summary. The series covers 2019–2025.
 
-- `greix/berlin-apartments-quarterly.csv` contains the quarterly nominal GREIX
-  apartment index for Berlin. Its derived EUR/m² column scales the official annual
-  2025 mean of €5,511/m² by the index relative to the 2025 mean index level.
-- `greix/berlin-apartments-quarterly.metadata.json` records the sources and the
-  anchor. Each CSV row covers a quarter. The backend interpolates between quarter
-  midpoints on a log scale.
-- Sources: [GREIX downloads](https://greix.de/download) and the
-  [Berlin property market report](https://www.berlin.de/sen/stadt/presse/pressemeldungen/pressemitteilung.1699073.php).
+Source for all rows: **Gutachterausschuss für Grundstückswerte in Berlin**,
+[Immobilienmarktberichte](https://www.berlin.de/gutachterausschuss/marktinformationen/marktanalyse/artikel.175633.php).
+The cited reports use [Datenlizenz Deutschland – Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0)
+or [Datenlizenz Deutschland – Zero 2.0](https://www.govdata.de/dl-de/zero-2-0)
+as indicated per row.
+
+These are annual averages across different dwellings. Changes in the mix of
+apartments sold can affect the average.

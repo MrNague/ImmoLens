@@ -10,7 +10,7 @@ BERLIN_APARTMENT = {
     "address": "Berlin", "property_type": "wohnung", "area_m2": 80,
     "rooms": 3, "year_built": 2000, "condition": "gepflegt", "floor": 0,
     "balcony": False, "garden": False, "station_km": 1,
-    "valuation_date": "2026-08-01",
+    "valuation_date": "2025-07-01",
 }
 
 def test_server_mounts_api_and_reports_health():
@@ -30,7 +30,7 @@ def test_server_mounts_api_and_reports_health():
         assert response.status_code == 200
         estimate = response.json()
         assert estimate["region_id"] == "berlin"
-        assert estimate["price"] == pytest.approx(428438.90)
+        assert estimate["price"] == pytest.approx(440880.00)
         assert estimate["low"] is None and estimate["high"] is None
         response = client.post("/api/v2/estimate", json={**BERLIN_APARTMENT, "rooms": 5, "year_built": 2018})
         assert response.json()["price"] == estimate["price"]
@@ -43,8 +43,8 @@ def test_berlin_estimate_uses_same_month_as_forecast():
 
     with TestClient(server.app) as client:
         for day, expected_source in (
-            ("2026-07-10", "interpolated_index"),
-            ("2026-08-03", "observed_index"),
+            ("2025-06-10", "interpolated_index"),
+            ("2025-07-03", "observed_index"),
             ("2026-12-10", "scenario"),
         ):
             response = client.post("/api/v3/estimate", json={**BERLIN_APARTMENT, "valuation_date": day})
@@ -61,7 +61,7 @@ def test_berlin_estimate_uses_same_month_as_forecast():
             assert estimate["low"] is monthly["low"] is None
             assert estimate["high"] is monthly["high"] is None
 
-        for day in ("2004-12-01", "2051-01-01"):
+        for day in ("2019-06-01", "2051-01-01"):
             response = client.post("/api/v3/estimate", json={**BERLIN_APARTMENT, "valuation_date": day})
             assert response.status_code == 422
 

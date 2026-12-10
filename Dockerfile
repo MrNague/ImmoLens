@@ -23,7 +23,7 @@ RUN pip install --no-cache-dir -r requirements-api.txt
 RUN useradd --create-home immolens
 COPY --chown=immolens:immolens api.py features.py server.py ./
 COPY --chown=immolens:immolens immolens_market/ immolens_market/
-COPY --chown=immolens:immolens data/public/greix/berlin-apartments-quarterly.* data/public/greix/
+COPY --chown=immolens:immolens data/public/berlin/apartment-prices.csv data/public/berlin/
 COPY --from=frontend --chown=immolens:immolens /frontend/dist frontend/dist
 
 USER immolens

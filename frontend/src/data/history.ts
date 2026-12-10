@@ -15,7 +15,7 @@ export interface HistoryEntry {
 
 /** One history per data source, so synthetic and real values never mix. */
 function storageKey(kind: DataSourceKind, market: MarketSnapshot): string {
-  if (market.benchmark) return 'immolens.history.berlin.v1'
+  if (market.benchmark) return 'immolens.history.berlin.v2'
   // v2: values are carried forward to their valuation date (entries no longer sit in the data period).
   return kind === 'synthetic' ? 'immolens.history.v1' : `immolens.history.v2.${kind}`
 }

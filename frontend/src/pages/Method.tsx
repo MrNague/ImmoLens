@@ -22,7 +22,7 @@ export default function Method() {
             <p>{t.benchmark.forecast}</p>
             <ul>
               <li><a href={benchmark.anchorSourceUrl}>{t.benchmark.anchorSource}</a></li>
-              {market.source.url && <li><a href={market.source.url}>GREIX</a></li>}
+              {market.source.url && <li><a href={market.source.url}>{market.source.name}</a></li>}
             </ul>
           </section>
         </div>

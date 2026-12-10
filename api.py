@@ -36,7 +36,7 @@ MODEL_DIR = Path(
 MARKET_DIR = Path(
     os.environ.get(
         "IMMOLENS_MARKET_DIR",
-        Path(__file__).parent / "data" / "public" / "greix",
+        Path(__file__).parent / "data" / "public" / "berlin",
     )
 )
 
