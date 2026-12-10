@@ -18,6 +18,7 @@ import sklearn
 import uvicorn
 
 from features import CITIES, FEATURE_COLUMNS
+from immolens_market.benchmark import BerlinBenchmark, SERIES_FILE
 from immolens_market.forecast import MarketForecast
 from immolens_market.model import MarketModel
 
@@ -31,12 +32,11 @@ MODEL_DIR = Path(
     )
 )
 
-# Contract v1 bundle (python -m immolens_market.train), synthetic or public.
-# The committed default is the King County bundle (public pipeline-test data).
+# Market data directory. A trained bundle can be selected with IMMOLENS_MARKET_DIR.
 MARKET_DIR = Path(
     os.environ.get(
         "IMMOLENS_MARKET_DIR",
-        Path(__file__).parent / "modelle" / "market-kc",
+        Path(__file__).parent / "data" / "public" / "greix",
     )
 )
 
@@ -97,7 +97,10 @@ async def lifespan(app):
     app.state.market = None
 
     try:
-        app.state.market = MarketModel.load(MARKET_DIR)
+        app.state.market = (
+            BerlinBenchmark(MARKET_DIR) if (MARKET_DIR / SERIES_FILE).is_file()
+            else MarketModel.load(MARKET_DIR)
+        )
     except Exception:
         logger.exception(
             "Market model unavailable. Run python -m immolens_market.train, "
@@ -322,8 +325,8 @@ class Factor(BaseModel):
 class MarketEstimateResponse(BaseModel):
     price: float
     price_per_m2: float
-    low: float
-    high: float
+    low: float | None
+    high: float | None
     region_id: str
     region_matched: bool
     valuation_date: date
@@ -397,6 +400,15 @@ def post_estimate(prop: MarketEstimateInput):
     market = _market()
     values = prop.model_dump()
     when = values.pop("valuation_date") or date.today()
+    return _estimate_at(market, values, when)
+
+
+def _estimate_at(market, values, when):
+    if isinstance(market, BerlinBenchmark):
+        try:
+            return market.estimate(values, when)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
     return market.estimate(values, when)
 
 
@@ -412,7 +424,7 @@ def post_estimate_with_forecast(prop: MarketEstimateInput):
     year, month = map(int, snapshot["index_start"].split("-"))
     absolute = year * 12 + month - 1 + len(snapshot["national"]["index"]) - 1
     anchor_month = date(absolute // 12, absolute % 12 + 1, 1)
-    anchor = market.estimate(values, anchor_month)
+    anchor = _estimate_at(market, values, anchor_month)
     forecast = MarketForecast(snapshot, anchor["region_id"])
     try:
         forecast.validate_date(when)

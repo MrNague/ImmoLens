@@ -83,7 +83,8 @@ export interface MarketSnapshot {
   source: { name: string; license: string; url: string | null; priceKind: 'sale' | 'asking' }
   currency: string
   dataset: { size: number; cities: number; periodStart: string; periodEnd: string }
-  metrics: MarketMetrics
+  metrics: MarketMetrics | null
+  benchmark?: { anchorYear: number; anchorPricePerM2: number; anchorSourceUrl: string }
   /** 'YYYY-MM' of index[0]. */
   indexStart: string
   referenceMonth: number
@@ -106,8 +107,8 @@ export type EstimateWarning =
 export interface EstimateResult {
   price: number
   pricePerM2: number
-  low: number
-  high: number
+  low: number | null
+  high: number | null
   region: MarketRegion
   regionMatched: boolean
   valuationDate: string
@@ -123,8 +124,8 @@ export interface EstimateResult {
     factor: number
     from: Date
     dataPrice: number
-    dataLow: number
-    dataHigh: number
+    dataLow: number | null
+    dataHigh: number | null
   } | null
 }
 

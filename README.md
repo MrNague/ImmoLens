@@ -6,21 +6,10 @@ It combines a reproducible ML pipeline, a FastAPI backend, model tracking with M
 
 ## Current status
 
-ImmoLens currently runs on **synthetic training data** and serves as a technical demonstration of the complete ML workflow.
-
-The current version includes:
-
-- Random Forest regression with a shared preprocessing pipeline
-- Reproducible training and model artifacts
-- FastAPI prediction API
-- Model metadata and MLflow tracking
-- React + Vite + TypeScript frontend
-- Property estimation workflow
-- Estimate history
-- Methodology and model transparency views
-- Automated tests for training and API consistency
-
-The next major step is replacing the synthetic dataset with **real German real-estate data**.
+The default app displays a **reference price for Berlin apartments**. It uses
+the official 2025 Berlin average of €5,511 per m² and the quarterly GREIX
+index to estimate how that reference price changes over time. The dwelling's
+floor area is the only individual valuation input.
 
 For private data, see the [local PowerShell training guide](docs/data/local-training.md).
 
@@ -49,9 +38,8 @@ For private data, see the [local PowerShell training guide](docs/data/local-trai
 ### Backend
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe train.py
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-api.txt
 .\.venv\Scripts\python.exe api.py
 ```
 
@@ -77,7 +65,10 @@ http://localhost:5173
 
 ## API example
 
-`POST /predict`
+`POST /predict` uses the legacy synthetic bundle. Prepare it with
+`python train.py` after installing the training dependencies in `requirements.txt`.
+The active frontend uses `GET /v2/market` and `POST /v3/estimate`. See the
+[market contract](docs/data/market-contract.md).
 
 ```json
 {
@@ -95,11 +86,9 @@ http://localhost:5173
 
 ## Important
 
-The current model is trained on synthetic data.
-
-Its predictions are therefore **not validated real-market property valuations**.
-
-The project is currently being prepared for migration to a real German real-estate dataset.
+The Berlin reference price represents the citywide market, and the forecast
+extends its historical trend as a scenario. The source data is aggregated and
+does not support a property-level prediction interval.
 
 ## Author
 

@@ -307,8 +307,8 @@ export interface Projection {
   from: Date
   /** Estimate at the end of the data, before carrying it forward. */
   dataPrice: number
-  dataLow: number
-  dataHigh: number
+  dataLow: number | null
+  dataHigh: number | null
 }
 
 /**
@@ -326,8 +326,8 @@ export function projectToDate(market: MarketSnapshot, result: EstimateResult): E
     ...result,
     price: result.price * factor,
     pricePerM2: result.pricePerM2 * factor,
-    low: result.low * factor * Math.exp(-Z80 * sigma),
-    high: result.high * factor * Math.exp(Z80 * sigma),
+    low: result.low === null ? null : result.low * factor * Math.exp(-Z80 * sigma),
+    high: result.high === null ? null : result.high * factor * Math.exp(Z80 * sigma),
     projection: { factor, from: periodEnd(market), dataPrice: result.price, dataLow: result.low, dataHigh: result.high },
   }
 }
@@ -337,8 +337,8 @@ export type ForecastSource = 'market_data' | 'observed_index' | 'interpolated_in
 export interface ForecastPoint {
   date: Date
   value: number
-  low: number
-  high: number
+  low: number | null
+  high: number | null
   /** After the observed index: from the trend model. */
   projected: boolean
   source?: ForecastSource
@@ -349,8 +349,8 @@ export interface Forecast {
   start: Date
   /** Estimate at `start`. */
   startValue: number
-  startLow: number
-  startHigh: number
+  startLow: number | null
+  startHigh: number | null
   /** Last month with a known price level (end of the observed index, or `start`). */
   knownUntil: Date
   /** Trend right after the known period (annual rate). */
@@ -375,7 +375,7 @@ export function forecast(market: MarketSnapshot, result: EstimateResult): Foreca
     ? { price: result.projection.dataPrice, low: result.projection.dataLow, high: result.projection.dataHigh }
     : (() => {
         const ratio = region.index[last] / region.index[monthIndex(market, new Date(result.valuationDate))]
-        return { price: result.price * ratio, low: result.low * ratio, high: result.high * ratio }
+        return { price: result.price * ratio, low: result.low === null ? null : result.low * ratio, high: result.high === null ? null : result.high * ratio }
       })()
   const months = (FORECAST_LAST_YEAR - start.getFullYear()) * 12 + 11 - start.getMonth()
   const points: ForecastPoint[] = []
@@ -386,8 +386,8 @@ export function forecast(market: MarketSnapshot, result: EstimateResult): Foreca
     points.push({
       date: monthDate(market, offset),
       value: back.price * factor,
-      low: back.low * factor * Math.exp(-Z80 * sigma),
-      high: back.high * factor * Math.exp(Z80 * sigma),
+      low: back.low === null ? null : back.low * factor * Math.exp(-Z80 * sigma),
+      high: back.high === null ? null : back.high * factor * Math.exp(Z80 * sigma),
       projected: offset > known,
     })
   }

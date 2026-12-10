@@ -40,6 +40,7 @@ function OverviewContent({ entry, isExample }: { entry: HistoryEntry; isExample:
   const { region: marketRegion } = matchRegion(market, entry.input.address)
   const medianValue = regionalMedian(market, marketRegion, entry.input, valuationDate)
   const delta = entry.price / medianValue - 1
+  const benchmark = market.benchmark
   const metrics = market.metrics
   const region = regionLabel(entry.regionName, t)
 
@@ -51,8 +52,10 @@ function OverviewContent({ entry, isExample }: { entry: HistoryEntry; isExample:
 
   const features = [
     { icon: <IconArea size={20} />, label: t.livingArea, value: `${f.int(entry.input.area)} m²` },
-    { icon: <IconBed size={20} />, label: t.rooms, value: f.int(entry.input.rooms) },
-    { icon: <IconCalendar size={20} />, label: t.yearBuilt, value: String(entry.input.yearBuilt) },
+    ...(!benchmark ? [
+      { icon: <IconBed size={20} />, label: t.rooms, value: f.int(entry.input.rooms) },
+      { icon: <IconCalendar size={20} />, label: t.yearBuilt, value: String(entry.input.yearBuilt) },
+    ] : []),
     { icon: <IconPin size={20} />, label: t.location, value: region },
   ]
 
@@ -75,22 +78,26 @@ function OverviewContent({ entry, isExample }: { entry: HistoryEntry; isExample:
             <IconHome size={36} className="current-estimate__icon" />
             <div>
               <h2 id="current-title" className="card__title">
-                {isExample ? t.overview.example : t.overview.current}
+                {benchmark ? t.benchmark.title : isExample ? t.overview.example : t.overview.current}
               </h2>
               <p className="current-estimate__value">{f.price(entry.price)}</p>
+              {benchmark ? <p>{t.benchmark.explanation}</p> : (
               <p className="current-estimate__meta">
                 <span className={`badge ${delta >= 0 ? 'badge--up' : 'badge--down'}`}>
                   {delta >= 0 ? '↑' : '↓'} {f.percent(delta)}
                 </span>
                 {t.overview.vsMedian}
               </p>
+              )}
             </div>
           </section>
 
           <div className="mini-stats">
-            <MiniStat icon={<IconLayers />} label={t.overview.comparables} value={f.price(medianValue)} caption={t.overview.regionalMedian} />
-            <MiniStat icon={<IconBars />} label={t.overview.modelQuality} value={`R² = ${f.r2(metrics.r2)}`} caption={market.dataMode === 'public' ? t.overview.testDataPublic : t.overview.testData} />
-            <MiniStat icon={<IconDatabase />} label={t.overview.dataBasis} value={f.int(market.dataset.size)} caption={t.overview.properties} />
+            {benchmark
+              ? <MiniStat icon={<IconLayers />} label={t.benchmark.anchor} value={f.perM2(benchmark.anchorPricePerM2)} caption={String(benchmark.anchorYear)} />
+              : <MiniStat icon={<IconLayers />} label={t.overview.comparables} value={f.price(medianValue)} caption={t.overview.regionalMedian} />}
+            {metrics && <MiniStat icon={<IconBars />} label={t.overview.modelQuality} value={`R² = ${f.r2(metrics.r2)}`} caption={market.dataMode === 'public' ? t.overview.testDataPublic : t.overview.testData} />}
+            <MiniStat icon={<IconDatabase />} label={t.overview.dataBasis} value={f.int(market.dataset.size)} caption={benchmark ? t.benchmark.quarters : t.overview.properties} />
           </div>
         </div>
 

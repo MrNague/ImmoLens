@@ -58,8 +58,9 @@ A bundle is three files written to `modelle/market/`:
 A public bundle without a source name and licence is refused, both when it is
 trained and when it is loaded.
 
-`data/synthetic/` and `modelle/` are not committed, except the King County
-data in `data/public/` and its bundle in `modelle/market-kc/`.
+Generated training data under `data/synthetic/` and trained bundles under
+`modelle/` are local. The Berlin pilot uses a local aggregate input under `data/public/greix`.
+See `data/public/README.md` for the sources and reuse terms.
 
 ## 3. API
 
@@ -79,10 +80,19 @@ data in `data/public/` and its bundle in `modelle/market-kc/`.
   The date defaults to today and must be within the series. All points use
   the first calendar day to identify their month.
 - Each point reports its source as `market_data`, `observed_index`,
-  `interpolated_index`, or `scenario`.
+  `interpolated_index`, or `scenario`. In Berlin, GREIX observations are
+  placed at their quarter midpoint and other historical months are interpolated.
 
-The bundle directory is set with `IMMOLENS_MARKET_DIR`. The default is
-`modelle/market-kc`, the committed King County bundle.
+The directory is set with `IMMOLENS_MARKET_DIR`. The default is
+`data/public/greix`, the Berlin apartment benchmark.
+
+For the Berlin benchmark, the market response includes `benchmark` metadata and
+sets `metrics` to null. The estimate accepts apartments in Berlin, with floor
+area as the only individual price input. It applies the GREIX index relative to
+the mean of its four 2025 quarters to the Berlin market report's annual anchor
+of 5,511 EUR per m². Quarters are anchored at their middle month, with log-linear
+interpolation in between. The response sets `low` and `high` to null because
+aggregate observations supply no property-level prediction interval. The API extends the index beyond its last observation using the damped trend.
 
 ## 4. Frontend
 
@@ -104,8 +114,7 @@ Form inputs that never vary in the training data (property type, condition,
 floor, balcony, garden, distance to the station) are listed in the market's
 `fixed_inputs` with their single value. The model cannot learn their effect,
 so the form hides them and says why, and `estimate()` uses the fixed value
-whatever the request sends. King County: houses only, no floor, balcony or
-station data.
+whatever the request sends.
 
 ### Today's value and forecast to 2050
 
@@ -124,36 +133,11 @@ source runs the equivalent calculation in the browser (`data/market.ts`):
   (`observed`, relative to the last data month) and long-run statistics
   (`price_index`). Values follow the index up to its last month, and the trend
   model starts from there.
-- **longRun:** measured from the index (King County 1995–2025: +5.5 % a year,
-  6.7 % volatility); 3 % (`LONG_RUN_GROWTH`) only without an index.
+- **longRun:** measured from the index when available, with a 3 % default for markets
+  without an index.
 - **Range:** the model's 10–90 % range, widened by 5 % annual volatility, by the
   spread of the regional trends and by ±1 % a year of uncertainty on the
   long-run rate.
 
 It is a scenario from past prices. Interest rates, the economy and supply are
 not modelled.
-
-## Pipeline test: King County
-
-`immolens_market/adapters/kc_house.py` maps Kaggle's *House Sales in King
-County, USA* data (Seattle area, 2014–2015, USD) to the contract. It is used
-only to prove the chain end to end and is not German market data.
-
-```powershell
-python -m immolens_market.adapters.kc_house
-python -m immolens_market.adapters.fhfa_hpi    # needs the three FHFA files in data/public/fhfa/
-python -m immolens_market.train --csv data/public/kc_house_listings.csv --data-mode public `
-  --price-index data/public/fhfa_king_county.csv `
-  --price-index-license "U.S. government data (FHFA); terms not verified" `
-  --currency USD --market-name "King County" --price-kind sale --min-region-listings 50 `
-  --source-name "House Sales in King County, USA (Kaggle)" --license "CC0 1.0 (as listed on Kaggle)" `
-  --output-dir modelle/market-kc
-```
-
-The data and the bundle are committed, so `python api.py` and `npm run dev`
-show the King County market right after cloning. The bundle checks the
-scikit-learn version pinned in `requirements.txt` (1.6.1) when it loads.
-
-Regions are ZIP codes named "City ZIP" (e.g. "Seattle 98103", city names in
-the adapter). Result: 21,474 rows kept, 69 ZIP-code regions, R² 0.793 and MAE ≈ 87k USD on
-the most recent 20 %. A naive regional price/m² baseline has an MAE of 103k USD.
