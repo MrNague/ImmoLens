@@ -20,12 +20,12 @@ WORKDIR /app
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 
-COPY api.py features.py server.py ./
-COPY immolens_market/ immolens_market/
-COPY data/public/greix/berlin-apartments-quarterly.* data/public/greix/
-COPY --from=frontend /frontend/dist frontend/dist
-
 RUN useradd --create-home immolens
+COPY --chown=immolens:immolens api.py features.py server.py ./
+COPY --chown=immolens:immolens immolens_market/ immolens_market/
+COPY --chown=immolens:immolens data/public/greix/berlin-apartments-quarterly.* data/public/greix/
+COPY --from=frontend --chown=immolens:immolens /frontend/dist frontend/dist
+
 USER immolens
 
 EXPOSE 8000
