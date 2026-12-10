@@ -158,6 +158,19 @@ def test_api_market_and_estimate(client):
     assert "SYNTHETIC_DATA" in body["warnings"]
 
 
+def test_forecast_keeps_calibrated_range_for_trained_bundle(client):
+    response = client.post("/v3/estimate", json={**PROPERTY, "valuation_date": "2026-12-10"})
+    assert response.status_code == 200
+    body = response.json()
+    estimate = body["estimate"]
+    point = next(point for point in body["forecast"]["points"] if point["month"] == "2026-12-01")
+    assert point["source"] == "scenario"
+    for field in ("price", "low", "high"):
+        assert estimate[field] == point[field]
+    assert estimate["low"] < estimate["price"] < estimate["high"]
+    assert estimate["projection"]["factor"] > 0
+
+
 def test_api_rejects_invalid_input(client):
     assert client.post("/v2/estimate", json={**PROPERTY, "area_m2": 5}).status_code == 422
     assert client.post("/v2/estimate", json={**PROPERTY, "extra": 1}).status_code == 422

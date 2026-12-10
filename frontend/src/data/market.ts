@@ -332,6 +332,8 @@ export function projectToDate(market: MarketSnapshot, result: EstimateResult): E
   }
 }
 
+export type ForecastSource = 'market_data' | 'observed_index' | 'interpolated_index' | 'scenario'
+
 export interface ForecastPoint {
   date: Date
   value: number
@@ -339,6 +341,7 @@ export interface ForecastPoint {
   high: number
   /** After the observed index: from the trend model. */
   projected: boolean
+  source?: ForecastSource
 }
 
 export interface Forecast {
@@ -356,6 +359,8 @@ export interface Forecast {
   rateYears: number
   /** Monthly points from the month after `start` to December FORECAST_LAST_YEAR. */
   points: ForecastPoint[]
+  /** All months up to and including the last data month, when supplied by the API. */
+  history?: ForecastPoint[]
 }
 
 /** Value of the property for every month from the end of the data to FORECAST_LAST_YEAR. */
@@ -396,6 +401,16 @@ export function forecast(market: MarketSnapshot, result: EstimateResult): Foreca
     rateYears: trend.years,
     points,
   }
+}
+
+/** Monthly values shown up to the estimate's month. */
+export function estimateSeries(market: MarketSnapshot, result: EstimateResult): SeriesPoint[] {
+  const date = new Date(result.valuationDate)
+  const forecast = result.forecast
+  if (!forecast?.history) return valueSeries(market, result.region, result.price, date)
+  const last = monthOffset(market, date) + 1
+  if (last <= forecast.history.length) return forecast.history.slice(0, last)
+  return [...forecast.history, ...forecast.points.slice(0, last - forecast.history.length)]
 }
 
 /** Forecast point for a month (the closest one inside the forecast). */

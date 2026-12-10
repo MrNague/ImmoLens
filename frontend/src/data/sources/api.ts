@@ -1,4 +1,4 @@
-/** 'api' data source: the backend market model (GET /v2/market, POST /v2/estimate). */
+/** 'api' data source: the backend market model (GET /v2/market, POST /v3/estimate). */
 import { DataSourceError } from '../contract'
 import type {
   Condition,
@@ -13,6 +13,7 @@ import type {
   PropertyType,
 } from '../contract'
 import { findRegion } from '../market'
+import type { ForecastPoint, ForecastSource } from '../market'
 
 const BASE = import.meta.env.VITE_API_BASE ?? '/api'
 const TIMEOUT_MS = 20_000
@@ -100,6 +101,50 @@ interface WireEstimate {
   market_factor: number
   model_id: string
   warnings: string[]
+}
+
+interface WireForecastPoint {
+  month: string
+  price: number
+  low: number | null
+  high: number | null
+  source: ForecastSource
+}
+
+interface WireEstimateWithForecast {
+  currency: string
+  estimate: WireEstimate & {
+    projection: {
+      factor: number
+    } | null
+  }
+  forecast: {
+    anchor: WireForecastPoint
+    history: WireForecastPoint[]
+    points: WireForecastPoint[]
+    known_until: string
+    rate: number
+    rate_years: number
+  }
+}
+
+function localDay(iso: string): Date {
+  const [year, month, day] = iso.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+function toPoint(wire: WireForecastPoint): ForecastPoint {
+  if (wire.low === null || wire.high === null) {
+    throw new DataSourceError('contract', 'Missing forecast interval for the trained market')
+  }
+  return {
+    date: localDay(wire.month),
+    value: wire.price,
+    low: wire.low,
+    high: wire.high,
+    projected: wire.source === 'scenario',
+    source: wire.source,
+  }
 }
 
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = TIMEOUT_MS): Promise<T> {
@@ -199,7 +244,7 @@ export const apiSource: DataSource = {
   },
 
   async estimate(input: PropertyInput, market: MarketSnapshot, date: Date = new Date()): Promise<EstimateResult> {
-    const wire = await request<WireEstimate>('/v2/estimate', {
+    const response = await request<WireEstimateWithForecast>('/v3/estimate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -216,9 +261,12 @@ export const apiSource: DataSource = {
         valuation_date: isoDay(date),
       }),
     })
-    if (wire.model_id !== market.modelId) {
+    const { estimate: wire, forecast } = response
+    if (wire.model_id !== market.modelId || response.currency !== market.currency) {
       throw new DataSourceError('contract', 'The API now serves another model; reload the page')
     }
+    const anchor = toPoint(forecast.anchor)
+    const projection = wire.projection
     return {
       price: wire.price,
       pricePerM2: wire.price_per_m2,
@@ -232,6 +280,24 @@ export const apiSource: DataSource = {
       marketFactor: wire.market_factor,
       modelId: wire.model_id,
       warnings: wire.warnings as EstimateWarning[],
+      projection: projection && {
+        factor: projection.factor,
+        from: anchor.date,
+        dataPrice: anchor.value,
+        dataLow: anchor.low,
+        dataHigh: anchor.high,
+      },
+      forecast: {
+        start: anchor.date,
+        startValue: anchor.value,
+        startLow: anchor.low,
+        startHigh: anchor.high,
+        knownUntil: localDay(forecast.known_until),
+        rate: forecast.rate,
+        rateYears: forecast.rate_years,
+        history: [...forecast.history.map(toPoint), anchor],
+        points: forecast.points.map(toPoint),
+      },
     }
   },
 }
