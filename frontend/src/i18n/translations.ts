@@ -5,6 +5,17 @@ export type Lang = 'de' | 'en'
 const de = {
   locale: 'de-DE',
 
+  benchmark: {
+    title: 'Richtwert für Berliner Eigentumswohnungen',
+    calculation: 'Wohnfläche × Berliner Referenzpreis je m²',
+    explanation: 'Der Richtwert verwendet die Wohnfläche und das Berliner Preisniveau. Individuelle Merkmale wie Baujahr, Zustand oder Ausstattung fließen nicht ein.',
+    quarters: 'Quartale',
+    forecast: 'Der GREIX wird quartalsweise veröffentlicht. Monatswerte zwischen den Datenpunkten sind interpoliert. Die gestrichelte Linie zeigt das Szenario nach dem letzten Datenpunkt.',
+    chart: 'Berliner Richtwert mit historischem Preisindex und Szenario',
+    anchor: 'Referenzpreis je m²',
+    anchorSource: 'Immobilienmarktbericht Berlin',
+  },
+
   // Navigation & header
   nav: { overview: 'Übersicht', estimate: 'Schätzung', history: 'Verlauf', method: 'Methodik' },
   skipLink: 'Zum Inhalt',
@@ -277,6 +288,17 @@ export type Dict = typeof de
 
 const en: Dict = {
   locale: 'en-GB',
+
+  benchmark: {
+    title: 'Berlin apartment benchmark',
+    calculation: 'Floor area × Berlin reference price per m²',
+    explanation: 'The benchmark uses floor area and Berlin’s price level. Individual features such as age, condition and amenities are excluded.',
+    quarters: 'quarters',
+    forecast: 'GREIX is published quarterly. Monthly values between observations are interpolated. The dashed line shows the scenario after the last observation.',
+    chart: 'Berlin apartment benchmark with historical index and scenario',
+    anchor: 'Reference price per m²',
+    anchorSource: 'Berlin property market report',
+  },
 
   nav: { overview: 'Overview', estimate: 'Valuation', history: 'History', method: 'Methodology' },
   skipLink: 'Skip to content',

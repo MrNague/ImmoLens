@@ -59,7 +59,8 @@ interface WireMarket {
     test_size: number
     split: 'chronological' | 'random'
     baseline_mae?: number
-  }
+  } | null
+  benchmark?: { anchor_year: number; anchor_price_per_m2: number; anchor_source_url: string }
   index_start: string
   reference_month: number
   national: WireRegion
@@ -91,8 +92,8 @@ function toFixedInputs(wire: WireFixedInputs = {}): FixedInputs {
 interface WireEstimate {
   price: number
   price_per_m2: number
-  low: number
-  high: number
+  low: number | null
+  high: number | null
   region_id: string
   region_matched: boolean
   valuation_date: string
@@ -116,6 +117,10 @@ interface WireEstimateWithForecast {
   estimate: WireEstimate & {
     projection: {
       factor: number
+      from_month: string
+      data_price: number
+      data_low: number | null
+      data_high: number | null
     } | null
   }
   forecast: {
@@ -134,9 +139,6 @@ function localDay(iso: string): Date {
 }
 
 function toPoint(wire: WireForecastPoint): ForecastPoint {
-  if (wire.low === null || wire.high === null) {
-    throw new DataSourceError('contract', 'Missing forecast interval for the trained market')
-  }
   return {
     date: localDay(wire.month),
     value: wire.price,
@@ -200,7 +202,7 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
       periodStart: wire.dataset.period_start,
       periodEnd: wire.dataset.period_end,
     },
-    metrics: {
+    metrics: m ? {
       r2: m.r2,
       mae: m.mae,
       rmse: m.rmse,
@@ -210,6 +212,11 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
       testSize: m.test_size,
       split: m.split,
       baselineMae: m.baseline_mae,
+    } : null,
+    benchmark: wire.benchmark && {
+      anchorYear: wire.benchmark.anchor_year,
+      anchorPricePerM2: wire.benchmark.anchor_price_per_m2,
+      anchorSourceUrl: wire.benchmark.anchor_source_url,
     },
     indexStart: wire.index_start,
     referenceMonth: wire.reference_month,
@@ -282,10 +289,10 @@ export const apiSource: DataSource = {
       warnings: wire.warnings as EstimateWarning[],
       projection: projection && {
         factor: projection.factor,
-        from: anchor.date,
-        dataPrice: anchor.value,
-        dataLow: anchor.low,
-        dataHigh: anchor.high,
+        from: localDay(projection.from_month),
+        dataPrice: projection.data_price,
+        dataLow: projection.data_low,
+        dataHigh: projection.data_high,
       },
       forecast: {
         start: anchor.date,

@@ -1,19 +1,17 @@
-# Public data: King County house sales
+# Public data
 
-- `kc_house_data.csv`: *House Sales in King County, USA* (Kaggle). Sales from
-  May 2014 to May 2015 around Seattle, prices in USD, areas in sq ft.
-  Licence as listed on Kaggle: CC0 1.0 (public domain). Not yet checked against
-  the original publisher.
-- `kc_house_listings.csv`: the same data converted to the listings contract by
-  `python -m immolens_market.adapters.kc_house` (m², ZIP codes as regions).
+## Berlin apartment benchmark
 
-- `fhfa_king_county.csv`: the King County part of the FHFA House Price Index
-  (all-transactions): 83 ZIP codes and the county (annual, 1975–2025) and the
-  Seattle-Bellevue-Kent metro area (quarterly, 1975 – Q3 2026). Extracted by
-  `python -m immolens_market.adapters.fhfa_hpi` from `hpi_at_zip5.xlsx`,
-  `hpi_at_county.xlsx` and `hpi_master.csv` (https://www.fhfa.gov/data/hpi/datasets).
-  The raw files (about 60 MB) stay local in `data/public/fhfa/` and are not
-  committed. U.S. government data; terms of use not verified.
+The local pilot uses two files under `data/public/greix/`. The
+[GREIX legal notice](https://greix.de/legal-notice) requires express permission
+for republication of its datasets. Keep the downloaded series and its
+derived CSV local until permission is recorded in issue #34.
 
-This is a pipeline test, not German market data. The trained bundle is in
-`modelle/market-kc/`; see `docs/data/market-contract.md` for the commands.
+- `greix/berlin-apartments-quarterly.csv` contains the quarterly nominal GREIX
+  apartment index for Berlin. Its derived EUR/m² column scales the official annual
+  2025 mean of €5,511/m² by the index relative to the 2025 mean index level.
+- `greix/berlin-apartments-quarterly.metadata.json` records the sources and the
+  anchor. Each CSV row covers a quarter. The backend interpolates between quarter
+  midpoints on a log scale.
+- Sources: [GREIX downloads](https://greix.de/download) and the
+  [Berlin property market report](https://www.berlin.de/sen/stadt/presse/pressemeldungen/pressemitteilung.1699073.php).

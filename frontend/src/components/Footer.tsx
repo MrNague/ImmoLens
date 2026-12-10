@@ -57,7 +57,7 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
             <p className="footer__heading">
               <IconInfo size={18} /> {t.footer.note}
             </p>
-            <p>{publicData ? t.footer.noteTextPublic(regionLabel(market.national.name, t)) : t.footer.noteText}</p>
+            <p>{market?.benchmark ? t.benchmark.explanation : publicData ? t.footer.noteTextPublic(regionLabel(market.national.name, t)) : t.footer.noteText}</p>
           </div>
         </div>
 

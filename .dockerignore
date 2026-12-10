@@ -15,7 +15,13 @@ mlruns
 mlartifacts
 research
 research-private
-data
+data/*
+!data/public/
+data/public/*
+!data/public/greix/
+data/public/greix/*
+!data/public/greix/berlin-apartments-quarterly.csv
+!data/public/greix/berlin-apartments-quarterly.metadata.json
 docs
 tests
 scripts
@@ -23,4 +29,3 @@ src
 frontend/node_modules
 frontend/dist
 modelle
-!modelle/market-kc

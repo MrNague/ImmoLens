@@ -41,8 +41,8 @@ export default function App() {
   useEffect(() => {
     persistLang(lang)
     document.documentElement.lang = lang
-    document.title = lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
-  }, [lang])
+    document.title = market?.benchmark ? 'ImmoLens · Berlin' : lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
+  }, [lang, market])
 
   useEffect(() => applyTheme(theme), [theme])
 
@@ -52,7 +52,7 @@ export default function App() {
     ;(async () => {
       try {
         const snapshot = await source.loadMarket(controller.signal)
-        const stored = loadHistory(source.kind)
+        const stored = loadHistory(source.kind, snapshot)
         const entries = sortByDate(stored ?? (await seedHistory(source, snapshot)))
         if (controller.signal.aborted) return
         setHistory(entries)
@@ -88,8 +88,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (history) saveHistory(source.kind, history)
-  }, [history])
+    if (history && market) saveHistory(source.kind, market, history)
+  }, [history, market])
 
   const addEstimate = useCallback((input: PropertyInput, result: EstimateResult) => {
     setHistory((h) => [...(h ?? []), createEntry(input, result)])
