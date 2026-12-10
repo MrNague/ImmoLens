@@ -72,6 +72,4 @@ die Speicherbedingungen korrigieren.
    solange dafür keine ausdrückliche RWI-Freigabe vorliegt.
 7. Vertragliche Aufbewahrungs- und Löschpflichten dokumentieren und erfüllen.
 
-Aktuell bleiben \`train.py\` und \`api.py\` synthetisch. Die Umstellung
-auf ein reales Modell erfolgt **erst nach** der lokalen Freigabe und
-Validierung, ohne Veröffentlichung des trainierten Modellartefakts.
+Die private Forschung und die Marktdaten der bereitgestellten API verwenden getrennte Datenpfade.

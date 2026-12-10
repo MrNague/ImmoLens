@@ -2,7 +2,7 @@
 
 ImmoLens is a machine-learning project for estimating residential property prices in Germany.
 
-It combines a reproducible ML pipeline, a FastAPI backend, model tracking with MLflow, and a modern React/Vite frontend.
+It combines a reproducible ML pipeline, a FastAPI backend, and a React/Vite frontend.
 
 ## Current status
 
@@ -20,7 +20,6 @@ For private data, see the [local PowerShell training guide](docs/data/local-trai
 - Python
 - pandas
 - scikit-learn
-- MLflow
 
 ### Backend
 
@@ -63,26 +62,10 @@ Frontend:
 http://localhost:5173
 ```
 
-## API example
+## API
 
-`POST /predict` uses the legacy synthetic bundle. Prepare it with
-`python train.py` after installing the training dependencies in `requirements.txt`.
-The active frontend uses `GET /v2/market` and `POST /v3/estimate`. See the
-[market contract](docs/data/market-contract.md).
-
-```json
-{
-  "flaeche": 85,
-  "zimmer": 4,
-  "schlafzimmer": 2,
-  "etage": 2,
-  "stadt": "Berlin",
-  "baujahr": 2010,
-  "entfernung_bahn": 0.5,
-  "garten": 1,
-  "balkon": 1
-}
-```
+The frontend uses `GET /v2/market` and `POST /v3/estimate`. See the
+[market contract](docs/data/market-contract.md) for request and response fields.
 
 ## Important
 
