@@ -29,6 +29,7 @@ import {
   regionalGrowth,
   regionalMedian,
   valueSeries,
+  estimateSeries,
 } from '../data/market'
 import type { Forecast } from '../data/market'
 import { exampleInput } from '../data/history'
@@ -360,7 +361,7 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
   const metrics = market.metrics
   const date = new Date(result.valuationDate)
   const growth = regionalGrowth(market, result.region, date)
-  const series = valueSeries(market, result.region, result.price, date).slice(-60)
+  const series = estimateSeries(market, result).slice(-60)
   const seriesProjected = projectedFrom(series)
   const region = regionLabel(result.region.name, t)
   const range = `${f.price(result.low)} – ${f.price(result.high)}`
@@ -489,7 +490,7 @@ interface ForecastChart {
 
 /** Last two years of data, then the forecast up to `until`, with its range. */
 function forecastChart(market: MarketSnapshot, result: EstimateResult, fc: Forecast, until: Date): ForecastChart {
-  const history = valueSeries(market, result.region, fc.startValue, fc.start).slice(-24)
+  const history = (fc.history ?? valueSeries(market, result.region, fc.startValue, fc.start)).slice(-24)
   const target = forecastAt(fc, until)
   const ahead = fc.points.slice(0, fc.points.indexOf(target) + 1)
   const points = [...history, ...ahead]
@@ -524,7 +525,7 @@ function targetDate(year: number): Date {
 function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYear: number }) {
   const { t, f } = useI18n()
   const { market } = useMarket()
-  const fc = forecast(market, result)
+  const fc = result.forecast ?? forecast(market, result)
   const target = forecastAt(fc, targetDate(targetYear))
   const chart = forecastChart(market, result, fc, targetDate(targetYear))
   const range = `${f.price(target.low)} – ${f.price(target.high)}`
@@ -808,7 +809,7 @@ function MarketDetail({ result, input }: { result: EstimateResult; input: Proper
   const date = new Date(result.valuationDate)
   const growth = regionalGrowth(market, result.region, date)
   const nationalGrowth = regionalGrowth(market, market.national, date)
-  const all = valueSeries(market, result.region, result.price, date)
+  const all = estimateSeries(market, result)
   const series = all.slice(-61)
   const last = all[all.length - 1].value
   const yearAgo = all[Math.max(0, all.length - 13)].value
