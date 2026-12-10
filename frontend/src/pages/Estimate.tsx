@@ -160,8 +160,8 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   const [targetYear, setTargetYear] = useState(DEFAULT_TARGET_YEAR)
   const yearOptions = Object.fromEntries(
     Array.from({ length: Math.max(1, FORECAST_LAST_YEAR - CURRENT_YEAR) }, (_, i) => {
-      const year = CURRENT_YEAR + i + 1
-      return [String(year), t.estimate.horizonOption(year, i + 1)]
+      const year = String(CURRENT_YEAR + i + 1)
+      return [year, year]
     }),
   )
   const [errors, setErrors] = useState<Errors>({})

@@ -18,10 +18,9 @@ research-private
 data/*
 !data/public/
 data/public/*
-!data/public/greix/
-data/public/greix/*
-!data/public/greix/berlin-apartments-quarterly.csv
-!data/public/greix/berlin-apartments-quarterly.metadata.json
+!data/public/berlin/
+data/public/berlin/*
+!data/public/berlin/apartment-prices.csv
 docs
 tests
 scripts

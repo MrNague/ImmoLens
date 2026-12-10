@@ -59,7 +59,7 @@ A public bundle without a source name and licence is refused, both when it is
 trained and when it is loaded.
 
 Generated training data under `data/synthetic/` and trained bundles under
-`modelle/` are local. The Berlin pilot uses a local aggregate input under `data/public/greix`.
+`modelle/` are local. The Berlin pilot uses the public annual input under `data/public/berlin`.
 See `data/public/README.md` for the sources and reuse terms.
 
 ## 3. API
@@ -84,15 +84,16 @@ See `data/public/README.md` for the sources and reuse terms.
   placed at their quarter midpoint and other historical months are interpolated.
 
 The directory is set with `IMMOLENS_MARKET_DIR`. The default is
-`data/public/greix`, the Berlin apartment benchmark.
+`data/public/berlin`, the Berlin apartment benchmark.
 
 For the Berlin benchmark, the market response includes `benchmark` metadata and
 sets `metrics` to null. The estimate accepts apartments in Berlin, with floor
-area as the only individual price input. It applies the GREIX index relative to
-the mean of its four 2025 quarters to the Berlin market report's annual anchor
-of 5,511 EUR per m². Quarters are anchored at their middle month, with log-linear
-interpolation in between. The response sets `low` and `high` to null because
-aggregate observations supply no property-level prediction interval. The API extends the index beyond its last observation using the damped trend.
+area as the only individual price input. Annual citywide EUR/m² from the Berlin
+market reports is placed in July of each reference year. Monthly values between
+those observations use log-linear interpolation. The price multiplies the
+monthly reference level by the floor area. Beyond the latest annual point the
+API applies the damped trend. The limits `low` and `high` are null because the
+published averages do not supply a property-level prediction interval.
 
 ## 4. Frontend
 

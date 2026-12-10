@@ -2,8 +2,7 @@
 
 The app runs as one container: `server.py` serves the API under `/api` and the
 built frontend at `/`. Berlin apartment reference prices are served from the
-local GREIX data. The build context must contain the two benchmark files
-described in `data/public/README.md`. The image needs no training step.
+the bundled annual Berlin reports data. The image needs no training step.
 
 ```powershell
 docker build -t immolens .

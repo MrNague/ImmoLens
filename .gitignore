@@ -43,7 +43,10 @@ data/public/
 .env.local
 .env.*.local
 
-# Keep source documentation. GREIX data stays local pending reuse permission.
+# Version only the documented, reusable Berlin and inflation inputs.
 !data/public/
 data/public/*
 !data/public/README.md
+!data/public/berlin/
+data/public/berlin/*
+!data/public/berlin/apartment-prices.csv
