@@ -1,7 +1,7 @@
 /**
  * The one place that decides where data comes from.
  *
- *   VITE_DATA_SOURCE=api (default)   backend /v2/* (trained bundle, synthetic or public)
+ *   VITE_DATA_SOURCE=api (default)   backend market snapshot and /v3/estimate
  *   VITE_DATA_SOURCE=synthetic       in-browser synthetic model, no backend needed
  */
 import { createContext, useContext } from 'react'
@@ -15,8 +15,7 @@ export function sourceKind(value: string | undefined = import.meta.env.VITE_DATA
 }
 
 /**
- * Both sources value a property as of the end of their data. The data only trains and
- * evaluates the model; dates after it are carried forward by the trend model.
+ * The standalone synthetic source carries its estimates forward in the browser.
  */
 function withProjection(source: DataSource): DataSource {
   return {
@@ -26,7 +25,7 @@ function withProjection(source: DataSource): DataSource {
 }
 
 export function createDataSource(kind: DataSourceKind = sourceKind()): DataSource {
-  return withProjection(kind === 'api' ? apiSource : syntheticSource)
+  return kind === 'api' ? apiSource : withProjection(syntheticSource)
 }
 
 export interface MarketData {

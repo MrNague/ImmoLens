@@ -18,6 +18,7 @@ import sklearn
 import uvicorn
 
 from features import CITIES, FEATURE_COLUMNS
+from immolens_market.forecast import MarketForecast
 from immolens_market.model import MarketModel
 
 
@@ -334,6 +335,45 @@ class MarketEstimateResponse(BaseModel):
     warnings: list[str]
 
 
+PriceSource = Literal["market_data", "observed_index", "interpolated_index", "scenario"]
+
+
+class MonthlyPrice(BaseModel):
+    month: date
+    price: float
+    low: float | None
+    high: float | None
+    source: PriceSource
+
+
+class Projection(BaseModel):
+    factor: float
+    from_month: date
+    data_price: float
+    data_low: float | None
+    data_high: float | None
+
+
+class ProjectedMarketEstimate(MarketEstimateResponse):
+    source: PriceSource
+    projection: Projection | None
+
+
+class ForecastResponse(BaseModel):
+    anchor: MonthlyPrice
+    history: list[MonthlyPrice]
+    known_until: date
+    rate: float
+    rate_years: int
+    points: list[MonthlyPrice]
+
+
+class MarketEstimateWithForecast(BaseModel):
+    currency: str
+    estimate: ProjectedMarketEstimate
+    forecast: ForecastResponse
+
+
 def _market():
     market = getattr(app.state, "market", None)
 
@@ -358,6 +398,27 @@ def post_estimate(prop: MarketEstimateInput):
     values = prop.model_dump()
     when = values.pop("valuation_date") or date.today()
     return market.estimate(values, when)
+
+
+@app.post("/v3/estimate", response_model=MarketEstimateWithForecast)
+def post_estimate_with_forecast(prop: MarketEstimateInput):
+    """Value a property at the requested month and serve its whole monthly curve."""
+    market = _market()
+    snapshot = market.market
+    values = prop.model_dump()
+    when = values.pop("valuation_date") or date.today()
+
+    # Find the date used by the underlying model as the common price anchor.
+    year, month = map(int, snapshot["index_start"].split("-"))
+    absolute = year * 12 + month - 1 + len(snapshot["national"]["index"]) - 1
+    anchor_month = date(absolute // 12, absolute % 12 + 1, 1)
+    anchor = market.estimate(values, anchor_month)
+    forecast = MarketForecast(snapshot, anchor["region_id"])
+    try:
+        forecast.validate_date(when)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return forecast.build(anchor, when, values["area_m2"], snapshot.get("currency", "EUR"))
 
 
 if __name__ == "__main__":
