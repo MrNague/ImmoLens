@@ -11,6 +11,7 @@ import type {
   MarketSnapshot,
   PropertyInput,
   PropertyType,
+  RealPrice,
 } from '../contract'
 import { findRegion } from '../market'
 import type { ForecastPoint, ForecastSource } from '../market'
@@ -110,11 +111,20 @@ interface WireForecastPoint {
   low: number | null
   high: number | null
   source: ForecastSource
+  real?: RealPrice | null
 }
 
 interface WireEstimateWithForecast {
   currency: string
+  inflation?: {
+    reference_year: number
+    observed_until: string
+    assumed_annual_rate: number
+    source_name: string
+    source_url: string
+  } | null
   estimate: WireEstimate & {
+    real?: EstimateResult['real']
     projection: {
       factor: number
       from_month: string
@@ -146,6 +156,7 @@ function toPoint(wire: WireForecastPoint): ForecastPoint {
     high: wire.high,
     projected: wire.source === 'scenario',
     source: wire.source,
+    real: wire.real,
   }
 }
 
@@ -268,7 +279,7 @@ export const apiSource: DataSource = {
         valuation_date: isoDay(date),
       }),
     })
-    const { estimate: wire, forecast } = response
+    const { estimate: wire, forecast, inflation } = response
     if (wire.model_id !== market.modelId || response.currency !== market.currency) {
       throw new DataSourceError('contract', 'The API now serves another model; reload the page')
     }
@@ -287,6 +298,14 @@ export const apiSource: DataSource = {
       marketFactor: wire.market_factor,
       modelId: wire.model_id,
       warnings: wire.warnings as EstimateWarning[],
+      real: wire.real,
+      inflation: inflation ? {
+        referenceYear: inflation.reference_year,
+        observedUntil: localDay(inflation.observed_until),
+        assumedRate: inflation.assumed_annual_rate,
+        sourceName: inflation.source_name,
+        sourceUrl: inflation.source_url,
+      } : undefined,
       projection: projection && {
         factor: projection.factor,
         from: localDay(projection.from_month),

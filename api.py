@@ -20,6 +20,7 @@ import uvicorn
 from features import CITIES, FEATURE_COLUMNS
 from immolens_market.benchmark import BerlinBenchmark, SERIES_FILE
 from immolens_market.forecast import MarketForecast
+from immolens_market.inflation import ConsumerPrices
 from immolens_market.model import MarketModel
 
 
@@ -39,6 +40,9 @@ MARKET_DIR = Path(
         Path(__file__).parent / "data" / "public" / "berlin",
     )
 )
+
+
+CPI_PATH = Path(__file__).parent / "data" / "public" / "inflation" / "destatis-cpi.csv"
 
 
 def load_bundle(directory):
@@ -95,6 +99,7 @@ async def lifespan(app):
     app.state.pipeline = None
     app.state.metadata = None
     app.state.market = None
+    app.state.consumer_prices = None
 
     try:
         app.state.market = (
@@ -106,6 +111,12 @@ async def lifespan(app):
             "Market model unavailable. Run python -m immolens_market.train, "
             "then restart the API."
         )
+
+    if isinstance(app.state.market, BerlinBenchmark):
+        try:
+            app.state.consumer_prices = ConsumerPrices(CPI_PATH)
+        except (OSError, ValueError, KeyError):
+            logger.exception("Could not load German consumer price data")
 
     try:
         pipeline, metadata = load_bundle(MODEL_DIR)
@@ -121,6 +132,7 @@ async def lifespan(app):
     app.state.pipeline = None
     app.state.metadata = None
     app.state.market = None
+    app.state.consumer_prices = None
 
 
 app = FastAPI(
@@ -341,12 +353,32 @@ class MarketEstimateResponse(BaseModel):
 PriceSource = Literal["market_data", "observed_index", "interpolated_index", "scenario"]
 
 
+class RealPrice(BaseModel):
+    price: float
+    low: float | None
+    high: float | None
+    source: Literal["observed", "assumption"]
+
+
+class RealEstimate(RealPrice):
+    price_per_m2: float
+
+
+class InflationInfo(BaseModel):
+    reference_year: int
+    observed_until: date
+    assumed_annual_rate: float
+    source_name: str
+    source_url: str
+
+
 class MonthlyPrice(BaseModel):
     month: date
     price: float
     low: float | None
     high: float | None
     source: PriceSource
+    real: RealPrice | None = None
 
 
 class Projection(BaseModel):
@@ -360,6 +392,7 @@ class Projection(BaseModel):
 class ProjectedMarketEstimate(MarketEstimateResponse):
     source: PriceSource
     projection: Projection | None
+    real: RealEstimate | None = None
 
 
 class ForecastResponse(BaseModel):
@@ -375,6 +408,7 @@ class MarketEstimateWithForecast(BaseModel):
     currency: str
     estimate: ProjectedMarketEstimate
     forecast: ForecastResponse
+    inflation: InflationInfo | None = None
 
 
 def _market():
@@ -430,7 +464,11 @@ def post_estimate_with_forecast(prop: MarketEstimateInput):
         forecast.validate_date(when)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
-    return forecast.build(anchor, when, values["area_m2"], snapshot.get("currency", "EUR"))
+    result = forecast.build(anchor, when, values["area_m2"], snapshot.get("currency", "EUR"))
+    consumer_prices = getattr(app.state, "consumer_prices", None)
+    if consumer_prices is not None:
+        consumer_prices.add_to_forecast(result)
+    return result
 
 
 if __name__ == "__main__":

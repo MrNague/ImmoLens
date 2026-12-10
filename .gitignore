@@ -47,6 +47,9 @@ data/public/
 !data/public/
 data/public/*
 !data/public/README.md
+!data/public/inflation/
+data/public/inflation/*
+!data/public/inflation/destatis-cpi.csv
 !data/public/berlin/
 data/public/berlin/*
 !data/public/berlin/apartment-prices.csv
