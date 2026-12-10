@@ -7,6 +7,8 @@
  * once in source.ts via VITE_DATA_SOURCE.
  */
 
+import type { Forecast } from './market'
+
 export type PropertyType = 'wohnung' | 'haus'
 export type Condition = 'neuwertig' | 'gepflegt' | 'renovierung'
 
@@ -115,6 +117,7 @@ export interface EstimateResult {
   marketFactor: number
   modelId: string
   warnings: EstimateWarning[]
+  forecast?: Forecast
   /** Set when the valuation date lies after the data and the value was carried forward. */
   projection?: {
     factor: number

@@ -5,7 +5,7 @@ synthetic to public data means converting the dataset to the CSV below and
 retraining. No code changes are needed.
 
 ```
-dataset ──adapter──▶ listings CSV ──train──▶ bundle ──API /v2/*──▶ frontend (VITE_DATA_SOURCE=api)
+dataset ──adapter──▶ listings CSV ──train──▶ bundle ──API ──▶ frontend (VITE_DATA_SOURCE=api)
 ```
 
 ## 1. Listings CSV
@@ -71,6 +71,16 @@ data in `data/public/` and its bundle in `modelle/market-kc/`.
   `factors[]`, `market_factor` and `warnings[]`.
   `price = base_price × Π factors × market_factor` holds exactly.
 
+- `POST /v3/estimate` uses the same property input. It returns `currency`,
+  `estimate` (the value at the requested date), and `forecast`. The latter
+  contains the `anchor` at the last data month, `history` for the preceding
+  months, and `points` for every subsequent month through December 2050.
+  Point prices and ranges match `estimate` at the corresponding month.
+  The date defaults to today and must be within the series. All points use
+  the first calendar day to identify their month.
+- Each point reports its source as `market_data`, `observed_index`,
+  `interpolated_index`, or `scenario`.
+
 The bundle directory is set with `IMMOLENS_MARKET_DIR`. The default is
 `modelle/market-kc`, the committed King County bundle.
 
@@ -99,10 +109,10 @@ station data.
 
 ### Today's value and forecast to 2050
 
-The data only trains and evaluates the model. Both sources value a property
-as of the last month of data; `withProjection` in `data/source.ts` then
-carries the value forward to the valuation date (today), and the forecast
-card goes on to any year up to 2050 (`data/market.ts`):
+The API anchors the curve at the value at the last data month. It projects
+forward from the last known index point to the requested valuation month and
+through December 2050 (`immolens_market/forecast.py`). The standalone synthetic
+source runs the equivalent calculation in the browser (`data/market.ts`):
 
     growth(t) = longRun + (recent − longRun) · 0.85^t     (t = years after the data)
 
