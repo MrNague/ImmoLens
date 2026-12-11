@@ -1,82 +1,57 @@
 # ImmoLens
 
-ImmoLens is a machine-learning project for estimating residential property prices in Germany.
+ImmoLens estimates a market reference price for **condominiums in Berlin**.
+The app combines a FastAPI backend with a React and TypeScript frontend.
 
-It combines a reproducible ML pipeline, a FastAPI backend, and a React/Vite frontend.
+## Data and method
 
-## Current status
+- **Sale prices.** Citywide annual mean prices per square metre from the
+  [Berlin property market reports](https://www.berlin.de/gutachterausschuss/marktinformationen/marktanalyse/artikel.175633.php),
+  covering 2019–2025. The benchmark places each annual value in July and
+  interpolates the intervening months. The estimate multiplies the reference
+  price per square metre by the dwelling's floor area.
+- **Future prices.** After the final annual value, the backend projects the
+  historical trend through December 2050. The forecast is a scenario based on
+  past market prices. Market averages also reflect changes in which apartments sell.
+- **Purchasing power.** The app also shows values in 2025 euros, using the
+  German consumer price index from Destatis. After the latest CPI observation,
+  it uses a labelled assumption of 2% annual inflation.
 
-The default app displays a **reference price for Berlin apartments**. It uses
-the official 2025 Berlin average of €5,511 per m² and the quarterly GREIX
-index to estimate how that reference price changes over time. The dwelling's
-floor area is the only individual valuation input.
-
-For private data, see the [local PowerShell training guide](docs/data/local-training.md).
-
-## Tech stack
-
-### Machine Learning
-
-- Python
-- pandas
-- scikit-learn
-
-### Backend
-
-- FastAPI
-- Pydantic
-
-### Frontend
-
-- React
-- TypeScript
-- Vite
+The annual data is aggregated. The app cannot estimate the effect of individual
+features such as condition or year of construction, and it has no property-level
+prediction interval for Berlin. See [data sources and licences](data/public/README.md)
+and the [market contract](docs/data/market-contract.md).
 
 ## Run locally
 
-### Backend
+Use Python 3.11 or 3.12 and a Node.js release supported by Vite.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-api.txt
-.\.venv\Scripts\python.exe api.py
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-api.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+python server.py
 ```
 
-API documentation:
-
-```text
-http://localhost:8000/docs
-```
-
-### Frontend
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Frontend:
-
-```text
-http://localhost:5173
-```
+Open `http://localhost:8000`. The built app and API share the same port.
+On Windows PowerShell, activate the environment with
+`.\.venv\Scripts\Activate.ps1`.
 
 ## API
 
-The frontend uses `GET /v2/market` and `POST /v3/estimate`. See the
-[market contract](docs/data/market-contract.md) for request and response fields.
+| Route | Result |
+| --- | --- |
+| `GET /healthz` | Readiness status |
+| `GET /api/v2/market` | Market metadata and data sources |
+| `POST /api/v3/estimate` | Nominal and inflation-adjusted values at the requested date and by month through 2050 |
+| `GET /api/docs` | Interactive API documentation |
 
-## Important
-
-The Berlin reference price represents the citywide market, and the forecast
-extends its historical trend as a scenario. The source data is aggregated and
-does not support a property-level prediction interval.
+For local tests, install `requirements-dev.txt` and run `python -m pytest -q`.
+See [deployment](docs/deploy.md) for the Docker workflow and
+[local training](docs/data/local-training.md) for the private CSV pipeline.
 
 ## Author
 
-**Pascal Nague**  
-Computer Science student at RPTU Kaiserslautern-Landau.
-
-GitHub: https://github.com/MrNague  
-Portfolio: https://portfolio.naguepc.de
+**Pascal Nague** · [GitHub](https://github.com/MrNague) · [Portfolio](https://portfolio.naguepc.de)
