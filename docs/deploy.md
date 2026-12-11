@@ -34,6 +34,5 @@ issues the HTTPS certificate itself.
 ## Files
 
 - `Dockerfile`: builds the frontend with Node, then a slim Python image with
-  `requirements-api.txt` (no Streamlit or MLflow).
+  `requirements-api.txt`.
 - `.dockerignore`: includes the Berlin benchmark inputs and excludes raw downloads, research and tests.
-- `Dockerfile.legacy`: the older Streamlit/training image used by `docker-compose.yml`.
