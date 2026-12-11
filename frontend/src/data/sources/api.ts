@@ -11,6 +11,7 @@ import type {
   MarketSnapshot,
   PropertyInput,
   PropertyType,
+  RealPrice,
 } from '../contract'
 import { findRegion } from '../market'
 import type { ForecastPoint, ForecastSource } from '../market'
@@ -59,7 +60,8 @@ interface WireMarket {
     test_size: number
     split: 'chronological' | 'random'
     baseline_mae?: number
-  }
+  } | null
+  benchmark?: { anchor_year: number; anchor_price_per_m2: number; anchor_source_url: string }
   index_start: string
   reference_month: number
   national: WireRegion
@@ -91,8 +93,8 @@ function toFixedInputs(wire: WireFixedInputs = {}): FixedInputs {
 interface WireEstimate {
   price: number
   price_per_m2: number
-  low: number
-  high: number
+  low: number | null
+  high: number | null
   region_id: string
   region_matched: boolean
   valuation_date: string
@@ -109,13 +111,26 @@ interface WireForecastPoint {
   low: number | null
   high: number | null
   source: ForecastSource
+  real?: RealPrice | null
 }
 
 interface WireEstimateWithForecast {
   currency: string
+  inflation?: {
+    reference_year: number
+    observed_until: string
+    assumed_annual_rate: number
+    source_name: string
+    source_url: string
+  } | null
   estimate: WireEstimate & {
+    real?: EstimateResult['real']
     projection: {
       factor: number
+      from_month: string
+      data_price: number
+      data_low: number | null
+      data_high: number | null
     } | null
   }
   forecast: {
@@ -134,9 +149,6 @@ function localDay(iso: string): Date {
 }
 
 function toPoint(wire: WireForecastPoint): ForecastPoint {
-  if (wire.low === null || wire.high === null) {
-    throw new DataSourceError('contract', 'Missing forecast interval for the trained market')
-  }
   return {
     date: localDay(wire.month),
     value: wire.price,
@@ -144,6 +156,7 @@ function toPoint(wire: WireForecastPoint): ForecastPoint {
     high: wire.high,
     projected: wire.source === 'scenario',
     source: wire.source,
+    real: wire.real,
   }
 }
 
@@ -200,7 +213,7 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
       periodStart: wire.dataset.period_start,
       periodEnd: wire.dataset.period_end,
     },
-    metrics: {
+    metrics: m ? {
       r2: m.r2,
       mae: m.mae,
       rmse: m.rmse,
@@ -210,6 +223,11 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
       testSize: m.test_size,
       split: m.split,
       baselineMae: m.baseline_mae,
+    } : null,
+    benchmark: wire.benchmark && {
+      anchorYear: wire.benchmark.anchor_year,
+      anchorPricePerM2: wire.benchmark.anchor_price_per_m2,
+      anchorSourceUrl: wire.benchmark.anchor_source_url,
     },
     indexStart: wire.index_start,
     referenceMonth: wire.reference_month,
@@ -261,7 +279,7 @@ export const apiSource: DataSource = {
         valuation_date: isoDay(date),
       }),
     })
-    const { estimate: wire, forecast } = response
+    const { estimate: wire, forecast, inflation } = response
     if (wire.model_id !== market.modelId || response.currency !== market.currency) {
       throw new DataSourceError('contract', 'The API now serves another model; reload the page')
     }
@@ -280,12 +298,20 @@ export const apiSource: DataSource = {
       marketFactor: wire.market_factor,
       modelId: wire.model_id,
       warnings: wire.warnings as EstimateWarning[],
+      real: wire.real,
+      inflation: inflation ? {
+        referenceYear: inflation.reference_year,
+        observedUntil: localDay(inflation.observed_until),
+        assumedRate: inflation.assumed_annual_rate,
+        sourceName: inflation.source_name,
+        sourceUrl: inflation.source_url,
+      } : undefined,
       projection: projection && {
         factor: projection.factor,
-        from: anchor.date,
-        dataPrice: anchor.value,
-        dataLow: anchor.low,
-        dataHigh: anchor.high,
+        from: localDay(projection.from_month),
+        dataPrice: projection.data_price,
+        dataLow: projection.data_low,
+        dataHigh: projection.data_high,
       },
       forecast: {
         start: anchor.date,

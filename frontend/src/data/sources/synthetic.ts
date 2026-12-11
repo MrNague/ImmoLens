@@ -69,6 +69,8 @@ export const syntheticSource: DataSource = {
   loadMarket: () => Promise.resolve(buildSnapshot()),
 
   estimate(input: PropertyInput, market: MarketSnapshot, date: Date = new Date()) {
+    const metrics = market.metrics
+    if (!metrics) throw new Error('Synthetic estimation requires evaluation metrics')
     const { region, matched } = matchRegion(market, input.address)
     const marketFactor = region.index[monthIndex(market, date)]
     const base = basePrice(input, syntheticRegion(region.id))
@@ -76,8 +78,8 @@ export const syntheticSource: DataSource = {
     return Promise.resolve({
       price,
       pricePerM2: price / input.area,
-      low: price * market.metrics.ratioLow,
-      high: price * market.metrics.ratioHigh,
+      low: price * metrics.ratioLow,
+      high: price * metrics.ratioHigh,
       region,
       regionMatched: matched,
       valuationDate: date.toISOString(),

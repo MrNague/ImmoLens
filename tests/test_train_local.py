@@ -7,13 +7,13 @@ import sys
 import joblib
 import pandas as pd
 
-from scripts.train_local import split_rows
+from scripts.train_local import main, split_rows
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "train_local.py"
 
 
-def test_local_cli_uses_only_selected_columns_and_prints_no_records(tmp_path):
+def test_local_cli_uses_only_selected_columns_and_prints_no_records(tmp_path, monkeypatch, capsys):
     source = tmp_path / "input.csv"
     output = tmp_path / "run"
     with source.open("w", newline="", encoding="utf-8-sig") as file:
@@ -27,8 +27,11 @@ def test_local_cli_uses_only_selected_columns_and_prints_no_records(tmp_path):
             ])
 
     command = [sys.executable, str(SCRIPT), "--csv", str(source), "--separator", ";"]
-    header = subprocess.run(command + ["--columns"], capture_output=True, text=True, check=True)
-    assert json.loads(header.stdout) == ["prix", "surface utile", "ville", "private_note", "date"]
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "argv", command[1:] + ["--columns"])
+        main()
+    header = capsys.readouterr()
+    assert json.loads(header.out) == ["prix", "surface utile", "ville", "private_note", "date"]
 
     result = subprocess.run(command + [
         "--decimal", ",", "--target", "prix", "--price-kind", "sale",
@@ -40,7 +43,7 @@ def test_local_cli_uses_only_selected_columns_and_prints_no_records(tmp_path):
     assert report["rows"] == {"train": 36, "validation": 12, "test": 12}
     assert report["price_kind"] == "sale"
     assert report["test_model"]["mae_eur"] > 0
-    assert "PRIVATE_ROW" not in result.stdout + result.stderr + header.stdout
+    assert "PRIVATE_ROW" not in result.stdout + result.stderr + header.out + header.err
 
     pipeline = joblib.load(output / "model.joblib")
     encoder = pipeline.named_steps["columntransformer"].named_transformers_[

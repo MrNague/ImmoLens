@@ -12,7 +12,7 @@ import {
   IconTarget,
   IconTrend,
 } from '../components/Icons'
-import type { Condition, DataErrorCode, EstimateResult, FixedField, FixedInputs, MarketSnapshot, PropertyInput, PropertyType } from '../data/contract'
+import type { Condition, DataErrorCode, EstimateResult, FixedField, FixedInputs, InflationInfo, MarketSnapshot, PropertyInput, PropertyType, RealPrice } from '../data/contract'
 import { DataSourceError } from '../data/contract'
 import {
   FORECAST_DAMPING,
@@ -147,11 +147,12 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   const { t } = useI18n()
   const { market, source } = useMarket()
   const pickList = market.dataMode !== 'synthetic' && market.regions.length > 0
+  const benchmark = market.benchmark
   const fixed = market.fixedInputs ?? {}
   const shows = (key: keyof FixedInputs) => fixed[key] === undefined
   const showFloor = shows('floor') && shows('type')
   const mainFields = 4 + (shows('type') ? 1 : 0) + (showFloor ? 1 : 0) + (shows('condition') ? 0 : -1)
-  const fixedNote = t.estimate.fixedNote(fixed.type ?? null, hiddenFields(fixed))
+  const fixedNote = benchmark ? t.benchmark.explanation : t.estimate.fixedNote(fixed.type ?? null, hiddenFields(fixed))
   const [form, setForm] = useState<FormState>(() => {
     const state = toForm(withFixed(initialInput, fixed))
     return pickList ? { ...state, address: regionName(market, state.address) } : state
@@ -159,8 +160,8 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   const [targetYear, setTargetYear] = useState(DEFAULT_TARGET_YEAR)
   const yearOptions = Object.fromEntries(
     Array.from({ length: Math.max(1, FORECAST_LAST_YEAR - CURRENT_YEAR) }, (_, i) => {
-      const year = CURRENT_YEAR + i + 1
-      return [String(year), t.estimate.horizonOption(year, i + 1)]
+      const year = String(CURRENT_YEAR + i + 1)
+      return [year, year]
     }),
   )
   const [errors, setErrors] = useState<Errors>({})
@@ -223,12 +224,12 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
             <span className="accent">{t.estimate.titleAccent}</span>
           </>
         }
-        subtitle={
+        subtitle={benchmark ? t.benchmark.calculation : (
           <>
             {t.estimate.subtitle(market.dataMode === 'synthetic' ? null : market.national.name)}
             <span className="hide-mobile">{t.estimate.subtitleTail}</span>.
           </>
-        }
+        )}
       />
 
       <div className="container page">
@@ -238,7 +239,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
               <IconHome size={26} /> {t.estimate.formTitle}
             </h2>
 
-            {pickList ? (
+            {benchmark ? <p>{t.benchmark.title}</p> : pickList ? (
               <Field label={t.estimate.region} id="address" className="field--full">
                 <RegionSelect id="address" market={market} value={form.address} onChange={(v) => update('address', v)} />
               </Field>
@@ -269,12 +270,14 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
               <Field label={t.estimate.area} mobileLabel={t.estimate.areaShort} id="area" error={err('area')}>
                 <input id="area" inputMode="decimal" value={form.area} onChange={(e) => update('area', e.target.value)} aria-invalid={Boolean(errors.area)} />
               </Field>
+              {!benchmark && <>
               <Field label={t.rooms} id="rooms" error={err('rooms')}>
                 <input id="rooms" inputMode="numeric" value={form.rooms} onChange={(e) => update('rooms', e.target.value)} aria-invalid={Boolean(errors.rooms)} />
               </Field>
               <Field label={t.yearBuilt} id="yearBuilt" error={err('yearBuilt')}>
                 <input id="yearBuilt" inputMode="numeric" value={form.yearBuilt} onChange={(e) => update('yearBuilt', e.target.value)} aria-invalid={Boolean(errors.yearBuilt)} />
               </Field>
+              </>}
               {shows('condition') && (
                 <Field label={t.estimate.condition} id="condition">
                   <Select id="condition" value={form.condition} onChange={(v) => update('condition', v as Condition)} options={t.conditions} />
@@ -364,11 +367,12 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
   const series = estimateSeries(market, result).slice(-60)
   const seriesProjected = projectedFrom(series)
   const region = regionLabel(result.region.name, t)
-  const range = `${f.price(result.low)} – ${f.price(result.high)}`
+  const range = result.low === null || result.high === null ? null : `${f.price(result.low)} – ${f.price(result.high)}`
+  const resultTitle = market.benchmark ? t.benchmark.title : t.estimate.resultLong
   const trend = growth === null ? t.estimate.noGrowth : t.estimate.trend[marketTrend(growth.rate)]
   const notes = [
     result.warnings.includes('OUTSIDE_TRAINING_RANGE') && t.estimate.warnings.OUTSIDE_TRAINING_RANGE,
-    (result.projection || result.warnings.includes('VALUATION_AFTER_DATA_PERIOD')) &&
+    !market.benchmark && (result.projection || result.warnings.includes('VALUATION_AFTER_DATA_PERIOD')) &&
       t.estimate.warnings.VALUATION_AFTER_DATA_PERIOD(f.monthYear(periodEnd(market)), indexEndLabel(market, f.monthYear)),
   ].filter((x): x is string => Boolean(x))
 
@@ -376,7 +380,7 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
     <div className="results" aria-live="polite">
       <FocusCard
         className="card card--tint result-hero"
-        title={t.estimate.resultLong}
+        title={resultTitle}
         headline={
           <>
             <p className="fd-big">≈ {f.price(result.price)}</p>
@@ -386,15 +390,16 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
         detail={<PriceDetail result={result} input={input} />}
       >
         <h2 className="card__title card__title--lg">
-          <span className="label-long">{t.estimate.resultLong}</span>
-          <span className="label-short">{t.estimate.resultShort}</span>
+          <span className="label-long">{resultTitle}</span>
+          <span className="label-short">{market.benchmark ? resultTitle : t.estimate.resultShort}</span>
         </h2>
         <div className="result-hero__body">
           <IconHome size={56} className="result-hero__icon" />
           <div>
             <p className="result-hero__value">≈ {f.price(result.price)}</p>
             <p className="result-hero__sub">≈ {f.perM2(result.pricePerM2)}</p>
-            {result.projection && (
+            <RealPriceLine price={result.real} inflation={result.inflation} />
+            {result.projection && !market.benchmark && (
               <p className="fd-note">{t.estimate.projectedNote(f.monthYear(result.projection.from), indexEndLabel(market, f.monthYear))}</p>
             )}
           </div>
@@ -404,7 +409,7 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
 
       <ForecastCard result={result} targetYear={targetYear} />
 
-      <div className="metric-row">
+      {metrics && range && <div className="metric-row">
         <FocusCard
           className="card metric"
           title={t.estimate.priceRange}
@@ -429,7 +434,7 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
         >
           <Metric icon={<IconTrend />} label={t.estimate.mae} shortLabel="MAE" value={`≈ ${f.price(metrics.mae)}`} />
         </FocusCard>
-      </div>
+      </div>}
 
       <FocusCard
         className="card market"
@@ -500,8 +505,9 @@ function forecastChart(market: MarketSnapshot, result: EstimateResult, fc: Forec
   return {
     points,
     band: [
-      ...history.map((_, i) => (i === history.length - 1 ? { low: fc.startLow, high: fc.startHigh } : null)),
-      ...ahead.map(({ low, high }) => ({ low, high })),
+      ...history.map((_, i) => (i === history.length - 1 && fc.startLow !== null && fc.startHigh !== null
+        ? { low: fc.startLow, high: fc.startHigh } : null)),
+      ...ahead.map(({ low, high }) => low !== null && high !== null ? { low, high } : null),
     ],
     // Data and observed index are drawn solid; the trend model from its first point on, dashed.
     forecastFrom: history.length + (firstProjected < 0 ? ahead.length : firstProjected),
@@ -528,7 +534,7 @@ function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYe
   const fc = result.forecast ?? forecast(market, result)
   const target = forecastAt(fc, targetDate(targetYear))
   const chart = forecastChart(market, result, fc, targetDate(targetYear))
-  const range = `${f.price(target.low)} – ${f.price(target.high)}`
+  const range = target.low === null || target.high === null ? null : `${f.price(target.low)} – ${f.price(target.high)}`
 
   return (
     <FocusCard
@@ -537,7 +543,7 @@ function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYe
       headline={
         <>
           <p className="fd-big">≈ {f.price(target.value)}</p>
-          <p className="fd-sub">{range}</p>
+          {range && <p className="fd-sub">{range}</p>}
         </>
       }
       detail={<ForecastDetail result={result} fc={fc} />}
@@ -548,12 +554,13 @@ function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYe
             <IconTrend size={24} /> {t.estimate.forecastTitle(targetYear)}
           </h2>
           <p className="forecast__value">≈ {f.price(target.value)}</p>
-          <p className="forecast__sub">{range}</p>
-          <p className="fd-note">{t.estimate.forecastRate(f.percent(fc.rate), f.percent(longRun(market).growth))}</p>
+          <RealPriceLine price={target.real} inflation={result.inflation} />
+          {range && <p className="forecast__sub">{range}</p>}
+          <p className="fd-note">{market.benchmark ? t.benchmark.forecast : t.estimate.forecastRate(f.percent(fc.rate), f.percent(longRun(market).growth))}</p>
         </div>
         <div className="forecast__chart">
           <LineChart
-            ariaLabel={t.estimate.forecastAria}
+            ariaLabel={market.benchmark ? t.benchmark.chart : t.estimate.forecastAria}
             points={chart.points}
             band={chart.band}
             forecastFrom={chart.forecastFrom}
@@ -567,6 +574,20 @@ function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYe
         </div>
       </div>
     </FocusCard>
+  )
+}
+
+function RealPriceLine({ price, inflation }: { price?: RealPrice | null; inflation?: InflationInfo }) {
+  const { t, f } = useI18n()
+  const pct = usePlainPercent()
+  if (!price || !inflation) return null
+  const basis = price.source === 'observed'
+    ? t.inflation.observed
+    : t.inflation.assumption(pct(inflation.assumedRate))
+  return (
+    <p className="fd-note">
+      ≈ {f.price(price.price)} {t.inflation.inReferenceEuros(inflation.referenceYear)} · {basis}
+    </p>
   )
 }
 
@@ -584,10 +605,11 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
   const pct = usePlainPercent()
   const chart = forecastChart(market, result, fc, targetDate(FORECAST_LAST_YEAR))
   const lr = longRun(market)
+  const hasRange = result.low !== null && result.high !== null
   return (
     <>
       <LineChart
-        ariaLabel={t.estimate.forecastAria}
+        ariaLabel={market.benchmark ? t.benchmark.chart : t.estimate.forecastAria}
         points={chart.points}
         band={chart.band}
         forecastFrom={chart.forecastFrom}
@@ -610,16 +632,14 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
           <tr>
             <th scope="col">{t.focus.forecast.year}</th>
             <th scope="col">{t.focus.forecast.value}</th>
-            <th scope="col">{t.focus.forecast.range}</th>
+            {hasRange && <th scope="col">{t.focus.forecast.range}</th>}
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>{t.focus.forecast.today}</td>
             <td>≈ {f.price(result.price)}</td>
-            <td>
-              {f.price(result.low)} – {f.price(result.high)}
-            </td>
+            {result.low !== null && result.high !== null && <td>{f.price(result.low)} – {f.price(result.high)}</td>}
           </tr>
           {milestoneYears().map((year) => {
             const p = forecastAt(fc, targetDate(year))
@@ -627,16 +647,14 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
               <tr key={year}>
                 <td>{year}</td>
                 <td>≈ {f.price(p.value)}</td>
-                <td>
-                  {f.price(p.low)} – {f.price(p.high)}
-                </td>
+                {p.low !== null && p.high !== null && <td>{f.price(p.low)} – {f.price(p.high)}</td>}
               </tr>
             )
           })}
         </tbody>
       </table>
       <p className="fd-note">
-        {t.focus.forecast.method({
+        {market.benchmark ? t.benchmark.forecast : t.focus.forecast.method({
           years: fc.rateYears,
           damping: pct(FORECAST_DAMPING),
           longRun: pct(lr.growth),
@@ -648,6 +666,12 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
         <p className="fd-note">
           {market.priceIndex.source.name}
           {market.priceIndex.source.license ? ` · ${market.priceIndex.source.license}` : ''}
+        </p>
+      )}
+      {result.inflation && (
+        <p className="fd-note">
+          <a href={result.inflation.sourceUrl}>{result.inflation.sourceName}</a>
+          {' · '}{t.inflation.methodology(f.monthYear(result.inflation.observedUntil))}
         </p>
       )}
       <p className="fd-note">{t.focus.forecast.caveat}</p>
@@ -675,6 +699,7 @@ function Stat({ label, value }: { label: string; value: ReactNode }) {
 
 function PriceDetail({ result, input }: { result: EstimateResult; input: PropertyInput }) {
   const { t, f } = useI18n()
+  const { market } = useMarket()
   const region = regionLabel(result.region.name, t)
   const base = result.basePrice
   const marketIndex = result.marketFactor
@@ -700,7 +725,7 @@ function PriceDetail({ result, input }: { result: EstimateResult; input: Propert
       <ol className="fd-breakdown">
         <li className="fd-breakdown__row fd-breakdown__row--base">
           <span>
-            {t.focus.base(region)}
+            {market.benchmark ? t.benchmark.anchor : t.focus.base(region)}
             <small>
               {f.euro(result.region.pricePerM2)} × {f.int(input.area)} m²
             </small>
@@ -727,13 +752,14 @@ function PriceDetail({ result, input }: { result: EstimateResult; input: Propert
           <strong>≈ {f.price(result.price)}</strong>
         </li>
       </ol>
-      <p className="fd-note">{t.focus.factorNote}</p>
+      <p className="fd-note">{market.benchmark ? t.benchmark.explanation : t.focus.factorNote}</p>
     </>
   )
 }
 
 function RangeDetail({ result }: { result: EstimateResult }) {
   const { t, f } = useI18n()
+  if (result.low === null || result.high === null) return null
   const position = ((result.price - result.low) / (result.high - result.low)) * 100
   return (
     <>
@@ -762,6 +788,7 @@ function R2Detail() {
   const pct = usePlainPercent()
   const { market } = useMarket()
   const metrics = market.metrics
+  if (!metrics) return null
   return (
     <>
       <div className="fd-gauge" aria-hidden="true">
@@ -784,6 +811,7 @@ function MaeDetail({ price }: { price: number }) {
   const pct = usePlainPercent()
   const { market } = useMarket()
   const metrics = market.metrics
+  if (!metrics) return null
   return (
     <>
       <div className="fd-stats">
@@ -800,7 +828,7 @@ function MaeDetail({ price }: { price: number }) {
 function DataNote() {
   const { t } = useI18n()
   const { market } = useMarket()
-  return <p className="fd-note">{market.dataMode === 'public' ? t.focus.publicNote(market.source.name) : t.focus.syntheticNote}</p>
+  return <p className="fd-note">{market.benchmark ? t.benchmark.explanation : market.dataMode === 'public' ? t.focus.publicNote(market.source.name) : t.focus.syntheticNote}</p>
 }
 
 function MarketDetail({ result, input }: { result: EstimateResult; input: PropertyInput }) {
@@ -834,8 +862,8 @@ function MarketDetail({ result, input }: { result: EstimateResult; input: Proper
         <Stat label={t.focus.growth5(growth?.years ?? 5)} value={growth === null ? '–' : f.percent(growth.rate)} />
         <Stat label={t.focus.change12} value={f.percent(last / yearAgo - 1)} />
         <Stat label={t.focus.national} value={nationalGrowth === null ? '–' : f.percent(nationalGrowth.rate)} />
-        <Stat label={t.focus.regionalMedian} value={f.price(regionalMedian(market, result.region, input, date))} />
-        <Stat label={t.focus.basePerM2} value={f.euro(result.region.pricePerM2)} />
+        {!market.benchmark && <Stat label={t.focus.regionalMedian} value={f.price(regionalMedian(market, result.region, input, date))} />}
+        <Stat label={market.benchmark ? t.benchmark.anchor : t.focus.basePerM2} value={f.euro(result.region.pricePerM2)} />
       </div>
     </>
   )
