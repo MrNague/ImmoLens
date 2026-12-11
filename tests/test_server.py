@@ -66,6 +66,31 @@ def test_berlin_estimate_uses_same_month_as_forecast():
             assert response.status_code == 422
 
 
+def test_berlin_reports_inflation_adjusted_prices():
+    import server
+
+    with TestClient(server.app) as client:
+        for day, expected_source, cpi in (
+            ("2025-07-01", "observed", 122.2),
+            ("2026-11-18", "observed", 125.9),
+            ("2027-11-01", "assumption", 125.9 * 1.02),
+        ):
+            response = client.post("/api/v3/estimate", json={**BERLIN_APARTMENT, "valuation_date": day})
+            assert response.status_code == 200
+            body = response.json()
+            assert body["inflation"]["reference_year"] == 2025
+            assert body["inflation"]["observed_until"] == "2026-11-01"
+            estimate = body["estimate"]
+            forecast = body["forecast"]
+            point = next(point for point in (forecast["anchor"], *forecast["points"])
+                         if point["month"] == day[:7] + "-01")
+            assert estimate["real"]["price"] == point["real"]["price"]
+            assert estimate["real"]["price"] == round(estimate["price"] * 121.925 / cpi, 2)
+            assert estimate["real"]["price_per_m2"] == round(estimate["price_per_m2"] * 121.925 / cpi, 2)
+            assert estimate["real"]["source"] == point["real"]["source"] == expected_source
+            assert estimate["real"]["low"] is estimate["real"]["high"] is None
+
+
 def test_health_fails_without_market(tmp_path, monkeypatch):
     import api
     import server

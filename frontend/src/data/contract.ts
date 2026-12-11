@@ -104,6 +104,21 @@ export type EstimateWarning =
   | 'OUTSIDE_TRAINING_RANGE'
   | 'VALUATION_AFTER_DATA_PERIOD'
 
+export interface InflationInfo {
+  referenceYear: number
+  observedUntil: Date
+  assumedRate: number
+  sourceName: string
+  sourceUrl: string
+}
+
+export interface RealPrice {
+  price: number
+  low: number | null
+  high: number | null
+  source: 'observed' | 'assumption'
+}
+
 export interface EstimateResult {
   price: number
   pricePerM2: number
@@ -119,6 +134,8 @@ export interface EstimateResult {
   modelId: string
   warnings: EstimateWarning[]
   forecast?: Forecast
+  real?: (RealPrice & { price_per_m2: number }) | null
+  inflation?: InflationInfo
   /** Set when the valuation date lies after the data and the value was carried forward. */
   projection?: {
     factor: number

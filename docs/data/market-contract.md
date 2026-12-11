@@ -95,6 +95,14 @@ monthly reference level by the floor area. Beyond the latest annual point the
 API applies the damped trend. The limits `low` and `high` are null because the
 published averages do not supply a property-level prediction interval.
 
+When the response includes `inflation`, `real` on the estimate and monthly
+points expresses the price and any bounds in euros of the stated reference
+year. The calculation multiplies by the mean CPI in that year and divides by
+the target month's CPI. Beyond the last Destatis value, the denominator
+compounds at the stated annual assumption of 2%. Each real price identifies its
+CPI source as `observed` or `assumption`, independently of the property price
+source.
+
 ## 4. Frontend
 
 `frontend/src/data/source.ts` picks the source:

@@ -12,7 +12,7 @@ import {
   IconTarget,
   IconTrend,
 } from '../components/Icons'
-import type { Condition, DataErrorCode, EstimateResult, FixedField, FixedInputs, MarketSnapshot, PropertyInput, PropertyType } from '../data/contract'
+import type { Condition, DataErrorCode, EstimateResult, FixedField, FixedInputs, InflationInfo, MarketSnapshot, PropertyInput, PropertyType, RealPrice } from '../data/contract'
 import { DataSourceError } from '../data/contract'
 import {
   FORECAST_DAMPING,
@@ -398,6 +398,7 @@ function Results({ result, input, market, targetYear }: { result: EstimateResult
           <div>
             <p className="result-hero__value">≈ {f.price(result.price)}</p>
             <p className="result-hero__sub">≈ {f.perM2(result.pricePerM2)}</p>
+            <RealPriceLine price={result.real} inflation={result.inflation} />
             {result.projection && !market.benchmark && (
               <p className="fd-note">{t.estimate.projectedNote(f.monthYear(result.projection.from), indexEndLabel(market, f.monthYear))}</p>
             )}
@@ -553,6 +554,7 @@ function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYe
             <IconTrend size={24} /> {t.estimate.forecastTitle(targetYear)}
           </h2>
           <p className="forecast__value">≈ {f.price(target.value)}</p>
+          <RealPriceLine price={target.real} inflation={result.inflation} />
           {range && <p className="forecast__sub">{range}</p>}
           <p className="fd-note">{market.benchmark ? t.benchmark.forecast : t.estimate.forecastRate(f.percent(fc.rate), f.percent(longRun(market).growth))}</p>
         </div>
@@ -572,6 +574,20 @@ function ForecastCard({ result, targetYear }: { result: EstimateResult; targetYe
         </div>
       </div>
     </FocusCard>
+  )
+}
+
+function RealPriceLine({ price, inflation }: { price?: RealPrice | null; inflation?: InflationInfo }) {
+  const { t, f } = useI18n()
+  const pct = usePlainPercent()
+  if (!price || !inflation) return null
+  const basis = price.source === 'observed'
+    ? t.inflation.observed
+    : t.inflation.assumption(pct(inflation.assumedRate))
+  return (
+    <p className="fd-note">
+      ≈ {f.price(price.price)} {t.inflation.inReferenceEuros(inflation.referenceYear)} · {basis}
+    </p>
   )
 }
 
@@ -650,6 +666,12 @@ function ForecastDetail({ result, fc }: { result: EstimateResult; fc: Forecast }
         <p className="fd-note">
           {market.priceIndex.source.name}
           {market.priceIndex.source.license ? ` · ${market.priceIndex.source.license}` : ''}
+        </p>
+      )}
+      {result.inflation && (
+        <p className="fd-note">
+          <a href={result.inflation.sourceUrl}>{result.inflation.sourceName}</a>
+          {' · '}{t.inflation.methodology(f.monthYear(result.inflation.observedUntil))}
         </p>
       )}
       <p className="fd-note">{t.focus.forecast.caveat}</p>
