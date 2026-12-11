@@ -29,7 +29,7 @@ class MarketForecast:
         self.last = len(national["index"]) - 1
         self.anchor = _month(self.start + self.last)
         self.known = self.last + len(national.get("observed") or [])
-        self.quarterly = market.get("benchmark") is not None
+        self.observation_interval = (market.get("benchmark") or {}).get("observation_interval_months")
         long_run = (market.get("price_index") or {}).get("long_run", {})
         self.target = math.log1p(long_run.get("growth", 0.03))
         self.volatility = long_run.get("volatility", 0.05)
@@ -84,8 +84,8 @@ class MarketForecast:
     def _source(self, offset: int) -> str:
         if offset > self.known:
             return "scenario"
-        if self.quarterly:
-            return "observed_index" if offset % 3 == 0 else "interpolated_index"
+        if self.observation_interval:
+            return "observed_index" if offset % self.observation_interval == 0 else "interpolated_index"
         return "observed_index" if offset > self.last else "market_data"
 
     def validate_date(self, when: date) -> None:

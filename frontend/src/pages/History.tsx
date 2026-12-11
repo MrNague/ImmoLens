@@ -1,3 +1,4 @@
+import { useMarket } from '../data/source'
 import { useState } from 'react'
 import Hero from '../components/Hero'
 import LineChart from '../components/LineChart'
@@ -14,6 +15,7 @@ interface HistoryProps {
 
 export default function History({ entries, onReuse }: HistoryProps) {
   const { t, f } = useI18n()
+  const { market } = useMarket()
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const hero = (
@@ -128,8 +130,8 @@ export default function History({ entries, onReuse }: HistoryProps) {
             <div className="entry-detail">
               <p className="entry-detail__title">{active.input.address}</p>
               <p className="entry-detail__meta">
-                {t.propertyTypes[active.input.type]} · {f.int(active.input.area)} m² · {active.input.rooms} {t.rooms} ·{' '}
-                {t.yearBuilt} {active.input.yearBuilt} · {t.conditions[active.input.condition]}
+                {t.propertyTypes[active.input.type]} · {f.int(active.input.area)} m²
+                {!market.benchmark && <> · {active.input.rooms} {t.rooms} · {t.yearBuilt} {active.input.yearBuilt} · {t.conditions[active.input.condition]}</>}
               </p>
               <button type="button" className="btn btn--ghost btn--sm" onClick={() => onReuse(active.input)}>
                 {t.history.reuse}

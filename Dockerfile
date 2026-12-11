@@ -10,7 +10,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-# 2. Python runtime with the committed market bundle.
+# 2. Python runtime with the Berlin benchmark data.
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -20,12 +20,13 @@ WORKDIR /app
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 
-COPY api.py features.py server.py ./
-COPY immolens_market/ immolens_market/
-COPY modelle/market-kc/ modelle/market-kc/
-COPY --from=frontend /frontend/dist frontend/dist
-
 RUN useradd --create-home immolens
+COPY --chown=immolens:immolens api.py server.py ./
+COPY --chown=immolens:immolens immolens_market/ immolens_market/
+COPY --chown=immolens:immolens data/public/berlin/apartment-prices.csv data/public/berlin/
+COPY --chown=immolens:immolens data/public/inflation/destatis-cpi.csv data/public/inflation/
+COPY --from=frontend --chown=immolens:immolens /frontend/dist frontend/dist
+
 USER immolens
 
 EXPOSE 8000

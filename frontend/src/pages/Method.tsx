@@ -9,6 +9,27 @@ export default function Method() {
   const { t, f } = useI18n()
   const { market } = useMarket()
   const metrics = market.metrics
+  if (market.benchmark) {
+    const benchmark = market.benchmark
+    return (
+      <>
+        <Hero title={t.method.title} subtitle={t.benchmark.title} />
+        <div className="container page">
+          <section className="card">
+            <h2 className="card__title">{t.benchmark.calculation}</h2>
+            <p>{t.benchmark.explanation}</p>
+            <p>{t.benchmark.anchor} ({benchmark.anchorYear}) · {f.perM2(benchmark.anchorPricePerM2)}</p>
+            <p>{t.benchmark.forecast}</p>
+            <ul>
+              <li><a href={benchmark.anchorSourceUrl}>{t.benchmark.anchorSource}</a></li>
+              {market.source.url && <li><a href={market.source.url}>{market.source.name}</a></li>}
+            </ul>
+          </section>
+        </div>
+      </>
+    )
+  }
+  if (!metrics) return null
   const isPublic = market.dataMode === 'public'
   const total = f.int(market.dataset.size)
   const period = `${market.dataset.periodStart} – ${market.dataset.periodEnd}`

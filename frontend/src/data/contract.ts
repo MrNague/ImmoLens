@@ -83,7 +83,8 @@ export interface MarketSnapshot {
   source: { name: string; license: string; url: string | null; priceKind: 'sale' | 'asking' }
   currency: string
   dataset: { size: number; cities: number; periodStart: string; periodEnd: string }
-  metrics: MarketMetrics
+  metrics: MarketMetrics | null
+  benchmark?: { anchorYear: number; anchorPricePerM2: number; anchorSourceUrl: string }
   /** 'YYYY-MM' of index[0]. */
   indexStart: string
   referenceMonth: number
@@ -103,11 +104,26 @@ export type EstimateWarning =
   | 'OUTSIDE_TRAINING_RANGE'
   | 'VALUATION_AFTER_DATA_PERIOD'
 
+export interface InflationInfo {
+  referenceYear: number
+  observedUntil: Date
+  assumedRate: number
+  sourceName: string
+  sourceUrl: string
+}
+
+export interface RealPrice {
+  price: number
+  low: number | null
+  high: number | null
+  source: 'observed' | 'assumption'
+}
+
 export interface EstimateResult {
   price: number
   pricePerM2: number
-  low: number
-  high: number
+  low: number | null
+  high: number | null
   region: MarketRegion
   regionMatched: boolean
   valuationDate: string
@@ -118,13 +134,15 @@ export interface EstimateResult {
   modelId: string
   warnings: EstimateWarning[]
   forecast?: Forecast
+  real?: (RealPrice & { price_per_m2: number }) | null
+  inflation?: InflationInfo
   /** Set when the valuation date lies after the data and the value was carried forward. */
   projection?: {
     factor: number
     from: Date
     dataPrice: number
-    dataLow: number
-    dataHigh: number
+    dataLow: number | null
+    dataHigh: number | null
   } | null
 }
 

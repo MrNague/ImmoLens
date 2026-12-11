@@ -1,8 +1,9 @@
 # Deploying ImmoLens
 
 The app runs as one container: `server.py` serves the API under `/api` and the
-built frontend at `/`. The committed King County bundle (`modelle/market-kc`) is
-the model, so the image needs no training step.
+built frontend at `/`. Berlin apartment reference prices are served from the
+the bundled annual Berlin reports data. The build includes the German consumer
+price index for inflation-adjusted values. The image needs no training step.
 
 ```powershell
 docker build -t immolens .
@@ -33,6 +34,5 @@ issues the HTTPS certificate itself.
 ## Files
 
 - `Dockerfile`: builds the frontend with Node, then a slim Python image with
-  `requirements-api.txt` (no Streamlit or MLflow).
-- `.dockerignore`: keeps data, research, tests and anything private out of the image.
-- `Dockerfile.legacy`: the older Streamlit/training image used by `docker-compose.yml`.
+  `requirements-api.txt`.
+- `.dockerignore`: includes the Berlin benchmark inputs and excludes raw downloads, research and tests.

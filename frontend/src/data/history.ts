@@ -6,15 +6,16 @@ export interface HistoryEntry {
   input: PropertyInput
   price: number
   pricePerM2: number
-  low: number
-  high: number
+  low: number | null
+  high: number | null
   regionName: string
   /** Model that produced the value (absent in entries saved before contract v1). */
   modelId?: string
 }
 
 /** One history per data source, so synthetic and real values never mix. */
-function storageKey(kind: DataSourceKind): string {
+function storageKey(kind: DataSourceKind, market: MarketSnapshot): string {
+  if (market.benchmark) return 'immolens.history.berlin.v2'
   // v2: values are carried forward to their valuation date (entries no longer sit in the data period).
   return kind === 'synthetic' ? 'immolens.history.v1' : `immolens.history.v2.${kind}`
 }
@@ -53,7 +54,7 @@ export function createEntry(input: PropertyInput, result: EstimateResult, date: 
 export function exampleInput(market: MarketSnapshot): PropertyInput {
   if (market.dataMode === 'synthetic') return DEFAULT_INPUT
   const region = market.regions.reduce<MarketRegion>((a, b) => (b.listings > a.listings ? b : a), market.regions[0] ?? market.national)
-  const hasFlats = market.national.medianPerM2.wohnung != null
+  const hasFlats = market.benchmark || market.national.medianPerM2.wohnung != null
   if (hasFlats) return { ...DEFAULT_INPUT, address: region.name }
   return {
     address: region.name,
@@ -84,9 +85,9 @@ export function seedHistory(source: DataSource, market: MarketSnapshot): Promise
 }
 
 /** Stored entries, or null when this source has no history yet. */
-export function loadHistory(kind: DataSourceKind): HistoryEntry[] | null {
+export function loadHistory(kind: DataSourceKind, market: MarketSnapshot): HistoryEntry[] | null {
   try {
-    const raw = localStorage.getItem(storageKey(kind))
+    const raw = localStorage.getItem(storageKey(kind, market))
     if (raw === null) return null
     const parsed: unknown = JSON.parse(raw)
     return Array.isArray(parsed) ? (parsed as HistoryEntry[]) : null
@@ -95,9 +96,9 @@ export function loadHistory(kind: DataSourceKind): HistoryEntry[] | null {
   }
 }
 
-export function saveHistory(kind: DataSourceKind, entries: HistoryEntry[]): void {
+export function saveHistory(kind: DataSourceKind, market: MarketSnapshot, entries: HistoryEntry[]): void {
   try {
-    localStorage.setItem(storageKey(kind), JSON.stringify(entries))
+    localStorage.setItem(storageKey(kind, market), JSON.stringify(entries))
   } catch {
     // Storage may be unavailable (private mode); history then lives in memory only.
   }

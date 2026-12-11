@@ -1,19 +1,26 @@
-# Public data: King County house sales
+# Public data
 
-- `kc_house_data.csv`: *House Sales in King County, USA* (Kaggle). Sales from
-  May 2014 to May 2015 around Seattle, prices in USD, areas in sq ft.
-  Licence as listed on Kaggle: CC0 1.0 (public domain). Not yet checked against
-  the original publisher.
-- `kc_house_listings.csv`: the same data converted to the listings contract by
-  `python -m immolens_market.adapters.kc_house` (m², ZIP codes as regions).
+## Berlin apartment reference prices
 
-- `fhfa_king_county.csv`: the King County part of the FHFA House Price Index
-  (all-transactions): 83 ZIP codes and the county (annual, 1975–2025) and the
-  Seattle-Bellevue-Kent metro area (quarterly, 1975 – Q3 2026). Extracted by
-  `python -m immolens_market.adapters.fhfa_hpi` from `hpi_at_zip5.xlsx`,
-  `hpi_at_county.xlsx` and `hpi_master.csv` (https://www.fhfa.gov/data/hpi/datasets).
-  The raw files (about 60 MB) stay local in `data/public/fhfa/` and are not
-  committed. U.S. government data; terms of use not verified.
+`berlin/apartment-prices.csv` contains the annual mean EUR per m² for
+privately sold Berlin condominiums excluding package sales, from the official
+Berlin property market reports. Each row gives a source report and its licence.
+We selected and transcribed the citywide values in section 5.5 or their
+equivalent in the report summary. The series covers 2019–2025.
 
-This is a pipeline test, not German market data. The trained bundle is in
-`modelle/market-kc/`; see `docs/data/market-contract.md` for the commands.
+Source for all rows: **Gutachterausschuss für Grundstückswerte in Berlin**,
+[Immobilienmarktberichte](https://www.berlin.de/gutachterausschuss/marktinformationen/marktanalyse/artikel.175633.php).
+The cited reports use [Datenlizenz Deutschland – Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0)
+or [Datenlizenz Deutschland – Zero 2.0](https://www.govdata.de/dl-de/zero-2-0)
+as indicated per row.
+
+These are annual averages across different dwellings. Changes in the mix of
+apartments sold can affect the average.
+
+## German consumer price index
+
+`inflation/destatis-cpi.csv` contains the monthly overall consumer price index
+for Germany (2020 = 100). Source: **Statistisches Bundesamt (Destatis)**,
+[long series workbook](https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.html)
+and the [most recent monthly table](https://www.destatis.de/DE/Themen/Wirtschaft/Konjunkturindikatoren/Basisdaten/vpi001a.html).
+The series was selected, combined and reshaped to CSV. [Destatis reuse terms](https://www.destatis.de/DE/Service/Impressum/copyright-allgemein.html).

@@ -4,6 +4,23 @@ export type Lang = 'de' | 'en'
 
 const de = {
   locale: 'de-DE',
+  inflation: {
+    inReferenceEuros: (year: number) => `in Euro von ${year}`,
+    observed: 'gemessene Inflation',
+    assumption: (rate: string) => `Inflationsannahme ${rate} pro Jahr`,
+    methodology: (date: string) => `Verbraucherpreisindex bis ${date}.`,
+  },
+
+  benchmark: {
+    title: 'Richtwert für Berliner Eigentumswohnungen',
+    calculation: 'Wohnfläche × Berliner Referenzpreis je m²',
+    explanation: 'Der Richtwert verwendet die Wohnfläche und das Berliner Preisniveau. Individuelle Merkmale wie Baujahr, Zustand oder Ausstattung fließen nicht ein.',
+    years: 'Berichtsjahre',
+    forecast: 'Jeder Jahreswert aus dem Berliner Immobilienmarktbericht liegt im Juli. Monatswerte dazwischen sind interpoliert. Nach dem letzten Jahreswert zeigt die gestrichelte Linie ein Szenario.',
+    chart: 'Berliner Richtwert mit historischem Preisindex und Szenario',
+    anchor: 'Referenzpreis je m²',
+    anchorSource: 'Immobilienmarktbericht Berlin',
+  },
 
   // Navigation & header
   nav: { overview: 'Übersicht', estimate: 'Schätzung', history: 'Verlauf', method: 'Methodik' },
@@ -85,7 +102,6 @@ const de = {
       indexEnd
         ? `Heutiger Wert: Modell bis ${dataEnd}, danach Preisindex bis ${indexEnd}, dann Trend`
         : `Heutiger Wert, fortgeschrieben ab Datenstand ${dataEnd}`,
-    horizonOption: (year: number, years: number) => `${year} (in ${years} ${years === 1 ? 'Jahr' : 'Jahren'})`,
     forecastTitle: (year: number) => `Prognose ${year}`,
     forecastRate: (rate: string, longRun: string) => `Trend zuletzt ≈ ${rate} p. a., langfristig ${longRun} p. a.`,
     forecastAria: 'Wertverlauf mit Prognose und Unsicherheitsbereich',
@@ -277,6 +293,23 @@ export type Dict = typeof de
 
 const en: Dict = {
   locale: 'en-GB',
+  inflation: {
+    inReferenceEuros: (year: number) => `in ${year} euros`,
+    observed: 'observed inflation',
+    assumption: (rate: string) => `${rate} annual inflation assumption`,
+    methodology: (date: string) => `Consumer price index through ${date}.`,
+  },
+
+  benchmark: {
+    title: 'Berlin apartment benchmark',
+    calculation: 'Floor area × Berlin reference price per m²',
+    explanation: 'The benchmark uses floor area and Berlin’s price level. Individual features such as age, condition and amenities are excluded.',
+    years: 'reporting years',
+    forecast: 'Each annual Berlin market report value is placed in July. Months between annual values are interpolated. The dashed line shows the scenario after the final annual value.',
+    chart: 'Berlin apartment benchmark with historical index and scenario',
+    anchor: 'Reference price per m²',
+    anchorSource: 'Berlin property market report',
+  },
 
   nav: { overview: 'Overview', estimate: 'Valuation', history: 'History', method: 'Methodology' },
   skipLink: 'Skip to content',
@@ -352,7 +385,6 @@ const en: Dict = {
       indexEnd
         ? `Today's value: model up to ${dataEnd}, then the price index up to ${indexEnd}, then the trend`
         : `Today's value, carried forward from the data (${dataEnd})`,
-    horizonOption: (year: number, years: number) => `${year} (in ${years} ${years === 1 ? 'year' : 'years'})`,
     forecastTitle: (year: number) => `Forecast ${year}`,
     forecastRate: (rate: string, longRun: string) => `Recent trend ≈ ${rate} p.a., ${longRun} p.a. in the long run`,
     forecastAria: 'Value over time with forecast and uncertainty range',
