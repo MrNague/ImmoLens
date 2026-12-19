@@ -57,7 +57,10 @@
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
+/* .contour-backdrop: the content area of Schätzung, Verlauf and Methodik is
+   dark in both themes, like the data flow section, so it takes the dark tokens. */
+:root[data-theme='dark'],
+.contour-backdrop {
   --bg: #05070d;
   --alt: #0c1322;
   --line: #1c2840;
@@ -78,6 +81,7 @@
 /* Dark surfaces in both themes */
 .on-photo,
 .on-dark,
+.contour-backdrop,
 :root[data-theme='dark'] {
   --c-line: #4c93ff;
   --c-scenario: #8ec1ff;
@@ -328,7 +332,8 @@ select {
   color: #fff;
 }
 
-:root[data-theme='dark'] .btn--danger {
+:root[data-theme='dark'] .btn--danger,
+.contour-backdrop .btn--danger {
   color: var(--night);
 }
 
@@ -1216,13 +1221,32 @@ select {
   background-size: 80px 80px;
 }
 
-/* Page content over a light contour field (Schätzung, Verlauf, Methodik).
-   flow-root keeps the overlap card's negative margin inside, so the field
-   starts below the photo; no overflow clip, so sticky children still work. */
+/* Page content over the same contour field as the data flow section
+   (Schätzung, Verlauf, Methodik). flow-root keeps the overlap card's negative
+   margin inside, so the field starts below the photo; no overflow clip, so
+   sticky children still work. */
 .contour-backdrop {
   position: relative;
   display: flow-root;
   isolation: isolate;
+  background:
+    radial-gradient(ellipse 70% 40% at 85% 0%, rgba(31, 95, 224, 0.26), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 10% 100%, rgba(14, 165, 200, 0.14), transparent 70%),
+    linear-gradient(180deg, var(--night) 0%, #071026 100%);
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+.contour-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(142, 193, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(142, 193, 255, 0.05) 1px, transparent 1px);
+  background-size: 80px 80px;
 }
 
 .contour-backdrop > .contour {
@@ -1232,8 +1256,8 @@ select {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 160px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 160px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0, #000 260px, #000 calc(100% - 120px), rgba(0, 0, 0, 0.5) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0, #000 260px, #000 calc(100% - 120px), rgba(0, 0, 0, 0.5) 100%);
 }
 
 .section--contour__inner {
@@ -2156,6 +2180,34 @@ select {
   margin-top: 12px;
 }
 
+/* Over the contour field, sections and contents sit on dark glass cards so
+   the text never runs across the bright lines. No backdrop blur: it would be
+   recomputed on every frame of the animation behind. */
+.contour-backdrop .method-content {
+  gap: 24px;
+}
+
+.contour-backdrop .method-section,
+.contour-backdrop .toc,
+.contour-backdrop .history-foot {
+  padding: 32px;
+  border: 1px solid rgba(142, 193, 255, 0.16);
+  border-radius: 20px;
+  background: rgba(6, 12, 26, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px rgba(0, 0, 0, 0.3);
+}
+
+.contour-backdrop .toc,
+.contour-backdrop .history-foot {
+  padding: 20px 22px;
+}
+
+@media (max-width: 640px) {
+  .contour-backdrop .method-section {
+    padding: 22px 18px;
+  }
+}
+
 .limits {
   display: flex;
   flex-direction: column;
@@ -2223,8 +2275,35 @@ select {
   background: linear-gradient(90deg, transparent, rgba(142, 193, 255, 0.7), transparent);
 }
 
+/* Light rays (WebGL) behind the footer, under a veil that keeps text readable. */
+.light-rays {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.light-rays[data-ready='true'] {
+  opacity: 1;
+}
+
+.footer__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(3, 6, 12, 0.62) 0%, rgba(3, 6, 12, 0.34) 45%, rgba(3, 6, 12, 0.3) 100%),
+    linear-gradient(180deg, rgba(3, 6, 12, 0.25) 0%, transparent 40%, rgba(3, 6, 12, 0.45) 100%);
+}
+
 .footer .footer__inner {
   position: relative;
+  /* A dark halo keeps every line readable over the brightest rays. */
+  text-shadow: 0 0 10px rgba(3, 6, 12, 0.95), 0 1px 3px rgba(3, 6, 12, 0.9);
   padding-top: 56px;
   padding-bottom: 24px;
 }
@@ -2309,6 +2388,7 @@ select {
 }
 
 .footer__col ul {
+  color: #e6edf7;
   display: grid;
   gap: 10px;
   margin: 0;
@@ -2899,7 +2979,9 @@ select {
 
 /* Windows high contrast: keep glass and charts visible */
 @media (forced-colors: active) {
-  .contour {
+  .contour,
+  .light-rays,
+  .footer__veil {
     display: none;
   }
 
