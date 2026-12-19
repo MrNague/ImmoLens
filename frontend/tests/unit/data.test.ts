@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { annualPrices, totalChange } from '../../src/data/annual'
 import { DataSourceError } from '../../src/data/contract'
-import { toSnapshot } from '../../src/data/sources/api'
+import { apiSource, toSnapshot } from '../../src/data/sources/api'
 import { BERLIN_PRICES, REPORT_URL, berlinSnapshot, berlinWire } from './fixtures'
 
 describe('toSnapshot (GET /v2/market)', () => {
@@ -35,5 +35,21 @@ describe('annualPrices', () => {
 
   it('has no total change with a single year', () => {
     expect(totalChange(annualPrices(berlinSnapshot()).slice(-1))).toBeNull()
+  })
+})
+
+describe('apiSource errors', () => {
+  it('reports HTTP 429 as rate_limited', async () => {
+    const original = globalThis.fetch
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ detail: 'Too many requests, please slow down' }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json', 'Retry-After': '30' },
+      })) as typeof fetch
+    try {
+      await expect(apiSource.loadMarket()).rejects.toMatchObject({ code: 'rate_limited' })
+    } finally {
+      globalThis.fetch = original
+    }
   })
 })
