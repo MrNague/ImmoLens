@@ -6,13 +6,9 @@ import type { ReactNode } from 'react'
  * fills its parent. The field drifts slowly; the pointer and occasional drops
  * send ripples through it like through water. It shows no data and is hidden
  * from assistive technology. With `interactive` off, or when the user prefers
- * reduced motion, it draws one still frame.
- *
- * `tone` picks the line colours: 'dark' for dark surfaces, 'light' for white
- * ones, 'auto' follows the page theme (data-theme on <html>).
+ * reduced motion, it draws one still frame. The lines are made for dark
+ * surfaces.
  */
-
-type Tone = 'dark' | 'light' | 'auto'
 
 type Props = {
   interactive?: boolean
@@ -21,29 +17,17 @@ type Props = {
   /** Opacity multiplier for the lines, 0–1. */
   intensity?: number
   seed?: number
-  tone?: Tone
   className?: string
 }
 
 type Ripple = { x: number; y: number; born: number; amp: number }
 
-type Palette = { minor: string; major: string; glow: string; light: string }
-
-const PALETTES: Record<'dark' | 'light', (k: number) => Palette> = {
-  dark: (k) => ({
-    minor: `rgba(84, 160, 255, ${0.4 * k})`,
-    major: `rgba(160, 225, 255, ${0.72 * k})`,
-    glow: `rgba(94, 200, 255, ${0.1 * k})`,
-    light: 'rgba(160, 240, 255, 0.95)',
-  }),
-  // Tuned for intensity 0.6, the backdrop default.
-  light: (k) => ({
-    minor: `rgba(31, 95, 224, ${0.17 * k})`,
-    major: `rgba(31, 95, 224, ${0.37 * k})`,
-    glow: `rgba(76, 147, 255, ${0.08 * k})`,
-    light: 'rgba(14, 116, 240, 0.85)',
-  }),
-}
+const palette = (k: number) => ({
+  minor: `rgba(84, 160, 255, ${0.4 * k})`,
+  major: `rgba(160, 225, 255, ${0.72 * k})`,
+  glow: `rgba(94, 200, 255, ${0.1 * k})`,
+  light: 'rgba(160, 240, 255, 0.95)',
+})
 
 const MIN_CELL = 10
 /** Grid nodes per frame stay around this budget, so tall areas use coarser cells. */
@@ -88,7 +72,7 @@ function makeNoise(seed: number) {
   }
 }
 
-export default function ContourField({ interactive = true, levels = 28, intensity = 1, seed = 7, tone = 'dark', className }: Props) {
+export default function ContourField({ interactive = true, levels = 28, intensity = 1, seed = 7, className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -102,10 +86,7 @@ export default function ContourField({ interactive = true, levels = 28, intensit
     const noise = makeNoise(seed)
     const ripples: Ripple[] = []
     const pointer = { x: -1e4, y: -1e4, on: false, lastDrop: 0 }
-    const palette = () => {
-      const dark = tone === 'auto' ? document.documentElement.dataset.theme === 'dark' : tone === 'dark'
-      return PALETTES[dark ? 'dark' : 'light'](intensity)
-    }
+    const colors = palette(intensity)
 
     let width = 0
     let height = 0
@@ -167,7 +148,6 @@ export default function ContourField({ interactive = true, levels = 28, intensit
 
     function draw(now: number) {
       sample(now)
-      const colors = palette()
       ctx!.clearRect(0, 0, width, height)
       const lo = -0.75
       const step = 1.5 / levels
@@ -300,16 +280,7 @@ export default function ContourField({ interactive = true, levels = 28, intensit
           })
     ro?.observe(host)
 
-    // A theme switch repaints the still frame; the animation picks it up on its own.
-    const mo = tone === 'auto' && !animate ? new MutationObserver(() => draw(performance.now())) : null
-    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-
-    if (!animate) {
-      return () => {
-        ro?.disconnect()
-        mo?.disconnect()
-      }
-    }
+    if (!animate) return () => ro?.disconnect()
 
     const io =
       typeof IntersectionObserver === 'undefined'
@@ -329,16 +300,16 @@ export default function ContourField({ interactive = true, levels = 28, intensit
       host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerleave', onLeave)
     }
-  }, [interactive, levels, intensity, seed, tone])
+  }, [interactive, levels, intensity, seed])
 
   return <canvas ref={ref} className={`contour${className ? ` ${className}` : ''}`} aria-hidden="true" />
 }
 
-/** Wraps page content in a light contour field that follows the theme. */
+/** Wraps page content in a dark area with the same contour field as the data flow section. */
 export function ContourBackdrop({ children }: { children: ReactNode }) {
   return (
     <div className="contour-backdrop">
-      <ContourField tone="auto" levels={22} intensity={0.6} seed={11} />
+      <ContourField levels={26} intensity={0.85} seed={11} />
       {children}
     </div>
   )
