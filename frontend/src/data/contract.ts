@@ -154,7 +154,7 @@ export interface DataSource {
   estimate(input: PropertyInput, market: MarketSnapshot, date?: Date): Promise<EstimateResult>
 }
 
-export type DataErrorCode = 'network' | 'timeout' | 'unavailable' | 'invalid' | 'contract' | 'http'
+export type DataErrorCode = 'network' | 'timeout' | 'unavailable' | 'invalid' | 'rate_limited' | 'contract' | 'http'
 
 export class DataSourceError extends Error {
   readonly code: DataErrorCode

@@ -175,6 +175,7 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = TIME
 
   if (response.status === 503) throw new DataSourceError('unavailable', 'Model not loaded')
   if (response.status === 422) throw new DataSourceError('invalid', 'Input rejected')
+  if (response.status === 429) throw new DataSourceError('rate_limited', 'Too many requests')
   if (!response.ok) throw new DataSourceError('http', `HTTP ${response.status}`)
   if (!(response.headers.get('content-type') ?? '').includes('application/json')) {
     throw new DataSourceError('contract', 'Unexpected response type')
