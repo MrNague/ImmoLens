@@ -1,6 +1,6 @@
 # Runtime of the deployed app (server.py): API and market model only.
 numpy==2.2.3
-pandas==2.2.3
+pandas==3.1.2
 scikit-learn==1.6.1
 joblib==1.4.2
 fastapi==0.168.3
