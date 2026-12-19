@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import Header from './components/Header'
+import Header, { TabBar } from './components/Header'
 import Footer from './components/Footer'
 import DataStatus from './components/DataStatus'
 import Overview from './pages/Overview'
@@ -65,19 +65,6 @@ export default function App() {
     return () => controller.abort()
   }, [attempt])
 
-  // Spotlight of the hover boxes follows the cursor (CSS reads --mx / --my).
-  useEffect(() => {
-    const onMove = (event: PointerEvent) => {
-      const card = (event.target as Element | null)?.closest?.<HTMLElement>('.card')
-      if (!card) return
-      const rect = card.getBoundingClientRect()
-      card.style.setProperty('--mx', `${event.clientX - rect.left}px`)
-      card.style.setProperty('--my', `${event.clientY - rect.top}px`)
-    }
-    document.addEventListener('pointermove', onMove, { passive: true })
-    return () => document.removeEventListener('pointermove', onMove)
-  }, [])
-
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash(window.location.hash))
@@ -91,8 +78,8 @@ export default function App() {
     if (history && market) saveHistory(source.kind, market, history)
   }, [history, market])
 
-  const addEstimate = useCallback((input: PropertyInput, result: EstimateResult) => {
-    setHistory((h) => [...(h ?? []), createEntry(input, result)])
+  const addEstimate = useCallback((input: PropertyInput, result: EstimateResult, targetYear: number) => {
+    setHistory((h) => [...(h ?? []), createEntry(input, result, undefined, targetYear)])
     setDraft(input)
   }, [])
 
@@ -114,11 +101,13 @@ export default function App() {
       <main id="main">
         {marketData ? (
           <MarketContext.Provider value={marketData}>
-            {page === 'overview' && <Overview latest={latest} />}
+            {page === 'overview' && (
+              <Overview latest={latest} onQuickEstimate={(area) => reuse({ ...(latest?.input ?? exampleInput(marketData.market)), area })} />
+            )}
             {page === 'estimate' && (
               <Estimate key={draftKey} initialInput={draft ?? latest?.input ?? exampleInput(marketData.market)} onEstimate={addEstimate} />
             )}
-            {page === 'history' && <History entries={entries} onReuse={reuse} />}
+            {page === 'history' && <History entries={entries} onReuse={reuse} onClear={() => setHistory([])} />}
             {page === 'method' && <Method />}
           </MarketContext.Provider>
         ) : (
@@ -133,6 +122,7 @@ export default function App() {
         )}
       </main>
       <Footer market={marketData?.market ?? null} />
+      <TabBar page={page} />
     </I18nContext.Provider>
   )
 }
