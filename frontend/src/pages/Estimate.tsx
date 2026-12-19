@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import PhotoHero from '../components/PhotoHero'
+import { ContourBackdrop } from '../components/ContourField'
 import LineChart from '../components/LineChart'
 import { IconArrowRight, IconChevronDown, IconInfo } from '../components/Icons'
 import type { Condition, DataErrorCode, EstimateResult, FixedField, FixedInputs, MarketSnapshot, PropertyInput, PropertyType } from '../data/contract'
@@ -212,160 +213,162 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
         <p className="hero-lead">{benchmark ? t.benchmark.calculation : t.estimate.subtitle(market.dataMode === 'synthetic' ? null : market.national.name)}</p>
       </PhotoHero>
 
-      <div className="container overlap estimate-layout">
-        <form className="panel form-card a-up" onSubmit={handleSubmit} noValidate aria-labelledby="form-title">
-          <h2 id="form-title" className="panel__title">
-            {benchmark ? t.estimate.formTitleBenchmark : t.estimate.formTitle}
-          </h2>
+      <ContourBackdrop>
+        <div className="container overlap estimate-layout">
+          <form className="panel form-card a-up" onSubmit={handleSubmit} noValidate aria-labelledby="form-title">
+            <h2 id="form-title" className="panel__title">
+              {benchmark ? t.estimate.formTitleBenchmark : t.estimate.formTitle}
+            </h2>
 
-          {!benchmark &&
-            (pickList ? (
-              <Field label={t.estimate.region} id="address">
-                <RegionSelect id="address" market={market} value={form.address} onChange={(v) => update('address', v)} />
-              </Field>
-            ) : (
-              <Field
-                label={t.estimate.address}
-                id="address"
-                error={err('address')}
-                hint={!errors.address && form.address.trim().length >= 3 && !addressMatch.matched ? t.estimate.addressUnknown : undefined}
-              >
-                {(describedBy) => (
-                  <input
-                    id="address"
-                    className="input"
-                    value={form.address}
-                    onChange={(e) => update('address', e.target.value)}
-                    autoComplete="street-address"
-                    aria-invalid={Boolean(errors.address)}
-                    aria-describedby={describedBy}
-                  />
-                )}
-              </Field>
-            ))}
-
-          <Field label={t.estimate.area} id="area" error={err('area')} hint={t.estimate.areaHint}>
-            {(describedBy) => (
-              <div className="input-unit">
-                <input
-                  id="area"
-                  className="input"
-                  inputMode="decimal"
-                  value={form.area}
-                  onChange={(e) => update('area', e.target.value)}
-                  aria-invalid={Boolean(errors.area)}
-                  aria-describedby={describedBy}
-                />
-                <span aria-hidden="true">m²</span>
-              </div>
-            )}
-          </Field>
-
-          {benchmark && (
-            <div className="field">
-              <p className="field__label">{t.location}</p>
-              <p className="field__static">{t.benchmark.coverage}</p>
-              <p className="field__hint">{t.estimate.locationNote}</p>
-            </div>
-          )}
-
-          {!benchmark && (
-            <div className="form-grid">
-              {shows('type') && (
-                <Field label={t.estimate.type} id="type">
-                  <Select id="type" value={form.type} onChange={(v) => update('type', v as PropertyType)} options={t.propertyTypes} />
+            {!benchmark &&
+              (pickList ? (
+                <Field label={t.estimate.region} id="address">
+                  <RegionSelect id="address" market={market} value={form.address} onChange={(v) => update('address', v)} />
                 </Field>
-              )}
-              <Field label={t.rooms} id="rooms" error={err('rooms')}>
-                {(describedBy) => (
-                  <input id="rooms" className="input" inputMode="numeric" value={form.rooms} onChange={(e) => update('rooms', e.target.value)} aria-invalid={Boolean(errors.rooms)} aria-describedby={describedBy} />
-                )}
-              </Field>
-              <Field label={t.yearBuilt} id="yearBuilt" error={err('yearBuilt')}>
-                {(describedBy) => (
-                  <input id="yearBuilt" className="input" inputMode="numeric" value={form.yearBuilt} onChange={(e) => update('yearBuilt', e.target.value)} aria-invalid={Boolean(errors.yearBuilt)} aria-describedby={describedBy} />
-                )}
-              </Field>
-              {shows('condition') && (
-                <Field label={t.estimate.condition} id="condition">
-                  <Select id="condition" value={form.condition} onChange={(v) => update('condition', v as Condition)} options={t.conditions} />
-                </Field>
-              )}
-              {showFloor && (
-                <Field label={t.estimate.floor} id="floor" error={err('floor')}>
+              ) : (
+                <Field
+                  label={t.estimate.address}
+                  id="address"
+                  error={err('address')}
+                  hint={!errors.address && form.address.trim().length >= 3 && !addressMatch.matched ? t.estimate.addressUnknown : undefined}
+                >
                   {(describedBy) => (
                     <input
-                      id="floor"
+                      id="address"
                       className="input"
-                      inputMode="numeric"
-                      value={form.type === 'haus' ? '–' : form.floor}
-                      disabled={form.type === 'haus'}
-                      onChange={(e) => update('floor', e.target.value)}
-                      aria-invalid={Boolean(errors.floor)}
+                      value={form.address}
+                      onChange={(e) => update('address', e.target.value)}
+                      autoComplete="street-address"
+                      aria-invalid={Boolean(errors.address)}
                       aria-describedby={describedBy}
                     />
                   )}
                 </Field>
+              ))}
+
+            <Field label={t.estimate.area} id="area" error={err('area')} hint={t.estimate.areaHint}>
+              {(describedBy) => (
+                <div className="input-unit">
+                  <input
+                    id="area"
+                    className="input"
+                    inputMode="decimal"
+                    value={form.area}
+                    onChange={(e) => update('area', e.target.value)}
+                    aria-invalid={Boolean(errors.area)}
+                    aria-describedby={describedBy}
+                  />
+                  <span aria-hidden="true">m²</span>
+                </div>
               )}
-            </div>
-          )}
-          {fixedNote && <p className="field__hint">{fixedNote}</p>}
+            </Field>
 
-          <Field label={t.estimate.horizon} id="horizon">
-            <Select id="horizon" value={String(targetYear)} onChange={(v) => setTargetYear(Number(v))} options={yearOptions} />
-          </Field>
+            {benchmark && (
+              <div className="field">
+                <p className="field__label">{t.location}</p>
+                <p className="field__static">{t.benchmark.coverage}</p>
+                <p className="field__hint">{t.estimate.locationNote}</p>
+              </div>
+            )}
 
-          {benchmark && <p className="form-note">{t.estimate.excluded}</p>}
-
-          {(shows('balcony') || shows('garden') || shows('stationKm')) && (
-            <details className="more">
-              <summary>
-                {t.estimate.more}
-                <IconChevronDown size={18} className="more__chevron" />
-              </summary>
-              <div className="more__body">
-                {shows('balcony') && (
-                  <label className="check">
-                    <input type="checkbox" checked={form.balcony} onChange={(e) => update('balcony', e.target.checked)} />
-                    {t.estimate.balcony}
-                  </label>
+            {!benchmark && (
+              <div className="form-grid">
+                {shows('type') && (
+                  <Field label={t.estimate.type} id="type">
+                    <Select id="type" value={form.type} onChange={(v) => update('type', v as PropertyType)} options={t.propertyTypes} />
+                  </Field>
                 )}
-                {shows('garden') && (
-                  <label className="check">
-                    <input type="checkbox" checked={form.garden} onChange={(e) => update('garden', e.target.checked)} />
-                    {t.estimate.garden}
-                  </label>
+                <Field label={t.rooms} id="rooms" error={err('rooms')}>
+                  {(describedBy) => (
+                    <input id="rooms" className="input" inputMode="numeric" value={form.rooms} onChange={(e) => update('rooms', e.target.value)} aria-invalid={Boolean(errors.rooms)} aria-describedby={describedBy} />
+                  )}
+                </Field>
+                <Field label={t.yearBuilt} id="yearBuilt" error={err('yearBuilt')}>
+                  {(describedBy) => (
+                    <input id="yearBuilt" className="input" inputMode="numeric" value={form.yearBuilt} onChange={(e) => update('yearBuilt', e.target.value)} aria-invalid={Boolean(errors.yearBuilt)} aria-describedby={describedBy} />
+                  )}
+                </Field>
+                {shows('condition') && (
+                  <Field label={t.estimate.condition} id="condition">
+                    <Select id="condition" value={form.condition} onChange={(v) => update('condition', v as Condition)} options={t.conditions} />
+                  </Field>
                 )}
-                {shows('stationKm') && (
-                  <Field label={t.estimate.station} id="stationKm" error={err('stationKm')}>
+                {showFloor && (
+                  <Field label={t.estimate.floor} id="floor" error={err('floor')}>
                     {(describedBy) => (
-                      <input id="stationKm" className="input" inputMode="decimal" value={form.stationKm} onChange={(e) => update('stationKm', e.target.value)} aria-invalid={Boolean(errors.stationKm)} aria-describedby={describedBy} />
+                      <input
+                        id="floor"
+                        className="input"
+                        inputMode="numeric"
+                        value={form.type === 'haus' ? '–' : form.floor}
+                        disabled={form.type === 'haus'}
+                        onChange={(e) => update('floor', e.target.value)}
+                        aria-invalid={Boolean(errors.floor)}
+                        aria-describedby={describedBy}
+                      />
                     )}
                   </Field>
                 )}
               </div>
-            </details>
-          )}
+            )}
+            {fixedNote && <p className="field__hint">{fixedNote}</p>}
 
-          <button type="submit" className="btn btn--primary btn--block btn--lg" disabled={pending} aria-busy={pending}>
-            {pending ? t.estimate.computing : benchmark ? t.estimate.submitBenchmark : t.estimate.submit}
-            {!pending && <IconArrowRight size={18} />}
-          </button>
-          <p className={`form-status${failure ? ' form-status--error' : ''}`} role="status">
-            {failure ? t.data.errors[failure] : saved ? t.estimate.saved : ''}
-          </p>
-        </form>
+            <Field label={t.estimate.horizon} id="horizon">
+              <Select id="horizon" value={String(targetYear)} onChange={(v) => setTargetYear(Number(v))} options={yearOptions} />
+            </Field>
 
-        <div className="results" aria-live="polite">
-          {result ? (
-            <Results result={result} input={input} market={market} targetYear={targetYear} />
-          ) : (
-            <section className="result-card on-dark result-card--loading" role="status">
-              {failure ? t.data.errors[failure] : t.estimate.computing}
-            </section>
-          )}
+            {benchmark && <p className="form-note">{t.estimate.excluded}</p>}
+
+            {(shows('balcony') || shows('garden') || shows('stationKm')) && (
+              <details className="more">
+                <summary>
+                  {t.estimate.more}
+                  <IconChevronDown size={18} className="more__chevron" />
+                </summary>
+                <div className="more__body">
+                  {shows('balcony') && (
+                    <label className="check">
+                      <input type="checkbox" checked={form.balcony} onChange={(e) => update('balcony', e.target.checked)} />
+                      {t.estimate.balcony}
+                    </label>
+                  )}
+                  {shows('garden') && (
+                    <label className="check">
+                      <input type="checkbox" checked={form.garden} onChange={(e) => update('garden', e.target.checked)} />
+                      {t.estimate.garden}
+                    </label>
+                  )}
+                  {shows('stationKm') && (
+                    <Field label={t.estimate.station} id="stationKm" error={err('stationKm')}>
+                      {(describedBy) => (
+                        <input id="stationKm" className="input" inputMode="decimal" value={form.stationKm} onChange={(e) => update('stationKm', e.target.value)} aria-invalid={Boolean(errors.stationKm)} aria-describedby={describedBy} />
+                      )}
+                    </Field>
+                  )}
+                </div>
+              </details>
+            )}
+
+            <button type="submit" className="btn btn--primary btn--block btn--lg" disabled={pending} aria-busy={pending}>
+              {pending ? t.estimate.computing : benchmark ? t.estimate.submitBenchmark : t.estimate.submit}
+              {!pending && <IconArrowRight size={18} />}
+            </button>
+            <p className={`form-status${failure ? ' form-status--error' : ''}`} role="status">
+              {failure ? t.data.errors[failure] : saved ? t.estimate.saved : ''}
+            </p>
+          </form>
+
+          <div className="results" aria-live="polite">
+            {result ? (
+              <Results result={result} input={input} market={market} targetYear={targetYear} />
+            ) : (
+              <section className="result-card on-dark result-card--loading" role="status">
+                {failure ? t.data.errors[failure] : t.estimate.computing}
+              </section>
+            )}
+          </div>
         </div>
-      </div>
+      </ContourBackdrop>
     </>
   )
 }

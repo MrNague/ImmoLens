@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import PhotoHero from '../components/PhotoHero'
+import { ContourBackdrop } from '../components/ContourField'
 import { annualPrices } from '../data/annual'
 import { exampleInput } from '../data/history'
 import { PHOTOS } from '../data/photos'
@@ -117,87 +118,89 @@ function BenchmarkMethod() {
         ]}
       />
 
-      <div className="container section method-layout">
-        <Toc items={sections} />
-        <div className="method-content">
-          <section id="quelle" tabIndex={-1} aria-labelledby="h-quelle" className="method-section">
-            <h2 id="h-quelle">
-              1 {s.source}
-            </h2>
-            <p>
-              {t.method.sourceText1}
-              {market.source.url ? <a href={market.source.url}>{market.source.name}</a> : market.source.name}
-              {t.method.sourceText2}
-            </p>
-            <div className="table-scroll">
-              <table className="data-table data-table--compact">
-                <thead>
-                  <tr>
-                    <th scope="col">{t.method.table.year}</th>
-                    <th scope="col" className="num">
-                      {t.method.table.price}
-                    </th>
-                    <th scope="col" className="num">
-                      {t.method.table.change}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {annual.map((p, i) => (
-                    <tr key={p.year} className={i === annual.length - 1 ? 'strong' : undefined}>
-                      <th scope="row">{p.year}</th>
-                      <td className="num">{f.euro(p.pricePerM2)}</td>
-                      <td className="num">{p.change === null ? '–' : f.percent(p.change)}</td>
+      <ContourBackdrop>
+        <div className="container section method-layout">
+          <Toc items={sections} />
+          <div className="method-content">
+            <section id="quelle" tabIndex={-1} aria-labelledby="h-quelle" className="method-section">
+              <h2 id="h-quelle">
+                1 {s.source}
+              </h2>
+              <p>
+                {t.method.sourceText1}
+                {market.source.url ? <a href={market.source.url}>{market.source.name}</a> : market.source.name}
+                {t.method.sourceText2}
+              </p>
+              <div className="table-scroll">
+                <table className="data-table data-table--compact">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.method.table.year}</th>
+                      <th scope="col" className="num">
+                        {t.method.table.price}
+                      </th>
+                      <th scope="col" className="num">
+                        {t.method.table.change}
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="small muted">
-              {t.method.tableNote} {t.method.licence(market.source.license)} ·{' '}
-              <a href={benchmark.anchorSourceUrl}>
-                {t.benchmark.anchorSource} {benchmark.anchorYear}
-              </a>
-            </p>
-          </section>
+                  </thead>
+                  <tbody>
+                    {annual.map((p, i) => (
+                      <tr key={p.year} className={i === annual.length - 1 ? 'strong' : undefined}>
+                        <th scope="row">{p.year}</th>
+                        <td className="num">{f.euro(p.pricePerM2)}</td>
+                        <td className="num">{p.change === null ? '–' : f.percent(p.change)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="small muted">
+                {t.method.tableNote} {t.method.licence(market.source.license)} ·{' '}
+                <a href={benchmark.anchorSourceUrl}>
+                  {t.benchmark.anchorSource} {benchmark.anchorYear}
+                </a>
+              </p>
+            </section>
 
-          <section id="rechnung" tabIndex={-1} aria-labelledby="h-rechnung" className="method-section">
-            <h2 id="h-rechnung">2 {s.calc}</h2>
-            <p>{t.method.calcText}</p>
-            <p className="formula formula--panel">
-              <strong>{t.method.formulaResult}</strong>
-              <span className="formula__op">=</span>
-              <span>{t.livingArea}</span>
-              <span className="formula__op">×</span>
-              <span>{t.benchmark.anchor}</span>
-            </p>
-          </section>
+            <section id="rechnung" tabIndex={-1} aria-labelledby="h-rechnung" className="method-section">
+              <h2 id="h-rechnung">2 {s.calc}</h2>
+              <p>{t.method.calcText}</p>
+              <p className="formula formula--panel">
+                <strong>{t.method.formulaResult}</strong>
+                <span className="formula__op">=</span>
+                <span>{t.livingArea}</span>
+                <span className="formula__op">×</span>
+                <span>{t.benchmark.anchor}</span>
+              </p>
+            </section>
 
-          <section id="zeit" tabIndex={-1} aria-labelledby="h-zeit" className="method-section">
-            <h2 id="h-zeit">3 {s.time}</h2>
-            <p>{t.method.timeText}</p>
-            {longRun && <p>{t.method.longRun(pct.format(longRun.growth), longRun.fromYear, longRun.toYear)}</p>}
-          </section>
+            <section id="zeit" tabIndex={-1} aria-labelledby="h-zeit" className="method-section">
+              <h2 id="h-zeit">3 {s.time}</h2>
+              <p>{t.method.timeText}</p>
+              {longRun && <p>{t.method.longRun(pct.format(longRun.growth), longRun.fromYear, longRun.toYear)}</p>}
+            </section>
 
-          <section id="inflation" tabIndex={-1} aria-labelledby="h-inflation" className="method-section">
-            <h2 id="h-inflation">4 {s.inflation}</h2>
-            <p>
-              {t.method.inflationText1(inflation?.referenceYear ?? null)}
-              {inflation ? <a href={inflation.sourceUrl}>{t.method.destatis}</a> : t.method.destatis}
-              {t.method.inflationText2(inflation ? pct.format(inflation.assumedRate) : null)}
-            </p>
-          </section>
+            <section id="inflation" tabIndex={-1} aria-labelledby="h-inflation" className="method-section">
+              <h2 id="h-inflation">4 {s.inflation}</h2>
+              <p>
+                {t.method.inflationText1(inflation?.referenceYear ?? null)}
+                {inflation ? <a href={inflation.sourceUrl}>{t.method.destatis}</a> : t.method.destatis}
+                {t.method.inflationText2(inflation ? pct.format(inflation.assumedRate) : null)}
+              </p>
+            </section>
 
-          <section id="grenzen" tabIndex={-1} aria-labelledby="h-grenzen" className="method-section">
-            <h2 id="h-grenzen">5 {s.limits}</h2>
-            <ul className="limits">
-              {t.method.limits.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
+            <section id="grenzen" tabIndex={-1} aria-labelledby="h-grenzen" className="method-section">
+              <h2 id="h-grenzen">5 {s.limits}</h2>
+              <ul className="limits">
+                {t.method.limits.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </div>
-      </div>
+      </ContourBackdrop>
     </>
   )
 }
@@ -236,55 +239,57 @@ function ModelMethod() {
         ]}
       />
 
-      <div className="container section method-layout">
-        <Toc items={sections} />
-        <div className="method-content">
-          <section id="daten" tabIndex={-1} aria-labelledby="h-daten" className="method-section">
-            <h2 id="h-daten">1 {s.data}</h2>
-            <ul className="limits">
-              {dataItems.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
+      <ContourBackdrop>
+        <div className="container section method-layout">
+          <Toc items={sections} />
+          <div className="method-content">
+            <section id="daten" tabIndex={-1} aria-labelledby="h-daten" className="method-section">
+              <h2 id="h-daten">1 {s.data}</h2>
+              <ul className="limits">
+                {dataItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
 
-          <section id="modell" tabIndex={-1} aria-labelledby="h-modell" className="method-section">
-            <h2 id="h-modell">2 {s.model}</h2>
-            <p>
-              <strong>{t.method.algorithm}:</strong> {isPublic ? t.method.algorithmTextPublic : t.method.algorithmText}
-            </p>
-            {metrics && (
-              <>
-                <p>
-                  {metrics.split === 'chronological'
-                    ? t.method.testSplitChrono(f.int(metrics.testSize), total)
-                    : t.method.testSplit(f.int(metrics.testSize), total)}
-                </p>
-                <dl className="metric-grid">
-                  <div className="metric">
-                    <dt>R²</dt>
-                    <dd>{f.r2(metrics.r2)}</dd>
-                  </div>
-                  <div className="metric">
-                    <dt>MAE</dt>
-                    <dd>≈ {f.euro(metrics.mae)}</dd>
-                  </div>
-                  <div className="metric">
-                    <dt>RMSE</dt>
-                    <dd>≈ {f.euro(metrics.rmse)}</dd>
-                  </div>
-                </dl>
-              </>
-            )}
-          </section>
+            <section id="modell" tabIndex={-1} aria-labelledby="h-modell" className="method-section">
+              <h2 id="h-modell">2 {s.model}</h2>
+              <p>
+                <strong>{t.method.algorithm}:</strong> {isPublic ? t.method.algorithmTextPublic : t.method.algorithmText}
+              </p>
+              {metrics && (
+                <>
+                  <p>
+                    {metrics.split === 'chronological'
+                      ? t.method.testSplitChrono(f.int(metrics.testSize), total)
+                      : t.method.testSplit(f.int(metrics.testSize), total)}
+                  </p>
+                  <dl className="metric-grid">
+                    <div className="metric">
+                      <dt>R²</dt>
+                      <dd>{f.r2(metrics.r2)}</dd>
+                    </div>
+                    <div className="metric">
+                      <dt>MAE</dt>
+                      <dd>≈ {f.euro(metrics.mae)}</dd>
+                    </div>
+                    <div className="metric">
+                      <dt>RMSE</dt>
+                      <dd>≈ {f.euro(metrics.rmse)}</dd>
+                    </div>
+                  </dl>
+                </>
+              )}
+            </section>
 
-          <section id="hinweis" tabIndex={-1} aria-labelledby="h-hinweis" className="method-section">
-            <h2 id="h-hinweis">3 {s.notice}</h2>
-            <p>{isPublic ? t.method.noticeTextPublic(market.source.name, market.source.license) : t.method.noticeText}</p>
-            <p>{t.disclaimer}</p>
-          </section>
+            <section id="hinweis" tabIndex={-1} aria-labelledby="h-hinweis" className="method-section">
+              <h2 id="h-hinweis">3 {s.notice}</h2>
+              <p>{isPublic ? t.method.noticeTextPublic(market.source.name, market.source.license) : t.method.noticeText}</p>
+              <p>{t.disclaimer}</p>
+            </section>
+          </div>
         </div>
-      </div>
+      </ContourBackdrop>
     </>
   )
 }
