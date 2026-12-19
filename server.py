@@ -11,6 +11,7 @@ FRONTEND_DIST overrides the directory of the built frontend.
 Every response carries security headers (SECURITY_HEADERS below), and the API's
 interactive documentation (/api/docs, /api/openapi.json) is off in production.
 Set IMMOLENS_API_DOCS=1 to turn it back on, e.g. for local debugging.
+Requests to /api are limited per visitor (ratelimit.py): HTTP 429 when exceeded.
 """
 
 from __future__ import annotations
@@ -20,7 +21,10 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+
+from ratelimit import Rule, SlidingWindowLimiter, client_id, retry_after
 
 # Production default: no public API documentation. Must be set before api is
 # imported, because FastAPI registers the /docs routes when the app is created.
@@ -58,6 +62,41 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="ImmoLens", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+
+
+# Request limits per client (see ratelimit.py). A valuation computes a whole
+# monthly curve, so it gets the tighter limit. Measured: browsing every page,
+# typing an area and switching scenarios sends about 10 valuations in 20 s, so
+# 60 a minute leaves room for a busy visitor, or a few sharing one address
+# (a university network), while a flooding script is stopped within a second.
+# Overridable for tests or a bigger server.
+ESTIMATE_RULE = Rule(int(os.environ.get("IMMOLENS_RATE_ESTIMATE", "60")), 60)
+API_RULE = Rule(int(os.environ.get("IMMOLENS_RATE_API", "120")), 60)
+# Header with the visitor's real address, set by the host's proxy (Render:
+# True-Client-IP). Unset: the connection's address (local runs, tests).
+CLIENT_IP_HEADER = os.environ.get("IMMOLENS_CLIENT_IP_HEADER") or None
+
+estimate_limiter = SlidingWindowLimiter(ESTIMATE_RULE)
+api_limiter = SlidingWindowLimiter(API_RULE)
+
+
+@app.middleware("http")
+async def limit_api_requests(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/api/"):
+        limiter = (
+            estimate_limiter
+            if request.method == "POST" and path.endswith("/estimate")
+            else api_limiter
+        )
+        wait = limiter.hit(client_id(request.scope, CLIENT_IP_HEADER))
+        if wait:
+            return JSONResponse(
+                {"detail": "Too many requests, please slow down"},
+                status_code=429,
+                headers={"Retry-After": retry_after(wait)},
+            )
+    return await call_next(request)
 
 
 # Content-Security-Policy: the browser only runs scripts, styles, fonts, images
