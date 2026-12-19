@@ -1,0 +1,32 @@
+# Dependabot: weekly pull requests that update dependencies, and immediate
+# ones when a dependency in use has a known vulnerability (security updates
+# must also be on: Settings > Code security > Dependabot security updates).
+# Every update still goes through CI and review like any other change.
+version: 2
+updates:
+  - package-ecosystem: pip            # requirements*.txt
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm            # frontend/package-lock.json
+    directory: /frontend
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions # actions pinned in .github/workflows
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker         # base images in the Dockerfile
+    directory: /
+    schedule: { interval: weekly, day: monday }
