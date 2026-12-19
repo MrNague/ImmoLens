@@ -11,6 +11,8 @@ export interface HistoryEntry {
   regionName: string
   /** Model that produced the value (absent in entries saved before contract v1). */
   modelId?: string
+  /** Scenario year chosen in the form (absent in older entries). */
+  targetYear?: number
 }
 
 /** One history per data source, so synthetic and real values never mix. */
@@ -33,7 +35,12 @@ export const DEFAULT_INPUT: PropertyInput = {
   stationKm: 1.2,
 }
 
-export function createEntry(input: PropertyInput, result: EstimateResult, date: Date = new Date(result.valuationDate)): HistoryEntry {
+export function createEntry(
+  input: PropertyInput,
+  result: EstimateResult,
+  date: Date = new Date(result.valuationDate),
+  targetYear?: number,
+): HistoryEntry {
   return {
     id: `${date.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
     createdAt: date.toISOString(),
@@ -44,6 +51,7 @@ export function createEntry(input: PropertyInput, result: EstimateResult, date: 
     high: result.high,
     regionName: result.region.name,
     modelId: result.modelId,
+    ...(targetYear === undefined ? {} : { targetYear }),
   }
 }
 
