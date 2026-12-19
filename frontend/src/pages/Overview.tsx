@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import PhotoHero, { PhotoSection } from '../components/PhotoHero'
 import LineChart from '../components/LineChart'
 import Ticker from '../components/Ticker'
+import ContourField from '../components/ContourField'
 import { Gauge, Lollipops } from '../components/MiniCharts'
 import { IconArrowRight } from '../components/Icons'
 import { annualPrices, totalChange } from '../data/annual'
@@ -181,9 +182,10 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
         </div>
       </PhotoSection>
 
-      <section className="section" aria-labelledby="flow-title">
-        <div className="container">
-          <p className="eyebrow eyebrow--pri">{t.overview.flow.eyebrow}</p>
+      <section className="section section--contour on-dark" aria-labelledby="flow-title">
+        <ContourField />
+        <div className="container section--contour__inner">
+          <p className="eyebrow">{t.overview.flow.eyebrow}</p>
           <h2 id="flow-title" className="section-title">
             {benchmark ? t.overview.flow.title : t.overview.flow.titleGeneric}
           </h2>
