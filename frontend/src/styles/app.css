@@ -1216,6 +1216,26 @@ select {
   background-size: 80px 80px;
 }
 
+/* Page content over a light contour field (Schätzung, Verlauf, Methodik).
+   flow-root keeps the overlap card's negative margin inside, so the field
+   starts below the photo; no overflow clip, so sticky children still work. */
+.contour-backdrop {
+  position: relative;
+  display: flow-root;
+  isolation: isolate;
+}
+
+.contour-backdrop > .contour {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 160px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 160px), transparent 100%);
+}
+
 .section--contour__inner {
   position: relative;
   padding-block: 32px;
