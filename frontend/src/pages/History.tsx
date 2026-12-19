@@ -1,145 +1,173 @@
-import { useMarket } from '../data/source'
-import { useState } from 'react'
-import Hero from '../components/Hero'
-import LineChart from '../components/LineChart'
-import { IconChevronRight, IconDoc, IconLayers, IconTrend } from '../components/Icons'
+import { useEffect, useRef, useState } from 'react'
+import PhotoHero from '../components/PhotoHero'
+import { IconArrowRight } from '../components/Icons'
 import type { PropertyInput } from '../data/contract'
 import type { HistoryEntry } from '../data/history'
-import { useI18n } from '../i18n/context'
+import { PHOTOS } from '../data/photos'
+import { useMarket } from '../data/source'
+import { regionLabel, useI18n } from '../i18n/context'
 
 interface HistoryProps {
   /** Oldest first. */
   entries: HistoryEntry[]
   onReuse: (input: PropertyInput) => void
+  onClear: () => void
 }
 
-export default function History({ entries, onReuse }: HistoryProps) {
+export default function History({ entries, onReuse, onClear }: HistoryProps) {
   const { t, f } = useI18n()
   const { market } = useMarket()
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const benchmark = market.benchmark
+  const newestFirst = [...entries].reverse()
+  const last = newestFirst[0]
+  const first = entries[0]
 
-  const hero = (
-    <Hero
-      title={t.history.title}
-      subtitle={
-        <>
-          {t.history.subtitle1}
-          <span className="hide-mobile">{t.history.subtitleMid}</span>
-          {t.history.subtitle2}
-        </>
-      }
-    />
-  )
+  return (
+    <>
+      <PhotoHero photo={PHOTOS.frankfurtSkyline} size="page" shade={0.55}>
+        <div className="page-hero a-up">
+          <div>
+            <p className="pill-badge glass">
+              <span className="pill-badge__label">{t.history.badgeLabel}</span>
+              {t.history.badge}
+            </p>
+            <h1 className="display-title">{t.history.title}</h1>
+            <p className="hero-lead">{benchmark ? t.history.lead : t.history.leadGeneric}</p>
+          </div>
+          <a className="btn btn--primary btn--pill btn--lg" href="#/schaetzung">
+            {benchmark ? t.history.newValue : t.history.newValueGeneric}
+            <IconArrowRight size={18} />
+          </a>
+        </div>
+        {last && (
+          <dl className="stat-row a-up" style={{ animationDelay: '.3s' }}>
+            <div className="stat glass">
+              <dt>{t.history.last}</dt>
+              <dd className="stat__value">{f.euro(last.price)}</dd>
+              <dd className="stat__note">
+                {f.dateLong(new Date(last.createdAt))} · {f.int(last.input.area)} m²
+              </dd>
+            </div>
+            <div className="stat glass">
+              <dt>{t.history.count}</dt>
+              <dd className="stat__value">{f.int(entries.length)}</dd>
+              <dd className="stat__note">{t.history.since(f.dateLong(new Date(first.createdAt)))}</dd>
+            </div>
+            <div className="stat glass">
+              <dt>{t.history.dataState}</dt>
+              <dd className="stat__value">{benchmark ? t.history.dataStateValue(benchmark.anchorYear) : market.dataset.periodEnd}</dd>
+              <dd className="stat__note">{market.source.name}</dd>
+            </div>
+          </dl>
+        )}
+      </PhotoHero>
 
-  if (entries.length === 0) {
-    return (
-      <>
-        {hero}
-        <div className="container page">
-          <section className="card empty">
-            <IconDoc size={36} />
-            <h2 className="card__title">{t.history.emptyTitle}</h2>
+      <div className="container section section--tight">
+        {entries.length === 0 ? (
+          <section className="empty-state" aria-labelledby="empty-title">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 19 20 7l14 12v15H6z" />
+              <path d="M15 34V24h10v10" />
+            </svg>
+            <h2 id="empty-title" className="panel__title">
+              {t.history.emptyTitle}
+            </h2>
             <p>{t.history.emptyText}</p>
             <a className="btn btn--primary" href="#/schaetzung">
               {t.history.toEstimate}
             </a>
           </section>
-        </div>
-      </>
-    )
-  }
-
-  const first = entries[0]
-  const last = entries[entries.length - 1]
-  const change = last.price / first.price - 1
-  const selectedIndex = Math.max(0, entries.findIndex((e) => e.id === selectedId))
-  const activeIndex = selectedId === null ? entries.length - 1 : selectedIndex
-  const active = entries[activeIndex]
-  const newestFirst = [...entries].reverse()
-
-  return (
-    <>
-      {hero}
-      <div className="container page">
-        <div className="history-stats">
-          <div className="card card--tint hstat hstat--main">
-            <IconLayers size={34} className="hstat__icon" />
-            <div>
-              <p className="hstat__label">{t.history.last}</p>
-              <p className="hstat__value">≈ {f.price(last.price)}</p>
+        ) : (
+          <>
+            <div className="panel panel--flush table-scroll">
+              <table className="data-table">
+                <caption>{t.history.caption}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t.history.colDate}</th>
+                    <th scope="col" className="num">
+                      {t.history.colArea}
+                    </th>
+                    <th scope="col" className="num">
+                      {t.history.colValue}
+                    </th>
+                    <th scope="col" className="num">
+                      {t.history.colPerM2}
+                    </th>
+                    {!benchmark && <th scope="col">{t.history.colRegion}</th>}
+                    <th scope="col">{t.history.colHorizon}</th>
+                    <th scope="col" className="num">
+                      <span className="sr-only">{t.history.colAction}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {newestFirst.map((entry) => {
+                    const date = f.dateLong(new Date(entry.createdAt))
+                    const older = entry.modelId !== undefined && entry.modelId !== market.modelId
+                    return (
+                      <tr key={entry.id}>
+                        <th scope="row">
+                          {date}
+                          {older && <span className="badge">{t.history.older}</span>}
+                        </th>
+                        <td className="num">{f.int(entry.input.area)} m²</td>
+                        <td className="num strong">{f.euro(entry.price)}</td>
+                        <td className="num muted">{f.euro(entry.pricePerM2)}</td>
+                        {!benchmark && <td className="muted">{regionLabel(entry.regionName, t)}</td>}
+                        <td className="muted">{entry.targetYear ?? '–'}</td>
+                        <td className="num">
+                          <button type="button" className="btn btn--ghost btn--sm" onClick={() => onReuse(entry.input)} aria-label={t.history.reuseAria(date)}>
+                            {t.history.reuse}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
-          </div>
-          <div className="card card--tint hstat">
-            <IconTrend size={34} className="hstat__icon" />
-            <div>
-              <p className="hstat__label hide-mobile">{t.history.change}</p>
-              <p className={`hstat__value ${change >= 0 ? 'text-up' : 'text-down'}`}>{f.percent(change)}</p>
-              <p className="hstat__caption hide-mobile">{t.history.sinceFirst}</p>
+            <div className="history-foot">
+              <p className="muted">{t.history.olderNote}</p>
+              <ClearButton onClear={onClear} />
             </div>
-          </div>
-          <div className="card card--tint hstat">
-            <IconDoc size={34} className="hstat__icon" />
-            <div>
-              <p className="hstat__label hide-mobile">{t.history.count}</p>
-              <p className="hstat__value">{entries.length}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="history-grid">
-          <section className="card" aria-labelledby="value-title">
-            <h2 id="value-title" className="card__title card__title--lg">
-              {t.history.valueTrend}
-            </h2>
-            <LineChart
-              ariaLabel={t.history.chartAria}
-              points={entries.map((e) => ({ value: e.price }))}
-              xTicks={entries.map((e, index) => ({ index, label: f.dateShort(new Date(e.createdAt)) }))}
-              formatY={f.euro}
-              dots
-              activeIndex={activeIndex}
-              height={280}
-              tooltip={
-                <>
-                  <strong>≈ {f.price(active.price)}</strong>
-                  <span>{f.dateLong(new Date(active.createdAt))}</span>
-                </>
-              }
-            />
-          </section>
-
-          <section className="card" aria-labelledby="list-title">
-            <h2 id="list-title" className="card__title card__title--lg">
-              {t.history.previous}
-            </h2>
-            <ol className="timeline">
-              {newestFirst.map((e) => {
-                const isActive = e.id === active.id
-                return (
-                  <li key={e.id} className={`timeline__item${isActive ? ' timeline__item--active' : ''}`}>
-                    <button type="button" className="timeline__btn" aria-pressed={isActive} onClick={() => setSelectedId(e.id)}>
-                      <span className="timeline__date">{f.dateLong(new Date(e.createdAt))}</span>
-                      <span className="timeline__value">≈ {f.price(e.price)}</span>
-                      <IconChevronRight size={18} />
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-
-            <div className="entry-detail">
-              <p className="entry-detail__title">{active.input.address}</p>
-              <p className="entry-detail__meta">
-                {t.propertyTypes[active.input.type]} · {f.int(active.input.area)} m²
-                {!market.benchmark && <> · {active.input.rooms} {t.rooms} · {t.yearBuilt} {active.input.yearBuilt} · {t.conditions[active.input.condition]}</>}
-              </p>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => onReuse(active.input)}>
-                {t.history.reuse}
-              </button>
-            </div>
-          </section>
-        </div>
+          </>
+        )}
       </div>
     </>
+  )
+}
+
+/** Two-step delete, so one stray click cannot wipe the history. */
+function ClearButton({ onClear }: { onClear: () => void }) {
+  const { t } = useI18n()
+  const [confirming, setConfirming] = useState(false)
+  const yesRef = useRef<HTMLButtonElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const wasConfirming = useRef(false)
+
+  useEffect(() => {
+    if (confirming) yesRef.current?.focus()
+    else if (wasConfirming.current) triggerRef.current?.focus()
+    wasConfirming.current = confirming
+  }, [confirming])
+
+  if (!confirming) {
+    return (
+      <button ref={triggerRef} type="button" className="link-btn" onClick={() => setConfirming(true)}>
+        {t.history.clear}
+      </button>
+    )
+  }
+  return (
+    <div className="confirm" role="group" aria-label={t.history.clearConfirm}>
+      <span>{t.history.clearConfirm}</span>
+      <button ref={yesRef} type="button" className="btn btn--danger btn--sm" onClick={onClear}>
+        {t.history.clearYes}
+      </button>
+      <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirming(false)}>
+        {t.history.clearNo}
+      </button>
+    </div>
   )
 }

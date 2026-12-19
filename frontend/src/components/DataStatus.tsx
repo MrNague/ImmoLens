@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import Hero from './Hero'
+import PhotoHero from './PhotoHero'
 import { IconInfo } from './Icons'
+import { PHOTOS } from '../data/photos'
 import { useI18n } from '../i18n/context'
 import type { DataErrorCode, DataSourceKind } from '../data/contract'
 
@@ -30,21 +31,26 @@ export default function DataStatus({ state, sourceKind, onRetry }: DataStatusPro
 
   return (
     <>
-      <Hero title={t.data.title} subtitle={sourceKind === 'api' ? t.data.sourceApi : t.data.sourceSynthetic} />
-      <div className="container page">
+      <PhotoHero photo={PHOTOS.berlinAerial} size="compact" shade={0.62}>
+        <p className="eyebrow">{sourceKind === 'api' ? t.data.sourceApi : t.data.sourceSynthetic}</p>
+        <h1 className="page-title">{t.data.title}</h1>
+      </PhotoHero>
+      <div className="container overlap">
         {state === 'loading' ? (
-          <section className="card data-status" role="status" aria-live="polite">
-            <span className="data-status__spinner" aria-hidden="true" />
-            <p>{t.data.loading}</p>
-            {slow && sourceKind === 'api' && <p className="data-status__hint">{t.data.wakingUp}</p>}
+          <section className="panel status-card" role="status" aria-live="polite">
+            <span className="spinner" aria-hidden="true" />
+            <div>
+              <p>{t.data.loading}</p>
+              {slow && sourceKind === 'api' && <p className="muted">{t.data.wakingUp}</p>}
+            </div>
           </section>
         ) : (
-          <section className="card notice data-status--error" role="alert">
+          <section className="panel status-card status-card--error" role="alert">
             <IconInfo size={24} />
             <div>
-              <h2>{t.data.errorTitle}</h2>
+              <h2 className="panel__title">{t.data.errorTitle}</h2>
               <p>{t.data.errors[state.error]}</p>
-              {sourceKind === 'api' && <p className="data-status__hint">{t.data.apiHint}</p>}
+              {sourceKind === 'api' && <p className="muted">{t.data.apiHint}</p>}
               <button type="button" className="btn btn--primary" onClick={onRetry}>
                 {t.data.retry}
               </button>

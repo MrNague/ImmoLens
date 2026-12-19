@@ -1,5 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 export interface ChartPoint {
   value: number
@@ -7,23 +6,28 @@ export interface ChartPoint {
 
 interface LineChartProps {
   points: ChartPoint[]
+  ariaLabel: string
   height?: number
   /** Index → label for the x axis. */
   xTicks?: { index: number; label: string }[]
   formatY?: (value: number) => string
-  showYAxis?: boolean
+  /** Side of the value labels; 'none' draws the grid only. */
+  yAxis?: 'left' | 'right' | 'none'
   showGrid?: boolean
-  dots?: boolean
   smooth?: boolean
-  /** Point that gets the marker, the drop line and the tooltip. */
+  /** Point that gets the pulsing marker. */
   activeIndex?: number
-  tooltip?: ReactNode
-  ariaLabel: string
   yTickCount?: number
-  /** Points from this index on are a forecast: dashed line, no area fill. */
+  /** Points from this index on are a scenario: dashed line, no area fill. */
   forecastFrom?: number
-  /** Uncertainty range per point (null where there is none), drawn as a shaded band. */
+  /** Range per point (null where there is none), drawn as a shaded band. */
   band?: ({ low: number; high: number } | null)[]
+  /** Dashed vertical line, e.g. at the last market report. */
+  marker?: { index: number; label: string }
+  /** Label next to the last point. */
+  endLabel?: string
+  /** Value tag on the axis at the active point. */
+  valueTag?: string
 }
 
 function niceStep(raw: number): number {
@@ -54,31 +58,36 @@ function buildPath(coords: [number, number][], smooth: boolean): string {
   return d
 }
 
+/**
+ * Responsive SVG line chart. Colours come from CSS (`.chart__*`), so the same chart
+ * works on the light cards and on the dark glass cards (`.on-photo`, `.on-dark`).
+ */
 export default function LineChart({
   points,
+  ariaLabel,
   height = 220,
   xTicks = [],
   formatY = (v) => String(v),
-  showYAxis = true,
+  yAxis = 'right',
   showGrid = true,
-  dots = false,
   smooth = false,
   activeIndex,
-  tooltip,
-  ariaLabel,
-  yTickCount = 5,
+  yTickCount = 4,
   forecastFrom,
   band = [],
+  marker,
+  endLabel,
+  valueTag,
 }: LineChartProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(560)
-  const gradientId = `area-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
 
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     const update = () => setWidth(Math.max(160, el.clientWidth))
     update()
+    if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(update)
     observer.observe(el)
     return () => observer.disconnect()
@@ -86,9 +95,8 @@ export default function LineChart({
 
   if (points.length === 0) return null
 
-  // On narrow screens the y axis takes too much room (phone layout shows the line only).
-  const yAxis = showYAxis && width >= 420
-
+  // Narrow charts drop the value labels; the numbers are always written next to the chart.
+  const axis = width < 300 ? 'none' : yAxis
   const bandValues = band.flatMap((b) => (b ? [b.low, b.high] : []))
   const values = [...points.map((p) => p.value), ...bandValues]
   const min = Math.min(...values)
@@ -99,91 +107,102 @@ export default function LineChart({
   const ticks: number[] = []
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(v)
 
+  const labelWidth = Math.max(...ticks.map((v) => formatY(v).length)) * 7 + 14
   const pad = {
-    left: yAxis ? 84 : 10,
-    right: dots || activeIndex !== undefined ? 18 : 10,
-    top: tooltip ? 64 : 14,
-    bottom: xTicks.length ? 34 : 10,
+    left: axis === 'left' ? labelWidth : 10,
+    right: axis === 'right' ? labelWidth : endLabel ? 14 : 10,
+    top: endLabel ? 26 : 12,
+    bottom: xTicks.length ? 28 : 8,
   }
   const innerW = width - pad.left - pad.right
   const innerH = height - pad.top - pad.bottom
   const x = (i: number) => pad.left + (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW)
   const y = (v: number) => pad.top + innerH - ((v - lo) / (hi - lo)) * innerH
+  const baseY = pad.top + innerH
 
   const coords = points.map((p, i) => [x(i), y(p.value)] as [number, number])
   const split = forecastFrom === undefined ? coords.length : Math.min(Math.max(forecastFrom, 1), coords.length)
   const past = coords.slice(0, split)
   const line = buildPath(past, smooth)
   const future = split < coords.length ? buildPath(coords.slice(split - 1), smooth) : ''
-  const baseY = pad.top + innerH
   const area = `${line}L${past[past.length - 1][0].toFixed(1)},${baseY}L${past[0][0].toFixed(1)},${baseY}Z`
   const banded = band.map((b, i) => (b ? { i, b } : null)).filter((v): v is { i: number; b: { low: number; high: number } } => v !== null)
   const bandPath =
     banded.length > 1
-      ? `${banded.map(({ i, b }, k) => `${k ? 'L' : 'M'}${x(i).toFixed(1)},${y(b.high).toFixed(1)}`).join('')}${banded
+      ? `${banded.map(({ i, b }, k) => `${k ? 'L' : 'M'}${x(i).toFixed(1)},${y(b.high).toFixed(1)}`).join('')}${[...banded]
           .reverse()
           .map(({ i, b }) => `L${x(i).toFixed(1)},${y(b.low).toFixed(1)}`)
           .join('')}Z`
       : ''
   const active = activeIndex !== undefined ? coords[activeIndex] : undefined
+  const last = coords[coords.length - 1]
 
   // Thin out x labels so they never collide; keep the most recent one.
   const tickGap = xTicks.length > 1 ? Math.abs(x(xTicks[1].index) - x(xTicks[0].index)) : innerW
-  const every = Math.max(1, Math.ceil(64 / Math.max(tickGap, 1)))
+  const every = Math.max(1, Math.ceil(56 / Math.max(tickGap, 1)))
   const shownTicks = xTicks.filter((_, i) => (xTicks.length - 1 - i) % every === 0)
+  const markerX = marker ? x(marker.index) : 0
 
   return (
     <div className="chart" ref={ref}>
       <svg width={width} height={height} role="img" aria-label={ariaLabel}>
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#2f6bff" stopOpacity="0.32" />
-            <stop offset="1" stopColor="#2f6bff" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
-
         {showGrid &&
-          ticks.map((t) => (
-            <line key={t} x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} className="chart__grid" />
-          ))}
-        {yAxis &&
-          ticks.map((t) => (
-            <text key={`l${t}`} x={pad.left - 14} y={y(t)} className="chart__label" textAnchor="end" dominantBaseline="middle">
-              {formatY(t)}
+          ticks.map((v) => <line key={v} x1={pad.left} x2={width - pad.right} y1={y(v)} y2={y(v)} className="chart__grid" />)}
+        {axis !== 'none' &&
+          ticks.map((v) => (
+            <text
+              key={`l${v}`}
+              x={axis === 'left' ? pad.left - 10 : width - pad.right + 10}
+              y={y(v)}
+              className="chart__label chart__label--mono"
+              textAnchor={axis === 'left' ? 'end' : 'start'}
+              dominantBaseline="middle"
+            >
+              {formatY(v)}
             </text>
           ))}
-        {yAxis && <line x1={pad.left} x2={pad.left} y1={pad.top} y2={baseY} className="chart__axis" />}
 
-        <path d={area} fill={`url(#${gradientId})`} />
+        {marker && (
+          <g className="chart__marker">
+            <line x1={markerX} x2={markerX} y1={pad.top} y2={baseY} />
+            <text x={markerX + 6} y={baseY - 8} className="chart__label">
+              {marker.label}
+            </text>
+          </g>
+        )}
+
+        <path d={area} className="chart__area" />
         {bandPath && <path d={bandPath} className="chart__band" />}
-        {active && <line x1={active[0]} x2={active[0]} y1={active[1]} y2={baseY} className="chart__drop" />}
-        <path d={line} className="chart__line" />
-        {future && <path d={future} className="chart__line chart__line--forecast" />}
+        <path d={line} className="chart__line" pathLength={100} />
+        {future && <path d={future} className="chart__forecast" />}
 
-        {dots &&
-          coords.map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r={i === activeIndex ? 0 : 5} className="chart__dot" />
-          ))}
-        {active && <circle cx={active[0]} cy={active[1]} r={7} className="chart__dot chart__dot--active" />}
+        {future && <circle cx={last[0]} cy={last[1]} r={4} className="chart__end" />}
+        {endLabel && (
+          <text x={last[0] - 6} y={last[1] - 12} className="chart__end-label" textAnchor="end">
+            {endLabel}
+          </text>
+        )}
+        {active && (
+          <g>
+            <circle cx={active[0]} cy={active[1]} r={5} className="chart__pulse" />
+            <circle cx={active[0]} cy={active[1]} r={5} className="chart__dot" />
+          </g>
+        )}
+        {active && valueTag && axis === 'right' && (
+          <g className="chart__tag">
+            <rect x={width - pad.right + 4} y={active[1] - 10} width={labelWidth - 6} height={20} rx={3} />
+            <text x={width - pad.right + 4 + (labelWidth - 6) / 2} y={active[1] + 4} textAnchor="middle">
+              {valueTag}
+            </text>
+          </g>
+        )}
 
-        {shownTicks.map((t) => (
-          <text key={t.index} x={x(t.index)} y={height - 8} className="chart__label" textAnchor="middle">
-            {t.label}
+        {shownTicks.map((tick) => (
+          <text key={tick.index} x={x(tick.index)} y={height - 6} className="chart__label" textAnchor="middle">
+            {tick.label}
           </text>
         ))}
       </svg>
-
-      {active && tooltip && (
-        <div
-          className="chart__tooltip"
-          style={{
-            left: Math.min(Math.max(active[0], 70), width - 70),
-            top: active[1] - 14,
-          }}
-        >
-          {tooltip}
-        </div>
-      )}
     </div>
   )
 }
