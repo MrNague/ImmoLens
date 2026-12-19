@@ -56,7 +56,19 @@ async def lifespan(app):
         app.state.consumer_prices = None
 
 
-app = FastAPI(title="ImmoLens API", version="0.3.0", lifespan=lifespan)
+# Interactive documentation (/docs, /redoc, /openapi.json): on for local
+# development (python api.py), off in production, where server.py sets
+# IMMOLENS_API_DOCS=0 so nobody gets a ready-made map of the API.
+_DOCS = os.environ.get("IMMOLENS_API_DOCS", "1") == "1"
+
+app = FastAPI(
+    title="ImmoLens API",
+    version="0.3.0",
+    lifespan=lifespan,
+    docs_url="/docs" if _DOCS else None,
+    redoc_url="/redoc" if _DOCS else None,
+    openapi_url="/openapi.json" if _DOCS else None,
+)
 
 
 @app.get("/")
@@ -194,10 +206,12 @@ def _market():
     market = getattr(app.state, "market", None)
 
     if market is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Market model unavailable. Run python -m immolens_market.train and restart the API.",
+        # The how-to-fix hint goes to the server log, not to visitors: an
+        # error message should not describe the server's internals.
+        logger.error(
+            "Market model unavailable. Run python -m immolens_market.train and restart the API."
         )
+        raise HTTPException(status_code=503, detail="Service temporarily unavailable")
 
     return market
 
