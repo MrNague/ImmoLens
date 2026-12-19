@@ -1,5 +1,4 @@
 import { useRef } from 'react'
-import ContourField from './ContourField'
 import { REPO_URL } from './Header'
 import { PAGES } from '../routes'
 import { PHOTOS, photoSrc } from '../data/photos'
@@ -26,8 +25,6 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
 
   return (
     <footer className="footer on-photo">
-      <ContourField interactive={false} levels={18} intensity={0.4} seed={3} />
-
       <div className="container footer__inner">
         <div className="footer__top">
           <div className="footer__brand">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import PhotoHero from '../components/PhotoHero'
+import { ContourBackdrop } from '../components/ContourField'
 import { IconArrowRight } from '../components/Icons'
 import type { PropertyInput } from '../data/contract'
 import type { HistoryEntry } from '../data/history'
@@ -62,78 +63,80 @@ export default function History({ entries, onReuse, onClear }: HistoryProps) {
         )}
       </PhotoHero>
 
-      <div className="container section section--tight">
-        {entries.length === 0 ? (
-          <section className="empty-state" aria-labelledby="empty-title">
-            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6 19 20 7l14 12v15H6z" />
-              <path d="M15 34V24h10v10" />
-            </svg>
-            <h2 id="empty-title" className="panel__title">
-              {t.history.emptyTitle}
-            </h2>
-            <p>{t.history.emptyText}</p>
-            <a className="btn btn--primary" href="#/schaetzung">
-              {t.history.toEstimate}
-            </a>
-          </section>
-        ) : (
-          <>
-            <div className="panel panel--flush table-scroll">
-              <table className="data-table">
-                <caption>{t.history.caption}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{t.history.colDate}</th>
-                    <th scope="col" className="num">
-                      {t.history.colArea}
-                    </th>
-                    <th scope="col" className="num">
-                      {t.history.colValue}
-                    </th>
-                    <th scope="col" className="num">
-                      {t.history.colPerM2}
-                    </th>
-                    {!benchmark && <th scope="col">{t.history.colRegion}</th>}
-                    <th scope="col">{t.history.colHorizon}</th>
-                    <th scope="col" className="num">
-                      <span className="sr-only">{t.history.colAction}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {newestFirst.map((entry) => {
-                    const date = f.dateLong(new Date(entry.createdAt))
-                    const older = entry.modelId !== undefined && entry.modelId !== market.modelId
-                    return (
-                      <tr key={entry.id}>
-                        <th scope="row">
-                          {date}
-                          {older && <span className="badge">{t.history.older}</span>}
-                        </th>
-                        <td className="num">{f.int(entry.input.area)} m²</td>
-                        <td className="num strong">{f.euro(entry.price)}</td>
-                        <td className="num muted">{f.euro(entry.pricePerM2)}</td>
-                        {!benchmark && <td className="muted">{regionLabel(entry.regionName, t)}</td>}
-                        <td className="muted">{entry.targetYear ?? '–'}</td>
-                        <td className="num">
-                          <button type="button" className="btn btn--ghost btn--sm" onClick={() => onReuse(entry.input)} aria-label={t.history.reuseAria(date)}>
-                            {t.history.reuse}
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <div className="history-foot">
-              <p className="muted">{t.history.olderNote}</p>
-              <ClearButton onClear={onClear} />
-            </div>
-          </>
-        )}
-      </div>
+      <ContourBackdrop>
+        <div className="container section section--tight">
+          {entries.length === 0 ? (
+            <section className="empty-state" aria-labelledby="empty-title">
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 19 20 7l14 12v15H6z" />
+                <path d="M15 34V24h10v10" />
+              </svg>
+              <h2 id="empty-title" className="panel__title">
+                {t.history.emptyTitle}
+              </h2>
+              <p>{t.history.emptyText}</p>
+              <a className="btn btn--primary" href="#/schaetzung">
+                {t.history.toEstimate}
+              </a>
+            </section>
+          ) : (
+            <>
+              <div className="panel panel--flush table-scroll">
+                <table className="data-table">
+                  <caption>{t.history.caption}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.history.colDate}</th>
+                      <th scope="col" className="num">
+                        {t.history.colArea}
+                      </th>
+                      <th scope="col" className="num">
+                        {t.history.colValue}
+                      </th>
+                      <th scope="col" className="num">
+                        {t.history.colPerM2}
+                      </th>
+                      {!benchmark && <th scope="col">{t.history.colRegion}</th>}
+                      <th scope="col">{t.history.colHorizon}</th>
+                      <th scope="col" className="num">
+                        <span className="sr-only">{t.history.colAction}</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {newestFirst.map((entry) => {
+                      const date = f.dateLong(new Date(entry.createdAt))
+                      const older = entry.modelId !== undefined && entry.modelId !== market.modelId
+                      return (
+                        <tr key={entry.id}>
+                          <th scope="row">
+                            {date}
+                            {older && <span className="badge">{t.history.older}</span>}
+                          </th>
+                          <td className="num">{f.int(entry.input.area)} m²</td>
+                          <td className="num strong">{f.euro(entry.price)}</td>
+                          <td className="num muted">{f.euro(entry.pricePerM2)}</td>
+                          {!benchmark && <td className="muted">{regionLabel(entry.regionName, t)}</td>}
+                          <td className="muted">{entry.targetYear ?? '–'}</td>
+                          <td className="num">
+                            <button type="button" className="btn btn--ghost btn--sm" onClick={() => onReuse(entry.input)} aria-label={t.history.reuseAria(date)}>
+                              {t.history.reuse}
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="history-foot">
+                <p className="muted">{t.history.olderNote}</p>
+                <ClearButton onClear={onClear} />
+              </div>
+            </>
+          )}
+        </div>
+      </ContourBackdrop>
     </>
   )
 }
