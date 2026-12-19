@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <link
-      rel="icon"
-      type="image/png"
-      href="/brand/immolens-logo.png"
-    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b1b45" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#05070D" />
+    <meta name="description" content="ImmoLens – Richtwerte für Berliner Eigentumswohnungen aus den Kaufpreisen des Gutachterausschusses, mit Quelle bei jeder Zahl." />
     <script>
+      // Light by default; dark only when chosen before (see src/theme.ts).
       try {
-        var t = localStorage.getItem('immolens.theme')
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        document.documentElement.dataset.theme = t
-        var l = localStorage.getItem('immolens.lang')
-        if (l === 'en') document.documentElement.lang = 'en'
+        if (localStorage.getItem('immolens.theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'dark')
+        }
+        if (localStorage.getItem('immolens.lang') === 'en') document.documentElement.lang = 'en'
       } catch (e) {}
     </script>
-    <title>ImmoLens – Immobilienwerte präzise schätzen</title>
+    <title>ImmoLens – Richtwerte für Berliner Wohnungen</title>
   </head>
   <body>
     <div id="root"></div>
