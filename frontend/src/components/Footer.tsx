@@ -1,5 +1,4 @@
 import { useRef } from 'react'
-import LightRays from './LightRays'
 import { REPO_URL } from './Header'
 import { PAGES } from '../routes'
 import { PHOTOS, photoSrc } from '../data/photos'
@@ -26,8 +25,6 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
 
   return (
     <footer className="footer on-photo">
-      <LightRays />
-      <div className="footer__veil" aria-hidden="true" />
       <div className="container footer__inner">
         <div className="footer__top">
           <div className="footer__brand">
