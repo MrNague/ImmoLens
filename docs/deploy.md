@@ -52,3 +52,22 @@ over HTTPS. `tests/test_security.py` checks them.
   `server.py`, otherwise the browser refuses it.
 - **API documentation** (`/api/docs`) is off in production. For local
   debugging: `IMMOLENS_API_DOCS=1 python server.py`. `python api.py` keeps it on.
+
+## Request limits
+
+`/api` requests are limited per visitor (`ratelimit.py`): 60 valuations
+(`POST .../estimate`) and 120 other API requests per minute. Above that the
+API answers `429 Too Many Requests` with a `Retry-After` header, and the app
+asks the visitor to wait a moment. The frontend files and `/healthz` are not
+limited.
+
+- **Who is a visitor:** `IMMOLENS_CLIENT_IP_HEADER` names the header with the
+  real address. `render.yaml` sets `True-Client-IP` (Cloudflare, in front of
+  Render). Never use `X-Forwarded-For` for this: Render only appends to it, so
+  a visitor can write any address into it and dodge the limit.
+- **Changing the limits:** `IMMOLENS_RATE_ESTIMATE` and `IMMOLENS_RATE_API`
+  (requests per minute).
+- **Limits of this design:** counters live in the process memory. They reset
+  on each deploy or restart, and with several instances each counts on its
+  own. For that, move them to a shared store such as Redis. Against large
+  distributed attacks, use the host's or Cloudflare's protection instead.

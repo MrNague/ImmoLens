@@ -8,3 +8,9 @@ services:
     branch: main
     autoDeploy: true
     healthCheckPath: /healthz
+    envVars:
+      # Visitor address for the request limits (ratelimit.py). Render sits
+      # behind Cloudflare, which sets True-Client-IP; X-Forwarded-For can be
+      # forged by the visitor, so it is never used for this.
+      - key: IMMOLENS_CLIENT_IP_HEADER
+        value: True-Client-IP
