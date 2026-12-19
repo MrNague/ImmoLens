@@ -36,3 +36,19 @@ issues the HTTPS certificate itself.
 - `Dockerfile`: builds the frontend with Node, then a slim Python image with
   `requirements-api.txt`.
 - `.dockerignore`: includes the Berlin benchmark inputs and excludes raw downloads, research and tests.
+
+## Security
+
+`server.py` adds security headers to every response: a Content-Security-Policy
+(scripts, styles, fonts, images and requests from this site only, no inline
+scripts, no embedding in frames), `X-Frame-Options`, `X-Content-Type-Options`,
+`Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and HSTS
+over HTTPS. `tests/test_security.py` checks them.
+
+- **No inline `<script>`** in `frontend/index.html`: the CSP blocks it. Put
+  code in a file under `frontend/public/` (see `theme-init.js`) or in `src/`.
+- **New external resource** (font CDN, analytics, image host): add its
+  address to the matching directive of `CONTENT_SECURITY_POLICY` in
+  `server.py`, otherwise the browser refuses it.
+- **API documentation** (`/api/docs`) is off in production. For local
+  debugging: `IMMOLENS_API_DOCS=1 python server.py`. `python api.py` keeps it on.
