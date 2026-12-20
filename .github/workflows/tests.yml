@@ -11,7 +11,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ['3.11', '3.12']
+        python: ['3.12']   # same as production (Dockerfile: python:3.12-slim)
     runs-on: ${{ matrix.os }}
     defaults:
       run:
