@@ -31,7 +31,7 @@ Settings > Rules > Rulesets > **New branch ruleset**:
       date**. Add the checks (they appear once they have run on a PR):
       `test (ubuntu-latest, 3.12)`, `test (windows-latest, 3.12)`,
       `frontend`, `audit`, `analyze (python)`,
-      `analyze (javascript-typescript)`.
+      `analyze (javascript-typescript)`, `image`.
 - [ ] Bypass list: leave it empty, or only the owner for emergencies.
 
 ## 3. Code security

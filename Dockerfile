@@ -20,12 +20,15 @@ WORKDIR /app
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 
+# The app runs as an unprivileged user, and its files belong to root: the
+# running process can read its code and data but not change them. If a bug
+# ever let someone control the process, they could not rewrite the app.
 RUN useradd --create-home immolens
-COPY --chown=immolens:immolens api.py server.py ratelimit.py ./
-COPY --chown=immolens:immolens immolens_market/ immolens_market/
-COPY --chown=immolens:immolens data/public/berlin/apartment-prices.csv data/public/berlin/
-COPY --chown=immolens:immolens data/public/inflation/destatis-cpi.csv data/public/inflation/
-COPY --from=frontend --chown=immolens:immolens /frontend/dist frontend/dist
+COPY api.py server.py ratelimit.py ./
+COPY immolens_market/ immolens_market/
+COPY data/public/berlin/apartment-prices.csv data/public/berlin/
+COPY data/public/inflation/destatis-cpi.csv data/public/inflation/
+COPY --from=frontend /frontend/dist frontend/dist
 
 USER immolens
 
