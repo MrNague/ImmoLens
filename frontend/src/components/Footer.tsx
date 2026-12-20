@@ -4,6 +4,7 @@ import { PAGES } from '../routes'
 import { PHOTOS, photoSrc } from '../data/photos'
 import { periodEnd } from '../data/market'
 import { useI18n } from '../i18n/context'
+import { DestatisNote, LicenceNote } from './SourceNotes'
 import type { MarketSnapshot } from '../data/contract'
 
 const PORTFOLIO_URL = 'https://portfolio.naguepc.de'
@@ -83,8 +84,12 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
                 {market && !synthetic && (
                   <>
                     <li>{market.source.url ? <a href={market.source.url}>{market.source.name}</a> : market.source.name}</li>
-                    <li className="footer__muted">{t.footer.license(market.source.license)}</li>
-                    <li>{t.footer.inflationShort}</li>
+                    <li className="footer__muted">
+                      <LicenceNote license={market.source.license} />
+                    </li>
+                    <li>
+                      <DestatisNote />
+                    </li>
                   </>
                 )}
                 <li>
