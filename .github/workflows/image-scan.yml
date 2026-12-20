@@ -1,0 +1,64 @@
+name: Container image
+# Builds the production image, checks that it starts and that the app
+# cannot modify its own files, then scans it with Trivy for known
+# vulnerabilities in the operating system packages (Debian) and libraries.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '41 4 * * 1'   # Mondays: new vulnerabilities appear in unchanged images
+
+permissions:
+  contents: read
+
+env:
+  TRIVY_VERSION: 0.77.0
+  # From the release's checksums.txt: the download is refused if it differs.
+  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Build the production image
+        run: docker build -t immolens:ci .
+
+      - name: The container starts and answers
+        run: |
+          docker run -d --name app -p 8000:8000 immolens:ci
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/healthz && exit 0
+            sleep 1
+          done
+          docker logs app
+          exit 1
+
+      - name: The app cannot change its own files
+        run: |
+          docker exec app id -un | grep -qx immolens
+          if docker exec app sh -c 'echo x >> /app/server.py' 2>/dev/null; then
+            echo "The app user can write to its code"; exit 1
+          fi
+          if docker exec app sh -c 'echo x >> /app/frontend/dist/index.html' 2>/dev/null; then
+            echo "The app user can write to the frontend"; exit 1
+          fi
+          if docker exec app touch /app/x 2>/dev/null; then
+            echo "The app user can create files in /app"; exit 1
+          fi
+
+      - name: Install Trivy (checksum verified)
+        run: |
+          curl -sSfL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
+          tar xzf trivy.tgz trivy
+
+      - name: Scan for vulnerabilities
+        # Fails on HIGH or CRITICAL issues that already have a fix: those can
+        # be solved by updating (Dependabot proposes new base images).
+        run: ./trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress immolens:ci
