@@ -9,7 +9,7 @@ Si l'environnement du projet existe déjà, utilise-le. Sinon, lance ces deux
 commandes une seule fois.
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
