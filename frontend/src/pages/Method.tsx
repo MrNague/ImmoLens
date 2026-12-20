@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import PhotoHero from '../components/PhotoHero'
 import { ContourBackdrop } from '../components/ContourField'
+import { DestatisNote, LicenceNote } from '../components/SourceNotes'
 import { annualPrices } from '../data/annual'
 import { exampleInput } from '../data/history'
 import { PHOTOS } from '../data/photos'
@@ -156,7 +157,7 @@ function BenchmarkMethod() {
                 </table>
               </div>
               <p className="small muted">
-                {t.method.tableNote} {t.method.licence(market.source.license)} ·{' '}
+                {t.method.tableNote} <LicenceNote license={market.source.license} /> ·{' '}
                 <a href={benchmark.anchorSourceUrl}>
                   {t.benchmark.anchorSource} {benchmark.anchorYear}
                 </a>
@@ -187,6 +188,9 @@ function BenchmarkMethod() {
                 {t.method.inflationText1(inflation?.referenceYear ?? null)}
                 {inflation ? <a href={inflation.sourceUrl}>{t.method.destatis}</a> : t.method.destatis}
                 {t.method.inflationText2(inflation ? pct.format(inflation.assumedRate) : null)}
+              </p>
+              <p className="small muted">
+                <DestatisNote url={inflation?.sourceUrl} />
               </p>
             </section>
 

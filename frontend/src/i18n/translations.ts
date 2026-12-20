@@ -333,7 +333,6 @@ const de = {
     sourceText2: '. Wir übernehmen je Jahr den stadtweiten mittleren Kaufpreis je m² für Eigentumswohnungen ohne Paketverkäufe.',
     table: { year: 'Jahr', price: 'Preis je m²', change: 'zum Vorjahr' },
     tableNote: 'Werte aus Abschnitt 5.5 des jeweiligen Berichts oder der entsprechenden Zusammenfassung, von uns übertragen.',
-    licence: (license: string) => `Lizenz: ${license}`,
     calcText: 'Der Richtwert verwendet nur die Wohnfläche und das Berliner Preisniveau.',
     timeText: 'Jeder Jahreswert wird im Juli des Berichtsjahres verortet; Monate dazwischen sind interpoliert. Nach dem letzten Jahreswert zeigt eine gestrichelte Linie ein Szenario, das das langfristige Wachstum fortschreibt. Es ist keine Prognose.',
     longRun: (rate: string, from: number, to: number) => `Langfristiges Wachstum im Szenario: ${rate} pro Jahr (Mittel ${from}–${to}).`,
@@ -387,10 +386,16 @@ const de = {
     creditsTitle: 'Bildnachweise',
     pilot: 'Pilot · Berlin',
     dataAsOf: (month: string) => `Datenstand ${month}`,
-    license: (license: string) => `Lizenz: ${license}`,
-    inflationShort: 'Verbraucherpreisindex (Destatis)',
     methodLink: 'So wird gerechnet',
     toTop: 'Nach oben',
+  },
+  sources: {
+    source: 'Quelle',
+    licence: 'Lizenz',
+    reports: (years: string) => `Berichte ${years}`,
+    ownCalc: 'eigene Berechnung',
+    destatis: 'Statistisches Bundesamt (Destatis)',
+    cpi: 'Verbraucherpreisindex',
   },
 }
 
@@ -719,7 +724,6 @@ const en: Dict = {
     sourceText2: '. For each year we take the city-wide mean sale price per m² for apartments sold individually (no bulk sales).',
     table: { year: 'Year', price: 'Price per m²', change: 'on the year before' },
     tableNote: 'Values from section 5.5 of each report or its summary, transcribed by us.',
-    licence: (license: string) => `Licence: ${license}`,
     calcText: 'The benchmark uses only the floor area and Berlin’s price level.',
     timeText: 'Each annual value is placed in July of the report year; months in between are interpolated. After the last annual value a dashed line shows a scenario that carries the long-run growth forward. It is not a forecast.',
     longRun: (rate: string, from: number, to: number) => `Long-run growth in the scenario: ${rate} per year (mean ${from}–${to}).`,
@@ -770,10 +774,16 @@ const en: Dict = {
     creditsTitle: 'Photo credits',
     pilot: 'Pilot · Berlin',
     dataAsOf: (month: string) => `Data as of ${month}`,
-    license: (license: string) => `Licence: ${license}`,
-    inflationShort: 'Consumer price index (Destatis)',
     methodLink: 'How it is calculated',
     toTop: 'Back to top',
+  },
+  sources: {
+    source: 'Source',
+    licence: 'Licence',
+    reports: (years: string) => `reports ${years}`,
+    ownCalc: 'own calculation',
+    destatis: 'Federal Statistical Office (Destatis)',
+    cpi: 'consumer price index',
   },
 }
 
