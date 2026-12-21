@@ -99,6 +99,11 @@ export default function App() {
       </a>
       <Header page={page} theme={theme} onToggleTheme={() => setTheme((v) => (v === 'dark' ? 'light' : 'dark'))} />
       <main id="main">
+        {page === 'overview' && (
+          <a href={`/atlas.html?lang=${lang}`} style={{ display: 'block', padding: '1rem 5%', color: 'inherit', fontWeight: 600 }}>
+            {lang === 'de' ? 'Deutschland · Preiskarte für 505 Regionen →' : 'Germany · Explore prices in 505 regions →'}
+          </a>
+        )}
         {marketData ? (
           <MarketContext.Provider value={marketData}>
             {page === 'overview' && (
