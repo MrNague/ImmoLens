@@ -1,6 +1,6 @@
 # Regional price atlas
 
-Open /atlas.html or /atlas.html?lang=en on the ImmoLens server. The overview links to both languages. The public atlas is independent of the Berlin benchmark and trained models.
+The regional API is independent of the Berlin benchmark and trained models. Existing frontend and Berlin endpoints are unchanged.
 
 ## Data
 
