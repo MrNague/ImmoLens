@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ImmoLens · Deutschland</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/theme-init.js"></script>
+  <link rel="stylesheet" href="/atlas.css">
+  <script defer src="/atlas.js"></script>
+</head>
+<body>
+  <header><a href="/">← ImmoLens</a><a href="?lang=en" id="language">English</a></header>
+  <main>
+    <h1>Deutschland <small>2023 – 2024</small></h1>
+    <p id="status" role="status">Daten werden geladen …</p>
+    <section hidden>
+      <aside>
+        <label><span>Immobilientyp</span><select id="kind">
+          <option value="existing">Eigentumswohnung · Bestand</option>
+          <option value="new">Eigentumswohnung · Neubau</option>
+          <option value="detached">Freistehendes Ein-/Zweifamilienhaus</option>
+        </select></label>
+        <label><span>Bundesland</span><select id="state"></select></label>
+        <label><span>Region</span><select id="region"></select></label>
+        <label><span>Wohnfläche (m²)</span><input id="area" type="number" step="0.01" min="0.01" max="500" required value="80"></label>
+        <div id="result" aria-live="polite"></div>
+        <p id="note">Regionale Preisklassen. Die Umrechnung nach Wohnfläche dient zur Orientierung. Einzelne Wohnungen und Häuser können deutlich abweichen.</p>
+      </aside>
+      <article>
+        <nav><strong id="unit">Preisklassen · €/m²</strong>
+          <select aria-label="Kartenjahr" id="year"><option>2024</option><option>2023</option></select>
+        </nav>
+        <svg id="map" role="img" aria-label="Deutschland"></svg>
+        <div id="legend"></div>
+      </article>
+    </section>
+    <footer><a href="https://redaktion-akoga.niedersachsen.de/startseite/download/daten_der_immobilienmarktberichte/download-daten-des-immobilienmarktberichtes-201850.html">AK OGA, Immobilienmarktbericht Deutschland 2025 ↗</a> · Abb. 4-55, 4-86, 4-92</footer>
+  </main>
+</body>
+</html>
