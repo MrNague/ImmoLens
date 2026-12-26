@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { REPO_URL } from './Header'
-import { PAGES } from '../routes'
+import { LEGAL_PAGES, PAGES } from '../routes'
 import { PHOTOS, photoSrc } from '../data/photos'
 import { periodEnd } from '../data/market'
 import { useI18n } from '../i18n/context'
@@ -74,6 +74,11 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
                     {t.footer.portfolio}
                   </a>
                 </li>
+                {LEGAL_PAGES.map((p) => (
+                  <li key={p.id}>
+                    <a href={`#/${p.slug}`}>{t.legal[p.id]}</a>
+                  </li>
+                ))}
               </ul>
             </div>
 

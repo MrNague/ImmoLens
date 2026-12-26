@@ -3208,3 +3208,25 @@ select {
     forced-color-adjust: none;
   }
 }
+
+/* ---------- Impressum and privacy notice ---------- */
+
+.legal {
+  max-width: 720px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+
+.legal h2 {
+  margin: 32px 0 8px;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.legal > h2:first-child {
+  margin-top: 0;
+}
+
+.legal address {
+  font-style: normal;
+}
