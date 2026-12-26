@@ -1,5 +1,8 @@
 """server.py: API under /api, health check, built frontend at /."""
 
+import subprocess
+import sys
+
 import pytest
 
 from fastapi import FastAPI
@@ -26,16 +29,30 @@ def test_server_mounts_api_and_reports_health():
         assert snapshot["benchmark"]["anchor_price_per_m2"] == 5511
         assert snapshot["metrics"] is None
 
-        response = client.post("/api/v2/estimate", json=BERLIN_APARTMENT)
+        response = client.post("/api/v3/estimate", json=BERLIN_APARTMENT)
         assert response.status_code == 200
-        estimate = response.json()
+        estimate = response.json()["estimate"]
         assert estimate["region_id"] == "berlin"
         assert estimate["price"] == pytest.approx(440880.00)
         assert estimate["low"] is None and estimate["high"] is None
-        response = client.post("/api/v2/estimate", json={**BERLIN_APARTMENT, "rooms": 5, "year_built": 2018})
-        assert response.json()["price"] == estimate["price"]
-        assert client.post("/api/v2/estimate", json={**BERLIN_APARTMENT, "property_type": "haus"}).status_code == 422
-        assert client.post("/api/v2/estimate", json={**BERLIN_APARTMENT, "address": "Hamburg"}).status_code == 422
+        response = client.post("/api/v3/estimate", json={**BERLIN_APARTMENT, "rooms": 5, "year_built": 2018})
+        assert response.json()["estimate"]["price"] == estimate["price"]
+        for invalid in ({"property_type": "haus"}, {"address": "Hamburg"}, {"area_m2": 5}, {"extra": 1}):
+            assert client.post("/api/v3/estimate", json={**BERLIN_APARTMENT, **invalid}).status_code == 422
+
+
+def test_v2_estimate_is_gone():
+    import server
+
+    with TestClient(server.app) as client:
+        assert client.post("/api/v2/estimate", json=BERLIN_APARTMENT).status_code in (404, 405)
+
+
+def test_app_does_not_load_the_training_libraries():
+    """requirements-api.txt has no scikit-learn, so the app must start without it."""
+    code = "import server, sys; print(sorted({'sklearn', 'scipy', 'joblib', 'research'} & set(sys.modules)))"
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert result.stdout.strip() == "[]"
 
 
 def test_berlin_estimate_uses_same_month_as_forecast():
@@ -98,6 +115,7 @@ def test_health_fails_without_market(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "MARKET_DIR", tmp_path)
     with TestClient(server.app) as client:
         assert client.get("/healthz").status_code == 503
+        assert client.get("/api/v2/market").status_code == 503
 
 
 def test_frontend_cache_headers(tmp_path):

@@ -1,15 +1,15 @@
 """Train the ImmoLens market model from a contract CSV and write a bundle.
 
 Synthetic (default, reproducible):
-    python -m immolens_market.synthetic
-    python -m immolens_market.train
+    python -m research.tree_model.synthetic
+    python -m research.tree_model.train
 
 Public dataset, once converted to the contract layout:
-    python -m immolens_market.train --csv data/public/listings.csv \
+    python -m research.tree_model.train --csv data/public/listings.csv \
         --data-mode public --source-name "..." --license "..." \
         --source-url "..." --price-kind asking
 
-Then start the API (python api.py) and the frontend with VITE_DATA_SOURCE=api.
+The bundle is for evaluation. The API serves official reference prices only.
 """
 
 from __future__ import annotations

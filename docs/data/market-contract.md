@@ -1,11 +1,13 @@
 # Market data contract (v1)
 
-One data contract links training, the API and the frontend. Switching from
-synthetic to public data means converting the dataset to the CSV below and
-retraining. No code changes are needed.
+Sections 1 and 2 describe the research tree model in `research/tree_model`.
+It is not deployed: the API serves official reference prices only (section 3).
+Research needs `pip install -r requirements.txt`; the app itself runs with the
+smaller `requirements-api.txt`.
 
 ```
-dataset ──adapter──▶ listings CSV ──train──▶ bundle ──API ──▶ frontend
+research:  dataset ──adapter──▶ listings CSV ──train──▶ bundle
+website:   official Berlin averages ──▶ API ──▶ frontend
 ```
 
 ## 1. Listings CSV
@@ -35,11 +37,11 @@ what reason (`load_report`).
 
 ```powershell
 # synthetic (reproducible stand-in)
-python -m immolens_market.synthetic
-python -m immolens_market.train
+python -m research.tree_model.synthetic
+python -m research.tree_model.train
 
 # public dataset
-python -m immolens_market.train --csv data/public/listings.csv --data-mode public `
+python -m research.tree_model.train --csv data/public/listings.csv --data-mode public `
   --source-name "..." --license "..." --source-url "..." --price-kind sale
 ```
 
@@ -52,7 +54,7 @@ median prices per m² by property type.
 A bundle is three files written to `modelle/market/`:
 
 - `model.joblib`
-- `market.json`: the snapshot the frontend reads
+- `market.json`: snapshot in the format of `GET /v2/market`
 - `metadata.json`: checksum, sklearn version and source
 
 A public bundle without a source name and licence is refused, both when it is
@@ -64,15 +66,10 @@ See `data/public/README.md` for the sources and reuse terms.
 
 ## 3. API
 
-- `GET /v2/market` returns `market.json`: metrics, regions, aliases, postcode
-  prefixes and indices.
-- `POST /v2/estimate` takes the snake_case form of the frontend
-  `PropertyInput` plus an optional `valuation_date`. It returns `price`,
-  `low`/`high` (the 10–90 % test ratios), `region_id`, `base_price`,
-  `factors[]`, `market_factor` and `warnings[]`.
-  `price = base_price × Π factors × market_factor` holds exactly.
-
-- `POST /v3/estimate` uses the same property input. It returns `currency`,
+- `GET /v2/market` returns the Berlin snapshot: source, regions, monthly index
+  and `benchmark` metadata.
+- `POST /v3/estimate` takes the snake_case form of the frontend
+  `PropertyInput` plus an optional `valuation_date`. It returns `currency`,
   `estimate` (the value at the requested date), and `forecast`. The latter
   contains the `anchor` at the last data month, `history` for the preceding
   months, and `points` for every subsequent month through December 2050.
@@ -83,10 +80,7 @@ See `data/public/README.md` for the sources and reuse terms.
   `interpolated_index`, or `scenario`. In Berlin, each yearly
   report price is placed in July and the other historical months are interpolated.
 
-The directory is set with `IMMOLENS_MARKET_DIR`. The default is
-`data/public/berlin`, the Berlin apartment benchmark.
-
-For the Berlin benchmark, the market response includes `benchmark` metadata and
+The data are read from `data/public/berlin`. The market response includes `benchmark` metadata and
 sets `metrics` to null. The estimate accepts apartments in Berlin, with floor
 area as the only individual price input. Annual citywide EUR/m² from the Berlin
 market reports is placed in July of each reference year. Monthly values between
@@ -135,7 +129,7 @@ through December 2050 (`immolens_market/forecast.py`):
 - **recent:** the region's compound annual growth over the whole years of data
   (year over year, so seasonal swings cancel out), blended with the national
   trend by listing count (a region with 300 listings gets half of each).
-- **Observed index first:** with `--price-index`, training adds each region's
+- **Observed index first:** with `--price-index`, research training adds each region's
   monthly price level from a house price index after the sales data
   (`observed`, relative to the last data month) and long-run statistics
   (`price_index`). Values follow the index up to its last month, and the trend

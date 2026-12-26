@@ -27,7 +27,8 @@ import sklearn
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-from . import CONTRACT_VERSION
+from immolens_market import CONTRACT_VERSION
+
 from .contract import CONDITIONS, DATA_MODES, PRICE_KINDS, city_aliases, match_region, slugify
 
 

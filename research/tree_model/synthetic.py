@@ -1,9 +1,9 @@
 """Synthetic listings in the contract layout (stand-in until a public dataset).
 
-Region parameters are in synthetic-regions.json. The website refuses to show
-markets trained on these listings.
+Region parameters are in synthetic-regions.json. The website never
+shows markets trained on these listings.
 
-    python -m immolens_market.synthetic --rows 6000 --output data/synthetic/listings.csv
+    python -m research.tree_model.synthetic --rows 6000 --output data/synthetic/listings.csv
 """
 
 from __future__ import annotations
