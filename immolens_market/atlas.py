@@ -1,4 +1,4 @@
-"""AK OGA, Immobilienmarktbericht Deutschland 2025, figures 4-55, 4-86, 4-92."""
+"""AK OGA, Immobilienmarktbericht Deutschland 2025, figures 4-55 and 4-86."""
 import csv
 import json
 import re
@@ -6,7 +6,9 @@ from decimal import Decimal
 from pathlib import Path
 
 SOURCE = "AK OGA, Immobilienmarktbericht Deutschland 2025"
-COLUMNS = {"existing": "Abb_4_92", "new": "Abb_4_86", "detached": "Abb_4_55"}
+# Resale apartments (Abb_4_92) are left out: the published CSV contradicts the
+# printed report. See GERMANY.md before adding the column back.
+COLUMNS = {"new": "Abb_4_86", "detached": "Abb_4_55"}
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = Path(__file__).with_name("atlas.json")
 

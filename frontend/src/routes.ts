@@ -1,9 +1,10 @@
-export type PageId = 'overview' | 'estimate' | 'history' | 'method'
+export type PageId = 'overview' | 'estimate' | 'germany' | 'history' | 'method'
 
 /** Labels come from the translations (t.nav[id]). */
 export const PAGES: { id: PageId; slug: string }[] = [
   { id: 'overview', slug: 'uebersicht' },
   { id: 'estimate', slug: 'schaetzung' },
+  { id: 'germany', slug: 'deutschland' },
   { id: 'history', slug: 'verlauf' },
   { id: 'method', slug: 'methodik' },
 ]
