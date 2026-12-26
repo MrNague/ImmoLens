@@ -6,6 +6,7 @@ import Overview from './pages/Overview'
 import Estimate from './pages/Estimate'
 import Germany from './pages/Germany'
 import History from './pages/History'
+import { Imprint, Privacy } from './pages/Legal'
 import Method from './pages/Method'
 import { createEntry, exampleInput, loadHistory, saveHistory, sortByDate } from './data/history'
 import type { HistoryEntry } from './data/history'
@@ -47,6 +48,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang
     if (page === 'germany') document.title = `ImmoLens · ${i18n.t.nav.germany}`
+    else if (page === 'imprint' || page === 'privacy') document.title = `ImmoLens · ${i18n.t.legal[page]}`
     else document.title = market?.benchmark ? 'ImmoLens · Berlin' : lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
   }, [lang, market, page, i18n])
 
@@ -111,7 +113,12 @@ export default function App() {
       </a>
       <Header page={page} theme={theme} onToggleTheme={toggleTheme} />
       <main id="main">
-        {marketData ? (
+        {/* The legal pages need no market data, so they also work while the API is down. */}
+        {page === 'imprint' ? (
+          <Imprint />
+        ) : page === 'privacy' ? (
+          <Privacy />
+        ) : marketData ? (
           <MarketContext.Provider value={marketData}>
             {page === 'overview' && (
               <Overview latest={latest} onQuickEstimate={(area) => reuse({ ...(latest?.input ?? exampleInput(marketData.market)), area })} />
