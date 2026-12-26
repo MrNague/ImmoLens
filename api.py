@@ -90,7 +90,7 @@ def germany_map():
 @app.get("/v3/germany/{region_id}")
 def germany_reference(
     region_id: str,
-    kind: Literal["existing", "new", "detached"],
+    kind: Literal["new", "detached"],
     area_m2: float = Query(gt=0, le=500, allow_inf_nan=False),
 ):
     """Both years. Bounds are [inclusive, exclusive], with null for an open end."""
