@@ -3,7 +3,7 @@
 #   docker run -p 8000:8000 immolens        -> http://localhost:8000
 
 # 1. Build the frontend (static files in frontend/dist).
-FROM node:25-alpine AS frontend
+FROM node:26-alpine AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
