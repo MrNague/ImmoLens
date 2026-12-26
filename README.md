@@ -7,9 +7,9 @@ It combines a reproducible ML pipeline, a FastAPI backend, and a React/Vite fron
 ## Current status
 
 The default app displays a **reference price for Berlin apartments**. It uses
-the official 2025 Berlin average of €5,511 per m² and the quarterly GREIX
-index to estimate how that reference price changes over time. The dwelling's
-floor area is the only individual valuation input.
+the official yearly averages for 2019 to 2025 (€5,511 per m² in 2025) from the
+market reports of the Berlin valuation board (Gutachterausschuss) to show how
+that reference price changes over time. The dwelling's floor area is the only individual valuation input.
 
 For private data, see the [local PowerShell training guide](docs/data/local-training.md).
 

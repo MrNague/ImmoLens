@@ -23,7 +23,7 @@ Visitor's browser ──HTTPS──> Cloudflare ──> Render ──> one Docke
 ```
 
 - No user accounts, no database, no file uploads, no cookies, no analytics.
-- Public data only (Gutachterausschuss Berlin, GREIX, Destatis), shipped
+- Public data only (Gutachterausschuss Berlin, AK OGA, Destatis), shipped
   inside the image. Restricted research data (RWI) never leaves the
   maintainers' computers (docs/data/local-privacy-gate.md).
 - Every push to `main` is built and deployed automatically (render.yaml).
@@ -70,7 +70,7 @@ Status: ✅ in place · ⚠️ partial · ❌ open
 | T14 | Vulnerable OS packages in the image | Trivy scans the production image (Debian of `python:3.12-slim` and the Python packages) on every PR and weekly, and fails on fixable HIGH or CRITICAL vulnerabilities; 0 at first run. The `node:25-alpine` build stage is not shipped in the image. Dependabot proposes new base images. PR #65 | ✅ |
 | T15 | Malicious model file (pickle) | `MarketModel.load` unpickles `model.joblib`. Production uses the Berlin benchmark (CSV), not this path. The SHA-256 check sits next to the file it checks, so it detects corruption, not tampering | ⚠️ see R3 |
 | T16 | Restricted data leaking into Git or the image | `.gitignore` and `.dockerignore` block research and private data; history checked: no restricted files ever committed | ✅ |
-| T17 | Visitors' personal data | No accounts, no cookies, no analytics, everything served from our own origin (CSP enforces it). Saved estimates stay in the visitor's browser (localStorage). IP addresses: rate-limit counters (memory, about 60 s) and host logs (Render, Cloudflare) | ⚠️ see R4 |
+| T17 | Visitors' personal data | No accounts, no cookies, no analytics, everything served from our own origin (CSP enforces it). Saved estimates stay in the visitor's browser (localStorage). IP addresses: rate-limit counters (memory, purged about 60 s after the last counted request) and host logs (Render, Cloudflare); our own access log is off | ⚠️ see R4 |
 
 ## 5. Recommended next steps
 
