@@ -1,17 +1,12 @@
-"""ImmoLens market model: one data contract for training, API and frontend.
+"""Reference prices served by the API.
 
-Pipeline:
-    listings CSV (contract v1)  ->  train.py  ->  bundle (model.joblib,
-    market.json, metadata.json)  ->  API /v2/*  ->  frontend (api source)
+- ``benchmark.py``: Berlin yearly averages from the official market reports.
+- ``forecast.py``: monthly curve and scenario to 2050.
+- ``inflation.py``: consumer prices from Destatis.
+- ``atlas.py``: regional price classes for Germany.
 
-The same code path handles synthetic and public data; only the CSV and the
-declared ``data_mode`` / source metadata change.
+The tree model that estimates single properties is research code and is not
+deployed: see ``research/tree_model``.
 """
-
-import os
-
-# joblib otherwise probes the CPU through a subprocess (slow, and a warning on
-# Windows) the first time a model runs, in training and in the API alike.
-os.environ.setdefault("LOKY_MAX_CPU_COUNT", str(os.cpu_count() or 1))
 
 CONTRACT_VERSION = 1

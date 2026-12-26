@@ -1,1 +1,4 @@
+# The app plus what training needs (research/tree_model, scripts/train_local.py).
 -r requirements-api.txt
+scikit-learn==1.10.0
+joblib==1.6.0

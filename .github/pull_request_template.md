@@ -21,4 +21,4 @@ Link:
 
 - [ ] This pull request implements only what was approved (any deviation was approved again in the issue).
 - [ ] Tests pass locally.
-- [ ] The API format (`/v2/market`, `/v2/estimate`) is unchanged, or Pascal approved the change.
+- [ ] The API format (`/v2/market`, `/v3/estimate`, `/v3/germany`) is unchanged, or Pascal approved the change.
