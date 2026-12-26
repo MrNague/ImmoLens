@@ -13,8 +13,7 @@ RUN npm run build
 # 2. Python runtime with the Berlin benchmark data.
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    LOKY_MAX_CPU_COUNT=1
+    PYTHONUNBUFFERED=1
 WORKDIR /app
 
 COPY requirements-api.txt .

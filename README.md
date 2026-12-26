@@ -15,11 +15,14 @@ For private data, see the [local PowerShell training guide](docs/data/local-trai
 
 ## Tech stack
 
-### Machine Learning
+### Machine Learning (research, not deployed)
 
 - Python
 - pandas
 - scikit-learn
+
+The tree model for single properties is in `research/tree_model`. The website
+shows official reference prices and does not use it.
 
 ### Backend
 

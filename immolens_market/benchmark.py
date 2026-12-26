@@ -13,7 +13,7 @@ from statistics import mean, stdev
 import pandas as pd
 
 from . import CONTRACT_VERSION
-from .price_index import _month_label, _monthly, _ordinal
+from .months import month_label, monthly, ordinal
 
 
 SERIES_FILE = "apartment-prices.csv"
@@ -31,16 +31,16 @@ class BerlinBenchmark:
         if any(not math.isfinite(price) or price <= 0 for price in prices):
             raise ValueError("Berlin reference prices must be finite and positive")
 
-        positions = [_ordinal(year, 7) for year in years]
+        positions = [ordinal(year, 7) for year in years]
         anchor_year = years[-1]
         anchor_price = prices[-1]
-        monthly = _monthly(pd.Series(prices, index=positions)) / anchor_price
+        levels = monthly(pd.Series(prices, index=positions)) / anchor_price
         region = {
             "id": "berlin", "name": "Berlin", "state": "Berlin",
             "aliases": ["berlin"], "plz": [],
             "listings": 0, "price_per_m2": anchor_price,
             "median_per_m2": {"wohnung": None, "haus": None},
-            "index": monthly.tolist(),
+            "index": levels.tolist(),
         }
 
         growth_steps = [math.log(b / a) for a, b in zip(prices, prices[1:])]
@@ -60,9 +60,9 @@ class BerlinBenchmark:
             "source": source,
             "currency": "EUR",
             "dataset": {"size": len(years), "cities": 1,
-                        "period_start": _month_label(self.start), "period_end": _month_label(self.end)},
-            "index_start": _month_label(self.start),
-            "reference_month": _ordinal(anchor_year, 7) - self.start,
+                        "period_start": month_label(self.start), "period_end": month_label(self.end)},
+            "index_start": month_label(self.start),
+            "reference_month": ordinal(anchor_year, 7) - self.start,
             "national": region,
             "regions": [region],
             "metrics": None,
@@ -76,7 +76,7 @@ class BerlinBenchmark:
                              "floor": 0, "balcony": 0, "garden": 0, "station_km": 1.0},
             "price_index": {
                 "source": {key: source[key] for key in ("name", "url", "license")},
-                "observed_until": _month_label(self.end),
+                "observed_until": month_label(self.end),
                 "long_run": {
                     "growth": math.expm1(mean(growth_steps)),
                     "growth_sd": volatility / math.sqrt(len(growth_steps)),
@@ -90,7 +90,7 @@ class BerlinBenchmark:
     def estimate(self, prop: dict, valuation_date: date) -> dict:
         if prop["property_type"] != "wohnung" or prop["address"].strip().casefold() != "berlin":
             raise ValueError("Benchmark available for apartments in Berlin")
-        offset = _ordinal(valuation_date.year, valuation_date.month) - self.start
+        offset = ordinal(valuation_date.year, valuation_date.month) - self.start
         region = self.market["national"]
         index = region["index"][min(max(0, offset), self.end - self.start)]
         base_price = region["price_per_m2"] * prop["area_m2"]

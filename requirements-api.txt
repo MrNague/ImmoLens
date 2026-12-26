@@ -1,8 +1,6 @@
-# Runtime of the deployed app (server.py): API and market model only.
+# Runtime of the deployed app (server.py).
 numpy==2.5.5
 pandas==3.1.2
-scikit-learn==1.10.0
-joblib==1.6.0
 fastapi==0.168.4
 starlette==1.11.2  # FastAPI's web layer, pinned so security fixes are explicit
 uvicorn==0.58.0

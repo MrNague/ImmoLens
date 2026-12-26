@@ -12,7 +12,7 @@ Inputs (https://www.fhfa.gov/data/hpi/datasets):
 
 Output columns: kind (zip | county | msa), series, year, quarter (0 = annual), hpi.
 
-    python -m immolens_market.adapters.fhfa_hpi --fips 53033 --msa 42644 --zip-prefix 980 981
+    python -m research.tree_model.adapters.fhfa_hpi --fips 53033 --msa 42644 --zip-prefix 980 981
 """
 
 from __future__ import annotations
