@@ -80,8 +80,8 @@ See `data/public/README.md` for the sources and reuse terms.
   The date defaults to today and must be within the series. All points use
   the first calendar day to identify their month.
 - Each point reports its source as `market_data`, `observed_index`,
-  `interpolated_index`, or `scenario`. In Berlin, GREIX observations are
-  placed at their quarter midpoint and other historical months are interpolated.
+  `interpolated_index`, or `scenario`. In Berlin, each yearly
+  report price is placed in July and the other historical months are interpolated.
 
 The directory is set with `IMMOLENS_MARKET_DIR`. The default is
 `data/public/berlin`, the Berlin apartment benchmark.

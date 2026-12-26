@@ -5,7 +5,9 @@ minute and keep the (single, small) server busy for everyone else.
 
 How: a sliding window per client. Each client may make at most `limit`
 requests per `window` seconds; the next one gets HTTP 429 with Retry-After.
-Counts live in memory: fine for one server process, reset on restart. With
+Counts live in memory: fine for one server process, reset on restart.
+server.py calls purge() regularly, so an address is forgotten about a minute
+after its last counted request. With
 several instances, move them to a shared store (e.g. Redis).
 
 Who is "a client": by default the address of the TCP connection. Behind a
@@ -56,6 +58,12 @@ class SlidingWindowLimiter:
             return max(hits[0] + self.rule.window - now, 0.001)
         hits.append(now)
         return 0.0
+
+    def purge(self) -> None:
+        """Forget every client whose requests have all left the window."""
+        oldest = self.clock() - self.rule.window
+        for client in [c for c, hits in self._hits.items() if not hits or hits[-1] <= oldest]:
+            del self._hits[client]
 
 
 def client_id(scope: dict, trusted_header: str | None) -> str:

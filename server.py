@@ -16,7 +16,8 @@ Requests to /api are limited per visitor (ratelimit.py): HTTP 429 when exceeded.
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 import os
 from pathlib import Path
 
@@ -54,11 +55,25 @@ class FrontendFiles(StaticFiles):
         return response
 
 
+async def forget_old_clients():
+    """Drop visitors' addresses from memory soon after their last request."""
+    while True:
+        await asyncio.sleep(PURGE_SECONDS)
+        estimate_limiter.purge()
+        api_limiter.purge()
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # A mounted app's own lifespan does not run; this one loads the models for it.
     async with api.app.router.lifespan_context(api.app):
-        yield
+        purging = asyncio.create_task(forget_old_clients())
+        try:
+            yield
+        finally:
+            purging.cancel()
+            with suppress(asyncio.CancelledError):
+                await purging
 
 
 app = FastAPI(title="ImmoLens", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -78,6 +93,7 @@ CLIENT_IP_HEADER = os.environ.get("IMMOLENS_CLIENT_IP_HEADER") or None
 
 estimate_limiter = SlidingWindowLimiter(ESTIMATE_RULE)
 api_limiter = SlidingWindowLimiter(API_RULE)
+PURGE_SECONDS = 10  # how often expired addresses are removed from memory
 
 
 @app.middleware("http")

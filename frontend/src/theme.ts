@@ -18,6 +18,10 @@ export function initialTheme(): Theme {
 export function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme)
+}
+
+/** Called when the visitor switches the theme, not on page load. */
+export function persistTheme(theme: Theme): void {
   try {
     localStorage.setItem(THEME_KEY, theme)
   } catch {
