@@ -5,7 +5,7 @@ synthetic to public data means converting the dataset to the CSV below and
 retraining. No code changes are needed.
 
 ```
-dataset ──adapter──▶ listings CSV ──train──▶ bundle ──API ──▶ frontend (VITE_DATA_SOURCE=api)
+dataset ──adapter──▶ listings CSV ──train──▶ bundle ──API ──▶ frontend
 ```
 
 ## 1. Listings CSV
@@ -105,19 +105,18 @@ source.
 
 ## 4. Frontend
 
-`frontend/src/data/source.ts` picks the source:
-
-- `VITE_DATA_SOURCE=api` (the default) uses the backend.
-- `VITE_DATA_SOURCE=synthetic` runs the in-browser model without a backend.
+The frontend always reads from the backend (`frontend/src/data/sources/api.ts`).
+It refuses snapshots with `data_mode: synthetic`, so generated numbers never
+look like real prices.
 
 Pages only use `MarketSnapshot` and `DataSource.estimate()`, defined in
-`data/contract.ts`. Each source keeps its own history.
+`data/contract.ts`. The Berlin benchmark and trained markets keep separate
+histories.
 
 The Vite proxy target can be overridden with `IMMOLENS_API_URL`.
 
 For a trained market the address field becomes a list of the regions, grouped
-by city when a name ends in a postal code ("Seattle 98103"). The synthetic
-source keeps the free address field.
+by city when a name ends in a postal code ("Seattle 98103").
 
 Form inputs that never vary in the training data (property type, condition,
 floor, balcony, garden, distance to the station) are listed in the market's
@@ -129,8 +128,7 @@ whatever the request sends.
 
 The API anchors the curve at the value at the last data month. It projects
 forward from the last known index point to the requested valuation month and
-through December 2050 (`immolens_market/forecast.py`). The standalone synthetic
-source runs the equivalent calculation in the browser (`data/market.ts`):
+through December 2050 (`immolens_market/forecast.py`):
 
     growth(t) = longRun + (recent − longRun) · 0.85^t     (t = years after the data)
 

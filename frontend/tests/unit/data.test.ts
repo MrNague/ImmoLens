@@ -15,6 +15,10 @@ describe('toSnapshot (GET /v2/market)', () => {
   it('rejects another contract version', () => {
     expect(() => toSnapshot({ ...berlinWire(), contract_version: 2 })).toThrow(DataSourceError)
   })
+
+  it('rejects generated data, so they never look like real prices', () => {
+    expect(() => toSnapshot({ ...berlinWire(), data_mode: 'synthetic' })).toThrow(DataSourceError)
+  })
 })
 
 describe('annualPrices', () => {

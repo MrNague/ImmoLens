@@ -50,7 +50,6 @@ const de = {
   // Data source status (loading / errors)
   data: {
     title: 'Daten werden geladen',
-    sourceSynthetic: 'Synthetisches Modell im Browser',
     sourceApi: 'Marktdaten über die ImmoLens-API',
     loading: 'Marktdaten werden geladen …',
     wakingUp: 'Der Server startet gerade – das kann bis zu einer Minute dauern.',
@@ -125,9 +124,9 @@ const de = {
         { label: 'Ihre Angabe', title: '× Wohnfläche', text: `z. B. ${o.area}` },
         { label: 'Richtwert', title: `≈ ${o.result}`, text: '+ Szenario, inflationsbereinigt' },
       ],
-      stepsGeneric: (o: { size: string; period: string; synthetic: boolean; result: string }) => [
+      stepsGeneric: (o: { size: string; period: string; result: string }) => [
         { label: 'Daten', title: `${o.size} Verkäufe`, text: o.period },
-        { label: 'Modell', title: o.synthetic ? 'Hedonisches Modell' : 'Gradient Boosting', text: 'Preis je m² nach Lage und Merkmalen' },
+        { label: 'Modell', title: 'Gradient Boosting', text: 'Preis je m² nach Lage und Merkmalen' },
         { label: 'Ihre Angaben', title: 'Fläche, Baujahr, Lage', text: 'und weitere Merkmale' },
         { label: 'Schätzwert', title: `≈ ${o.result}`, text: '+ Szenario, inflationsbereinigt' },
       ],
@@ -148,8 +147,8 @@ const de = {
     eyebrowGeneric: (market: string) => `Marktmodell · ${market}`,
     title: 'Richtwert für Ihre Wohnung',
     titleGeneric: 'Wert Ihrer Immobilie schätzen',
-    /** `market` is the trained market's name; null for the synthetic demo. */
-    subtitle: (market: string | null) => `Modellbasierte Bewertung von Wohnimmobilien ${market ? `– Markt: ${market}` : 'in Deutschland'}`,
+    /** `market` is the trained market's name. */
+    subtitle: (market: string) => `Modellbasierte Bewertung von Wohnimmobilien – Markt: ${market}`,
     formTitle: 'Immobiliendaten',
     formTitleBenchmark: 'Ihre Wohnung',
     address: 'Adresse',
@@ -266,7 +265,6 @@ const de = {
     maeText: 'Im Mittel weicht die Schätzung um diesen Betrag vom tatsächlichen Preis der Testobjekte ab.',
     rangeText: '80 % der Testobjekte lagen innerhalb einer Spanne dieser Breite um die Schätzung.',
     publicNote: (source: string) => `Gemessen auf den neuesten 20 % der Daten (${source}), die das Modell beim Training nicht gesehen hat.`,
-    syntheticNote: 'Gemessen auf synthetischen Daten – keine Aussage über reale Märkte.',
   },
 
   // Verlauf
@@ -346,29 +344,20 @@ const de = {
       'Die Berichte nennen keine Streuung. Deshalb zeigt ImmoLens für Berlin keine Preisspanne.',
       'Der Richtwert ist kein Verkehrswertgutachten im Sinne von § 194 BauGB.',
     ],
-    // Trained or synthetic market
+    // Trained market
     modelSections: { data: 'Datenbasis', model: 'Modell & Evaluation', notice: 'Hinweis zur Datengrundlage' },
-    dataItems: (size: string, cities: number) => [
-      `${size} synthetische Immobilienangebote (Deutschland, 2020–2025)`,
-      'Strukturierte Merkmale (z. B. Größe, Zimmer, Baujahr, Zustand, Lage)',
-      `${cities} Städte mit eigenem, monatlichem Preisindex`,
-      'Reproduzierbar erzeugt (fester Zufalls-Seed)',
-    ],
-    dataItemsPublic: (size: string, cities: number, period: string, source: string) => [
+    dataItems: (size: string, cities: number, period: string, source: string) => [
       `${size} Objekte aus dem öffentlichen Datensatz „${source}“ (${period})`,
       'Auf das ImmoLens-Datenformat (Vertrag v1) abgebildet und geprüft',
       `${cities} Regionen; Regionen mit genügend Objekten erhalten einen eigenen Monatsindex`,
       'Training reproduzierbar per Skript (python -m immolens_market.train)',
     ],
     algorithm: 'Algorithmus',
-    algorithmText: 'Hedonisches Preismodell (Referenzmodell für die Demo)',
-    algorithmTextPublic: 'Gradient Boosting auf log. Preisen mit Region und Monat; Index und Faktoren aus dem Modell abgeleitet',
+    algorithmText: 'Gradient Boosting auf log. Preisen mit Region und Monat; Index und Faktoren aus dem Modell abgeleitet',
     testSplit: (test: string, total: string) => `Test-Split ${test} von ${total} Objekten (20 %)`,
     testSplitChrono: (test: string, total: string) => `Test auf den neuesten ${test} von ${total} Objekten (zeitlich getrennt)`,
-    noticeTextPublic: (source: string, license: string) =>
+    noticeText: (source: string, license: string) =>
       `Die Werte basieren auf dem öffentlichen Datensatz „${source}“ (Lizenz: ${license}). Sie sind eine modellbasierte Schätzung und keine Wertermittlung nach ImmoWertV.`,
-    noticeText:
-      'Alle Werte basieren derzeit auf synthetischen Daten und stellen keine reale Marktwertermittlung dar.',
   },
 
   // Footer
@@ -377,7 +366,6 @@ const de = {
     navAria: 'Fußzeilennavigation',
     repo: 'GitHub-Repository',
     portfolio: 'Portfolio',
-    synthetic: 'Alle Werte basieren auf synthetischen Daten und stellen keine reale Marktwertermittlung dar.',
     creditsIntro: 'Alle Fotos stammen von Wikimedia Commons und wurden für die Website verkleinert. Ein Klick auf den Namen öffnet die Originaldatei, ein Klick auf die Lizenz deren Text.',
     close: 'Schließen',
     pagesTitle: 'Seiten',
@@ -509,7 +497,6 @@ const en: Dict = {
 
   data: {
     title: 'Loading data',
-    sourceSynthetic: 'Synthetic model in the browser',
     sourceApi: 'Market data via the ImmoLens API',
     loading: 'Loading market data …',
     wakingUp: 'The server is starting up – this can take up to a minute.',
@@ -583,9 +570,9 @@ const en: Dict = {
         { label: 'Your input', title: '× floor area', text: `e.g. ${o.area}` },
         { label: 'Benchmark', title: `≈ ${o.result}`, text: '+ scenario, adjusted for inflation' },
       ],
-      stepsGeneric: (o: { size: string; period: string; synthetic: boolean; result: string }) => [
+      stepsGeneric: (o: { size: string; period: string; result: string }) => [
         { label: 'Data', title: `${o.size} sales`, text: o.period },
-        { label: 'Model', title: o.synthetic ? 'Hedonic model' : 'Gradient boosting', text: 'Price per m² by location and features' },
+        { label: 'Model', title: 'Gradient boosting', text: 'Price per m² by location and features' },
         { label: 'Your input', title: 'Area, year built, location', text: 'and further features' },
         { label: 'Estimate', title: `≈ ${o.result}`, text: '+ scenario, adjusted for inflation' },
       ],
@@ -605,7 +592,7 @@ const en: Dict = {
     eyebrowGeneric: (market: string) => `Market model · ${market}`,
     title: 'Benchmark for your apartment',
     titleGeneric: 'Estimate your property’s value',
-    subtitle: (market: string | null) => `Model-based valuation of residential property ${market ? `– market: ${market}` : 'in Germany'}`,
+    subtitle: (market: string) => `Model-based valuation of residential property – market: ${market}`,
     formTitle: 'Property details',
     formTitleBenchmark: 'Your apartment',
     address: 'Address',
@@ -722,7 +709,6 @@ const en: Dict = {
     maeText: 'On average, the estimate differs from the actual price of the test properties by this amount.',
     rangeText: '80% of the test properties fell within a range of this width around the estimate.',
     publicNote: (source: string) => `Measured on the most recent 20% of the data (${source}), unseen during training.`,
-    syntheticNote: 'Measured on synthetic data – says nothing about real markets.',
   },
 
   history: {
@@ -801,26 +787,18 @@ const en: Dict = {
       'The benchmark is not a formal market valuation (Verkehrswertgutachten, § 194 BauGB).',
     ],
     modelSections: { data: 'Data basis', model: 'Model & evaluation', notice: 'About the data' },
-    dataItems: (size: string, cities: number) => [
-      `${size} synthetic property listings (Germany, 2020–2025)`,
-      'Structured features (e.g. size, rooms, year built, condition, location)',
-      `${cities} cities, each with its own monthly price index`,
-      'Reproducible generation (fixed random seed)',
-    ],
-    dataItemsPublic: (size: string, cities: number, period: string, source: string) => [
+    dataItems: (size: string, cities: number, period: string, source: string) => [
       `${size} properties from the public dataset “${source}” (${period})`,
       'Mapped to the ImmoLens data format (contract v1) and validated',
       `${cities} regions; regions with enough properties get their own monthly index`,
       'Reproducible training script (python -m immolens_market.train)',
     ],
     algorithm: 'Algorithm',
-    algorithmText: 'Hedonic price model (reference model for the demo)',
-    algorithmTextPublic: 'Gradient boosting on log prices with region and month; index and factors derived from the model',
+    algorithmText: 'Gradient boosting on log prices with region and month; index and factors derived from the model',
     testSplit: (test: string, total: string) => `Test split: ${test} of ${total} properties (20%)`,
     testSplitChrono: (test: string, total: string) => `Tested on the most recent ${test} of ${total} properties (time-based split)`,
-    noticeTextPublic: (source: string, license: string) =>
+    noticeText: (source: string, license: string) =>
       `Values are based on the public dataset “${source}” (licence: ${license}). They are model estimates, not a formal valuation.`,
-    noticeText: 'All values are currently based on synthetic data and are not a real market valuation.',
   },
 
   footer: {
@@ -828,7 +806,6 @@ const en: Dict = {
     navAria: 'Footer navigation',
     repo: 'GitHub repository',
     portfolio: 'Portfolio',
-    synthetic: 'All values are based on synthetic data and are not a real market valuation.',
     creditsIntro: 'All photos come from Wikimedia Commons and were resized for the website. The name opens the original file, the licence opens its text.',
     close: 'Close',
     pagesTitle: 'Pages',

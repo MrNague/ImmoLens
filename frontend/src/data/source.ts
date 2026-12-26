@@ -1,32 +1,6 @@
-/**
- * The one place that decides where data comes from.
- *
- *   VITE_DATA_SOURCE=api (default)   backend market snapshot and /v3/estimate
- *   VITE_DATA_SOURCE=synthetic       in-browser synthetic model, no backend needed
- */
+/** Gives the pages the market snapshot and the data source it came from. */
 import { createContext, useContext } from 'react'
-import type { DataSource, DataSourceKind, MarketSnapshot } from './contract'
-import { syntheticSource } from './sources/synthetic'
-import { apiSource } from './sources/api'
-import { projectToDate } from './market'
-
-export function sourceKind(value: string | undefined = import.meta.env.VITE_DATA_SOURCE): DataSourceKind {
-  return value?.trim().toLowerCase() === 'synthetic' ? 'synthetic' : 'api'
-}
-
-/**
- * The standalone synthetic source carries its estimates forward in the browser.
- */
-function withProjection(source: DataSource): DataSource {
-  return {
-    ...source,
-    estimate: async (input, market, date) => projectToDate(market, await source.estimate(input, market, date)),
-  }
-}
-
-export function createDataSource(kind: DataSourceKind = sourceKind()): DataSource {
-  return kind === 'api' ? apiSource : withProjection(syntheticSource)
-}
+import type { DataSource, MarketSnapshot } from './contract'
 
 export interface MarketData {
   market: MarketSnapshot

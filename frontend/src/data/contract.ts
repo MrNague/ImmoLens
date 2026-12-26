@@ -2,9 +2,7 @@
  * Data contract v1, shared with the backend (immolens_market, /api/v2/*).
  *
  * Every page reads market data through a MarketSnapshot and gets estimates
- * through a DataSource. Whether the numbers come from the in-browser
- * synthetic model or from the API (trained on a public dataset) is decided
- * once in source.ts via VITE_DATA_SOURCE.
+ * through a DataSource (see sources/api.ts).
  */
 
 import type { Forecast } from './market'
@@ -24,8 +22,6 @@ export interface PropertyInput {
   garden: boolean
   stationKm: number
 }
-
-export type DataMode = 'synthetic' | 'public'
 
 export interface MarketRegion {
   id: string
@@ -79,7 +75,6 @@ export type FixedField = Exclude<keyof FixedInputs, 'type'>
 
 export interface MarketSnapshot {
   modelId: string
-  dataMode: DataMode
   source: { name: string; license: string; url: string | null; priceKind: 'sale' | 'asking' }
   currency: string
   dataset: { size: number; cities: number; periodStart: string; periodEnd: string }
@@ -99,7 +94,6 @@ export interface MarketSnapshot {
 export type FactorKey = 'size' | 'type' | 'age' | 'condition' | 'rooms' | 'floor' | 'balcony' | 'garden' | 'station'
 
 export type EstimateWarning =
-  | 'SYNTHETIC_DATA'
   | 'REGION_NOT_RECOGNIZED'
   | 'OUTSIDE_TRAINING_RANGE'
   | 'VALUATION_AFTER_DATA_PERIOD'
@@ -146,10 +140,7 @@ export interface EstimateResult {
   } | null
 }
 
-export type DataSourceKind = 'synthetic' | 'api'
-
 export interface DataSource {
-  kind: DataSourceKind
   loadMarket(signal?: AbortSignal): Promise<MarketSnapshot>
   estimate(input: PropertyInput, market: MarketSnapshot, date?: Date): Promise<EstimateResult>
 }
