@@ -68,15 +68,16 @@ Status: ✅ in place · ⚠️ partial · ❌ open
 | T12 | Vulnerable code patterns | CodeQL (security-extended) on every PR and weekly; 0 alerts at first run | ✅ |
 | T13 | Container takeover after an app bug | Runs as non-root user `immolens`, and the app files belong to root: the process can read its code and data but not change them. The `image` job checks it on every PR (writing to `server.py` or the frontend, or creating a file in `/app`, is refused). PR #65 | ✅ |
 | T14 | Vulnerable OS packages in the image | Trivy scans the production image (Debian of `python:3.12-slim` and the Python packages) on every PR and weekly, and fails on fixable HIGH or CRITICAL vulnerabilities; 0 at first run. The `node:25-alpine` build stage is not shipped in the image. Dependabot proposes new base images. PR #65 | ✅ |
-| T15 | Malicious model file (pickle) | `MarketModel.load` unpickles `model.joblib`. Production uses the Berlin benchmark (CSV), not this path. The SHA-256 check sits next to the file it checks, so it detects corruption, not tampering | ⚠️ see R3 |
+| T15 | Malicious model file (pickle) | The deployed app cannot load model files: it reads CSV and JSON data only, and scikit-learn and joblib are not installed. `research/tree_model` still unpickles `model.joblib` on the developer's computer; the SHA-256 check there detects corruption, not tampering | ✅ |
 | T16 | Restricted data leaking into Git or the image | `.gitignore` and `.dockerignore` block research and private data; history checked: no restricted files ever committed | ✅ |
 | T17 | Visitors' personal data | No accounts, no cookies, no analytics, everything served from our own origin (CSP enforces it). Saved estimates stay in the visitor's browser (localStorage). IP addresses: rate-limit counters (memory, purged about 60 s after the last counted request) and host logs (Render, Cloudflare); our own access log is off | ⚠️ see R4 |
 
 ## 5. Recommended next steps
 
-- **R3, model loading:** if trained bundles are ever deployed, ship them
-  inside the image only, never download or accept them at runtime; consider
-  `skops` instead of joblib, which does not run arbitrary code on load.
+- **R3, model loading:** done for the website, which no longer loads model files.
+  If a trained model is ever deployed again, ship it inside the image only,
+  never download or accept it at runtime; consider `skops` instead of joblib,
+  which does not run arbitrary code on load.
 - **R4, legal pages:** the site is public and hosted for visitors in Germany.
   An *Impressum* (§ 5 DDG) and a privacy notice (Art. 13 GDPR) are probably
   required: hosts and Render/Cloudflare process IP addresses. To be decided by

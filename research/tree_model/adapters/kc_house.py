@@ -2,13 +2,13 @@
 
 PIPELINE TEST ONLY. Houses sold near Seattle (USA), May 2014 - May 2015,
 prices in USD. This is not German market data; the resulting bundle proves
-that a public dataset flows through training, API and frontend unchanged.
+that a public dataset flows through training unchanged.
 
 Source: "House Sales in King County, USA", Kaggle (harlfoxem/housesalesprediction),
 listed there as CC0 1.0 Public Domain - verify before any publication.
 
-    python -m immolens_market.adapters.kc_house --input data/public/kc_house_data.csv
-    python -m immolens_market.train --csv data/public/kc_house_listings.csv \
+    python -m research.tree_model.adapters.kc_house --input data/public/kc_house_data.csv
+    python -m research.tree_model.train --csv data/public/kc_house_listings.csv \
         --data-mode public --currency USD --market-name "King County" \
         --source-name "House Sales in King County, USA (Kaggle)" \
         --license "CC0 1.0 (as listed on Kaggle)" --price-kind sale \

@@ -1,4 +1,4 @@
-"""Contract v1: validation, training, decomposition and API endpoints."""
+"""Research tree model: listings contract, training, decomposition, forecast range."""
 
 from datetime import date
 import json
@@ -6,13 +6,12 @@ import math
 
 import pandas as pd
 import pytest
-from fastapi.testclient import TestClient
 
-import api
 from immolens_market import CONTRACT_VERSION
-from immolens_market.contract import ContractError, match_region, validate_listings
-from immolens_market.model import BundleError, MarketModel, save_bundle, train
-from immolens_market.synthetic import generate
+from immolens_market.forecast import MarketForecast
+from research.tree_model.contract import ContractError, match_region, validate_listings
+from research.tree_model.model import BundleError, MarketModel, save_bundle, train
+from research.tree_model.synthetic import generate
 
 
 PROPERTY = {
@@ -139,31 +138,20 @@ def test_tampered_bundle_is_rejected(bundle_dir, tmp_path):
         MarketModel.load(tmp_path)
 
 
-@pytest.fixture
-def client(bundle_dir, monkeypatch):
-    monkeypatch.setattr(api, "MARKET_DIR", bundle_dir)
-    with TestClient(api.app) as test_client:
-        yield test_client
+def test_synthetic_estimates_are_marked(market):
+    result = market.estimate(PROPERTY, date(2026, 6, 1))
+    assert result["model_id"] == market.market["model_id"]
+    assert result["data_mode"] == "synthetic"
+    assert "SYNTHETIC_DATA" in result["warnings"]
 
 
-def test_api_market_and_estimate(client):
-    snapshot = client.get("/v2/market").json()
-    assert snapshot["data_mode"] == "synthetic"
-
-    response = client.post("/v2/estimate", json={**PROPERTY, "valuation_date": "2026-06-01"})
-    assert response.status_code == 200
-    body = response.json()
-    assert body["model_id"] == snapshot["model_id"]
-    assert body["region_id"] == "kaiserslautern"
-    assert "SYNTHETIC_DATA" in body["warnings"]
-
-
-def test_forecast_keeps_calibrated_range_for_trained_bundle(client):
-    response = client.post("/v3/estimate", json={**PROPERTY, "valuation_date": "2026-12-10"})
-    assert response.status_code == 200
-    body = response.json()
+def test_forecast_keeps_calibrated_range_for_trained_bundle(market):
+    year, month = map(int, market.market["index_start"].split("-"))
+    last = year * 12 + month - 1 + len(market.market["national"]["index"]) - 1
+    anchor = market.estimate(PROPERTY, date(last // 12, last % 12 + 1, 1))
+    body = MarketForecast(market.market, anchor["region_id"]).build(anchor, date(2026, 12, 10), PROPERTY["area_m2"], "EUR")
     estimate = body["estimate"]
-    point = next(point for point in body["forecast"]["points"] if point["month"] == "2026-12-01")
+    point = next(point for point in body["forecast"]["points"] if point["month"] == date(2026, 12, 1))
     assert point["source"] == "scenario"
     for field in ("price", "low", "high"):
         assert estimate[field] == point[field]
@@ -171,19 +159,8 @@ def test_forecast_keeps_calibrated_range_for_trained_bundle(client):
     assert estimate["projection"]["factor"] > 0
 
 
-def test_api_rejects_invalid_input(client):
-    assert client.post("/v2/estimate", json={**PROPERTY, "area_m2": 5}).status_code == 422
-    assert client.post("/v2/estimate", json={**PROPERTY, "extra": 1}).status_code == 422
-
-
-def test_api_without_bundle_returns_503(tmp_path, monkeypatch):
-    monkeypatch.setattr(api, "MARKET_DIR", tmp_path)
-    with TestClient(api.app) as test_client:
-        assert test_client.get("/v2/market").status_code == 503
-
-
 def test_kc_house_adapter_maps_to_contract():
-    from immolens_market.adapters.kc_house import convert
+    from research.tree_model.adapters.kc_house import convert
 
     raw = pd.DataFrame({
         "date": ["20141013T000000"], "price": [221900.0], "bedrooms": [3],
@@ -199,7 +176,7 @@ def test_kc_house_adapter_maps_to_contract():
 
 
 def test_price_index_attaches_observed_levels_and_long_run():
-    from immolens_market.price_index import attach
+    from research.tree_model.price_index import attach
 
     rows = []
     for year in range(1990, 2017):

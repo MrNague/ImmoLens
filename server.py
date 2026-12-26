@@ -65,7 +65,7 @@ async def forget_old_clients():
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # A mounted app's own lifespan does not run; this one loads the models for it.
+    # A mounted app's own lifespan does not run; this one loads the data for it.
     async with api.app.router.lifespan_context(api.app):
         purging = asyncio.create_task(forget_old_clients())
         try:

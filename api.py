@@ -15,23 +15,15 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 import uvicorn
 
 from immolens_market.atlas import BUNDLE, scale
-from immolens_market.benchmark import BerlinBenchmark, SERIES_FILE
+from immolens_market.benchmark import BerlinBenchmark
 from immolens_market.forecast import MarketForecast
 from immolens_market.inflation import ConsumerPrices
-from immolens_market.model import MarketModel
 
 
 logger = logging.getLogger(__name__)
 
-# Market data directory. A trained bundle can be selected with IMMOLENS_MARKET_DIR.
-MARKET_DIR = Path(
-    os.environ.get(
-        "IMMOLENS_MARKET_DIR",
-        Path(__file__).parent / "data" / "public" / "berlin",
-    )
-)
-
-
+# Berlin reference prices (official yearly averages).
+MARKET_DIR = Path(__file__).parent / "data" / "public" / "berlin"
 CPI_PATH = Path(__file__).parent / "data" / "public" / "inflation" / "destatis-cpi.csv"
 
 
@@ -40,18 +32,14 @@ async def lifespan(app):
     app.state.market = None
     app.state.consumer_prices = None
     try:
-        app.state.market = (
-            BerlinBenchmark(MARKET_DIR) if (MARKET_DIR / SERIES_FILE).is_file()
-            else MarketModel.load(MARKET_DIR)
-        )
+        app.state.market = BerlinBenchmark(MARKET_DIR)
     except Exception:
         logger.exception("Could not load market data from %s", MARKET_DIR)
 
-    if isinstance(app.state.market, BerlinBenchmark):
-        try:
-            app.state.consumer_prices = ConsumerPrices(CPI_PATH)
-        except (OSError, ValueError, KeyError):
-            logger.exception("Could not load German consumer price data")
+    try:
+        app.state.consumer_prices = ConsumerPrices(CPI_PATH)
+    except (OSError, ValueError, KeyError):
+        logger.exception("Could not load German consumer price data")
 
     try:
         yield
@@ -126,7 +114,7 @@ def health():
 
 
 # ---------------------------------------------------------------------------
-# Contract v1 endpoints used by the frontend (VITE_DATA_SOURCE=api)
+# Contract v1 endpoints used by the frontend
 # ---------------------------------------------------------------------------
 
 
@@ -174,7 +162,7 @@ class MarketEstimateResponse(BaseModel):
     factors: list[Factor]
     market_factor: float
     model_id: str
-    data_mode: Literal["synthetic", "public"]
+    data_mode: Literal["public"]
     warnings: list[str]
 
 
@@ -246,7 +234,7 @@ def _market():
         # The how-to-fix hint goes to the server log, not to visitors: an
         # error message should not describe the server's internals.
         logger.error(
-            "Market model unavailable. Run python -m immolens_market.train and restart the API."
+            "Market data unavailable. Check %s and restart the API.", MARKET_DIR
         )
         raise HTTPException(status_code=503, detail="Service temporarily unavailable")
 
@@ -255,25 +243,15 @@ def _market():
 
 @app.get("/v2/market")
 def get_market():
-    """Model card, metrics, regions and monthly indices (contract v1)."""
+    """Reference price, source and monthly index (contract v1)."""
     return _market().market
 
 
-@app.post("/v2/estimate", response_model=MarketEstimateResponse)
-def post_estimate(prop: MarketEstimateInput):
-    market = _market()
-    values = prop.model_dump()
-    when = values.pop("valuation_date") or date.today()
-    return _estimate_at(market, values, when)
-
-
 def _estimate_at(market, values, when):
-    if isinstance(market, BerlinBenchmark):
-        try:
-            return market.estimate(values, when)
-        except ValueError as error:
-            raise HTTPException(status_code=422, detail=str(error)) from error
-    return market.estimate(values, when)
+    try:
+        return market.estimate(values, when)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @app.post("/v3/estimate", response_model=MarketEstimateWithForecast)
