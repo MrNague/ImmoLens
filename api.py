@@ -2,15 +2,19 @@
 
 from contextlib import asynccontextmanager
 from datetime import date
+import json
+from functools import lru_cache
 import logging
 import os
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 import uvicorn
 
+from immolens_market.atlas import BUNDLE, scale
 from immolens_market.benchmark import BerlinBenchmark, SERIES_FILE
 from immolens_market.forecast import MarketForecast
 from immolens_market.inflation import ConsumerPrices
@@ -69,6 +73,39 @@ app = FastAPI(
     redoc_url="/redoc" if _DOCS else None,
     openapi_url="/openapi.json" if _DOCS else None,
 )
+
+
+@lru_cache(maxsize=1)
+def _atlas():
+    return json.loads(BUNDLE.read_text(encoding="utf-8"))
+
+
+@app.get("/v3/germany")
+def germany_map():
+    """Regional classes and projected SVG paths, independent of Berlin."""
+    return FileResponse(BUNDLE, media_type="application/json",
+                        headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/v3/germany/{region_id}")
+def germany_reference(
+    region_id: str,
+    kind: Literal["existing", "new", "detached"],
+    area_m2: float = Query(gt=0, le=500, allow_inf_nan=False),
+):
+    """Both years. Bounds are [inclusive, exclusive], with null for an open end."""
+    atlas = _atlas()
+    region = atlas["regions"].get(region_id)
+    if region is None:
+        raise HTTPException(status_code=404, detail="Unknown AK OGA region")
+    return {
+        "source": atlas["source"], "region_id": region_id, "name": region["name"],
+        "kind": kind, "area_m2": area_m2,
+        "years": {
+            year: {"eur_m2": bands[kind], "eur": scale(bands[kind], area_m2)}
+            for year, bands in region["years"].items()
+        },
+    }
 
 
 @app.get("/")
