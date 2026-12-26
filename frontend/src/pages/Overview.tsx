@@ -71,11 +71,11 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
             <span className="pulse-dot" />
             {t.overview.pinMarket(marketName, f.euro(last.pricePerM2))}
           </p>
-          {price !== null && (
+          {latest && (
             <p className="pin pin--yours a-pop">
               <span className="pin__ring" />
               <span className="pin__line" />
-              <span className="pin__label">{benchmark ? t.overview.pinYours(f.price(price)) : t.overview.pinYoursGeneric(f.price(price))}</span>
+              <span className="pin__label">{benchmark ? t.overview.pinYours(f.price(latest.price)) : t.overview.pinYoursGeneric(f.price(latest.price))}</span>
             </p>
           )}
           {last.change !== null && (

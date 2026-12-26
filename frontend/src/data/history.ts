@@ -1,4 +1,4 @@
-import type { DataSource, DataSourceKind, EstimateResult, MarketRegion, MarketSnapshot, PropertyInput } from './contract'
+import type { DataSourceKind, EstimateResult, MarketRegion, MarketSnapshot, PropertyInput } from './contract'
 
 export interface HistoryEntry {
   id: string
@@ -78,20 +78,6 @@ export function exampleInput(market: MarketSnapshot): PropertyInput {
   }
 }
 
-/** Example valuation dates over the last months; values after the data are carried forward. */
-function seedDates(): Date[] {
-  const now = new Date()
-  return [10, 8, 6, 3, 0].map((back, i) =>
-    back === 0 ? now : new Date(now.getFullYear(), now.getMonth() - back, Math.min(28, 2 + i * 5), 10),
-  )
-}
-
-/** Example history so the Verlauf page is not empty on first visit. */
-export function seedHistory(source: DataSource, market: MarketSnapshot): Promise<HistoryEntry[]> {
-  const input = exampleInput(market)
-  return Promise.all(seedDates().map(async (date) => createEntry(input, await source.estimate(input, market, date), date)))
-}
-
 /** Stored entries, or null when this source has no history yet. */
 export function loadHistory(kind: DataSourceKind, market: MarketSnapshot): HistoryEntry[] | null {
   try {
@@ -104,9 +90,11 @@ export function loadHistory(kind: DataSourceKind, market: MarketSnapshot): Histo
   }
 }
 
+/** Saves the entries; an empty history is removed from the device. */
 export function saveHistory(kind: DataSourceKind, market: MarketSnapshot, entries: HistoryEntry[]): void {
   try {
-    localStorage.setItem(storageKey(kind, market), JSON.stringify(entries))
+    if (entries.length === 0) localStorage.removeItem(storageKey(kind, market))
+    else localStorage.setItem(storageKey(kind, market), JSON.stringify(entries))
   } catch {
     // Storage may be unavailable (private mode); history then lives in memory only.
   }
