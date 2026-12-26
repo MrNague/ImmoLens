@@ -390,6 +390,38 @@ const de = {
     toTop: 'Nach oben',
   },
 
+  // Impressum, Datenschutz
+  legal: {
+    imprint: 'Impressum',
+    imprintLaw: 'Angaben gemäß § 5 DDG',
+    contact: 'Kontakt',
+    email: 'E-Mail',
+    privacy: 'Datenschutzerklärung',
+    controller: 'Verantwortlicher',
+    privacySections: [
+      {
+        title: 'Aufruf der Website',
+        text: 'Beim Aufruf wird Ihre IP-Adresse verarbeitet, um die Seite auszuliefern und vor Überlastung zu schützen. Unsere Anwendung führt kein Zugriffsprotokoll. Für die Begrenzung der Anfragen bleibt die IP-Adresse etwa eine Minute im Arbeitsspeicher. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb der Website).',
+      },
+      {
+        title: 'Hosting',
+        text: 'Die Website wird bei Render (Render Services, Inc., USA) gehostet, der Datenverkehr läuft über Cloudflare. Beide können technische Daten wie die IP-Adresse verarbeiten. Render ist nach dem EU-U.S. Data Privacy Framework zertifiziert (Art. 45 DSGVO). Sollte es nicht gelten, sieht der Vertrag mit Render die EU-Standardvertragsklauseln vor.',
+      },
+      {
+        title: 'Ihre Eingaben',
+        text: 'Angaben zur Wohnung werden zur Berechnung an unseren Server gesendet und dort nicht dauerhaft gespeichert.',
+      },
+      {
+        title: 'Speicherung in Ihrem Browser',
+        text: 'Sprache, Design und Ihr Verlauf werden nur in Ihrem Browser gespeichert, und erst, wenn Sie diese Funktionen nutzen. Den Verlauf können Sie auf der Seite „Verlauf“ löschen. Es gibt keine Cookies von uns, keine Werbung und keine Analyse-Dienste.',
+      },
+      {
+        title: 'Ihre Rechte',
+        text: 'Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.',
+      },
+    ],
+  },
+
   // Deutschland
   germanyPage: {
     badgeLabel: 'Deutschland',
@@ -808,6 +840,37 @@ const en: Dict = {
     methodLink: 'How it is calculated',
     toTop: 'Back to top',
   },
+  legal: {
+    imprint: 'Legal notice',
+    imprintLaw: 'Information according to § 5 DDG',
+    contact: 'Contact',
+    email: 'Email',
+    privacy: 'Privacy notice',
+    controller: 'Controller',
+    privacySections: [
+      {
+        title: 'Visiting the website',
+        text: 'When you visit the website, your IP address is processed to deliver the page and to protect it from overload. Our application keeps no access log. To limit the number of requests, the IP address stays in memory for about one minute. Legal basis: Art. 6(1)(f) GDPR (secure operation of the website).',
+      },
+      {
+        title: 'Hosting',
+        text: 'The website is hosted by Render (Render Services, Inc., USA), and traffic passes through Cloudflare. Both may process technical data such as the IP address. Render is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR). Should it not apply, the contract with Render provides for the EU standard contractual clauses.',
+      },
+      {
+        title: 'Your entries',
+        text: 'Details about the property are sent to our server for the calculation and are not stored there permanently.',
+      },
+      {
+        title: 'Storage in your browser',
+        text: 'Language, theme and your history are stored only in your browser, and only once you use these functions. You can delete the history on the “History” page. We set no cookies and use no advertising or analytics services.',
+      },
+      {
+        title: 'Your rights',
+        text: 'You have the right to access, rectification, erasure, restriction of processing, data portability and objection, and the right to lodge a complaint with a data protection supervisory authority.',
+      },
+    ],
+  },
+
   germanyPage: {
     badgeLabel: 'Germany',
     badge: '505 areas · 2025 property market report',
