@@ -92,7 +92,6 @@ export function berlinResult(market: MarketSnapshot, area: number): EstimateResu
 export function fakeSource(market: MarketSnapshot, result: (input: PropertyInput) => EstimateResult = (input) => berlinResult(market, input.area)) {
   const calls: PropertyInput[] = []
   const source: DataSource = {
-    kind: 'api',
     loadMarket: async () => market,
     estimate: async (input) => {
       calls.push(input)

@@ -12,15 +12,14 @@ import { createEntry, exampleInput, loadHistory, saveHistory, sortByDate } from 
 import type { HistoryEntry } from './data/history'
 import type { EstimateResult, MarketSnapshot, PropertyInput } from './data/contract'
 import { DataSourceError } from './data/contract'
-import { MarketContext, createDataSource } from './data/source'
+import { MarketContext } from './data/source'
+import { apiSource as source } from './data/sources/api'
 import { navigate, pageFromHash } from './routes'
 import type { PageId } from './routes'
 import { I18nContext, buildI18n, initialLang, persistLang } from './i18n/context'
 import type { Lang } from './i18n/translations'
 import { applyTheme, initialTheme, persistTheme } from './theme'
 import type { Theme } from './theme'
-
-const source = createDataSource()
 
 type Load =
   | { status: 'loading' }
@@ -60,7 +59,7 @@ export default function App() {
     ;(async () => {
       try {
         const snapshot = await source.loadMarket(controller.signal)
-        const entries = sortByDate(loadHistory(source.kind, snapshot) ?? [])
+        const entries = sortByDate(loadHistory(snapshot) ?? [])
         if (controller.signal.aborted) return
         setHistory(entries)
         setLoad({ status: 'ready', market: snapshot })
@@ -83,7 +82,7 @@ export default function App() {
 
   function changeHistory(next: HistoryEntry[]) {
     setHistory(next)
-    if (market) saveHistory(source.kind, market, next)
+    if (market) saveHistory(market, next)
   }
 
   function addEstimate(input: PropertyInput, result: EstimateResult, targetYear: number) {
@@ -133,7 +132,6 @@ export default function App() {
         ) : (
           <DataStatus
             state={load.status === 'error' ? { error: load.code } : 'loading'}
-            sourceKind={source.kind}
             onRetry={() => {
               setLoad({ status: 'loading' })
               setAttempt((n) => n + 1)
