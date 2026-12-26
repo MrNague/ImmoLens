@@ -4,6 +4,7 @@ import Footer from './components/Footer'
 import DataStatus from './components/DataStatus'
 import Overview from './pages/Overview'
 import Estimate from './pages/Estimate'
+import Germany from './pages/Germany'
 import History from './pages/History'
 import Method from './pages/Method'
 import { createEntry, exampleInput, loadHistory, saveHistory, sortByDate } from './data/history'
@@ -45,8 +46,9 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = market?.benchmark ? 'ImmoLens · Berlin' : lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
-  }, [lang, market])
+    if (page === 'germany') document.title = `ImmoLens · ${i18n.t.nav.germany}`
+    else document.title = market?.benchmark ? 'ImmoLens · Berlin' : lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
+  }, [lang, market, page, i18n])
 
   useEffect(() => applyTheme(theme), [theme])
 
@@ -117,6 +119,7 @@ export default function App() {
             {page === 'estimate' && (
               <Estimate key={draftKey} initialInput={draft ?? latest?.input ?? exampleInput(marketData.market)} onEstimate={addEstimate} />
             )}
+            {page === 'germany' && <Germany />}
             {page === 'history' && <History entries={entries} onReuse={reuse} onClear={() => changeHistory([])} />}
             {page === 'method' && <Method />}
           </MarketContext.Provider>

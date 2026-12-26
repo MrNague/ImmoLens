@@ -25,7 +25,7 @@ const de = {
   },
 
   // Navigation & header
-  nav: { overview: 'Übersicht', estimate: 'Schätzung', history: 'Verlauf', method: 'Methodik' },
+  nav: { overview: 'Übersicht', estimate: 'Schätzung', germany: 'Deutschland', history: 'Verlauf', method: 'Methodik' },
   skipLink: 'Zum Inhalt',
   mainNav: 'Hauptnavigation',
   homeAria: 'ImmoLens – Übersicht',
@@ -389,6 +389,37 @@ const de = {
     methodLink: 'So wird gerechnet',
     toTop: 'Nach oben',
   },
+
+  // Deutschland
+  germanyPage: {
+    badgeLabel: 'Deutschland',
+    badge: '505 Gebiete · Immobilienmarktbericht 2025',
+    title: 'Was kostet der Quadratmeter in Ihrer Region?',
+    lead: 'Preisklassen für Neubauwohnungen und Häuser aus dem amtlichen Marktbericht, 2023 und 2024.',
+    search: 'Stadt oder Landkreis',
+    placeholder: 'z. B. Kaiserslautern',
+    kind: 'Objektart',
+    kinds: { new: 'Neubauwohnung', detached: 'Haus' },
+    area: 'Wohnfläche',
+    areaError: (max: number) => `Bitte eine Wohnfläche bis ${max} m² eingeben.`,
+    noMatch: 'Kein Gebiet gefunden. Suchen Sie nach der kreisfreien Stadt oder dem Landkreis.',
+    severalMatches: (n: number) => `${n} Gebiete passen:`,
+    below: (high: string) => `unter ${high}`,
+    from: (low: string) => `ab ${low}`,
+    between: (low: string, _lowEuro: string, high: string) => `${low} bis unter ${high}`,
+    perM2: (band: string) => `${band} je m²`,
+    perM2Head: 'je m²',
+    forArea: (area: string) => `für ${area} m²`,
+    year: 'Jahr',
+    tableCaption: (name: string) => `Preisklassen ${name}`,
+    mapTitle: { new: 'Neubauwohnungen, Preis je m² Wohnfläche, 2024', detached: 'Gebrauchte freistehende Ein- und Zweifamilienhäuser, Preis je m² Wohnfläche, 2024' },
+    mapLabel: 'Deutschlandkarte der Preisklassen. Die Suche nach Stadt oder Landkreis zeigt dieselben Werte als Text.',
+    noteScope:
+      'Preisklasse des Gebiets × Wohnfläche: kein Wert für ein einzelnes Objekt und keine Prognose. Innerhalb einer Klasse können sich Preise ändern, ohne dass man es hier sieht.',
+    noteEstimated: (share: number, figure: string) =>
+      `Einige Klassen sind geschätzt: Gemeldete Preise lagen 2024 nur für ${share} % der Fläche Deutschlands vor, den Rest hat der Bericht statistisch ergänzt. Welche Gebiete Daten geliefert haben, zeigt der Bericht in Abb. ${figure}.`,
+  },
+
   sources: {
     source: 'Quelle',
     licence: 'Lizenz',
@@ -423,7 +454,7 @@ const en: Dict = {
     ticker: 'BER·APT',
   },
 
-  nav: { overview: 'Overview', estimate: 'Valuation', history: 'History', method: 'Methodology' },
+  nav: { overview: 'Overview', estimate: 'Valuation', germany: 'Germany', history: 'History', method: 'Methodology' },
   skipLink: 'Skip to content',
   mainNav: 'Main navigation',
   homeAria: 'ImmoLens – Overview',
@@ -777,6 +808,35 @@ const en: Dict = {
     methodLink: 'How it is calculated',
     toTop: 'Back to top',
   },
+  germanyPage: {
+    badgeLabel: 'Germany',
+    badge: '505 areas · 2025 property market report',
+    title: 'What does a square metre cost in your region?',
+    lead: 'Price classes for new apartments and houses from the official market report, 2023 and 2024.',
+    search: 'City or district',
+    placeholder: 'e.g. Kaiserslautern',
+    kind: 'Property type',
+    kinds: { new: 'New apartment', detached: 'House' },
+    area: 'Floor area',
+    areaError: (max: number) => `Please enter a floor area up to ${max} m².`,
+    noMatch: 'No area found. Search for the city or the rural district (Landkreis).',
+    severalMatches: (n: number) => `${n} areas match:`,
+    below: (high: string) => `below ${high}`,
+    from: (low: string) => `${low} and more`,
+    between: (_low: string, lowEuro: string, high: string) => `${lowEuro} to below ${high}`,
+    perM2: (band: string) => `${band} per m²`,
+    perM2Head: 'per m²',
+    forArea: (area: string) => `for ${area} m²`,
+    year: 'Year',
+    tableCaption: (name: string) => `Price classes for ${name}`,
+    mapTitle: { new: 'New apartments, price per m² of floor area, 2024', detached: 'Existing detached one- and two-family houses, price per m² of floor area, 2024' },
+    mapLabel: 'Map of Germany by price class. Searching for a city or district shows the same values as text.',
+    noteScope:
+      'Price class of the area × floor area: not the value of an individual property and not a forecast. Prices can change within a class without showing here.',
+    noteEstimated: (share: number, figure: string) =>
+      `Some classes are estimates: for 2024, reported prices covered only ${share} % of Germany's area, and the report filled in the rest statistically. Figure ${figure} of the report shows which areas supplied data.`,
+  },
+
   sources: {
     source: 'Source',
     licence: 'Licence',
