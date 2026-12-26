@@ -1,4 +1,4 @@
-import type { DataSourceKind, EstimateResult, MarketRegion, MarketSnapshot, PropertyInput } from './contract'
+import type { EstimateResult, MarketRegion, MarketSnapshot, PropertyInput } from './contract'
 
 export interface HistoryEntry {
   id: string
@@ -15,14 +15,14 @@ export interface HistoryEntry {
   targetYear?: number
 }
 
-/** One history per data source, so synthetic and real values never mix. */
-function storageKey(kind: DataSourceKind, market: MarketSnapshot): string {
+/** The Berlin benchmark and trained markets keep separate histories. */
+function storageKey(market: MarketSnapshot): string {
   if (market.benchmark) return 'immolens.history.berlin.v2'
   // v2: values are carried forward to their valuation date (entries no longer sit in the data period).
-  return kind === 'synthetic' ? 'immolens.history.v1' : `immolens.history.v2.${kind}`
+  return 'immolens.history.v2.api'
 }
 
-export const DEFAULT_INPUT: PropertyInput = {
+const DEFAULT_INPUT: PropertyInput = {
   address: 'Lauterer Straße 45, 67657 Kaiserslautern',
   type: 'wohnung',
   area: 85,
@@ -56,11 +56,10 @@ export function createEntry(
 }
 
 /**
- * Example property for a market. Synthetic data keeps the German default; a trained
- * market gets a property in its largest region, of a type it actually has listings for.
+ * Example property for a market: in its largest region, of a type it actually has
+ * listings for.
  */
 export function exampleInput(market: MarketSnapshot): PropertyInput {
-  if (market.dataMode === 'synthetic') return DEFAULT_INPUT
   const region = market.regions.reduce<MarketRegion>((a, b) => (b.listings > a.listings ? b : a), market.regions[0] ?? market.national)
   const hasFlats = market.benchmark || market.national.medianPerM2.wohnung != null
   if (hasFlats) return { ...DEFAULT_INPUT, address: region.name }
@@ -78,10 +77,10 @@ export function exampleInput(market: MarketSnapshot): PropertyInput {
   }
 }
 
-/** Stored entries, or null when this source has no history yet. */
-export function loadHistory(kind: DataSourceKind, market: MarketSnapshot): HistoryEntry[] | null {
+/** Stored entries, or null when this market has no history yet. */
+export function loadHistory(market: MarketSnapshot): HistoryEntry[] | null {
   try {
-    const raw = localStorage.getItem(storageKey(kind, market))
+    const raw = localStorage.getItem(storageKey(market))
     if (raw === null) return null
     const parsed: unknown = JSON.parse(raw)
     return Array.isArray(parsed) ? (parsed as HistoryEntry[]) : null
@@ -91,10 +90,10 @@ export function loadHistory(kind: DataSourceKind, market: MarketSnapshot): Histo
 }
 
 /** Saves the entries; an empty history is removed from the device. */
-export function saveHistory(kind: DataSourceKind, market: MarketSnapshot, entries: HistoryEntry[]): void {
+export function saveHistory(market: MarketSnapshot, entries: HistoryEntry[]): void {
   try {
-    if (entries.length === 0) localStorage.removeItem(storageKey(kind, market))
-    else localStorage.setItem(storageKey(kind, market), JSON.stringify(entries))
+    if (entries.length === 0) localStorage.removeItem(storageKey(market))
+    else localStorage.setItem(storageKey(market), JSON.stringify(entries))
   } catch {
     // Storage may be unavailable (private mode); history then lives in memory only.
   }

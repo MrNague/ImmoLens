@@ -209,17 +209,14 @@ function BenchmarkMethod() {
   )
 }
 
-/** Synthetic demo or a model trained on a public dataset. */
+/** A model trained on a public dataset. */
 function ModelMethod() {
   const { t, f } = useI18n()
   const { market } = useMarket()
   const metrics = market.metrics
-  const isPublic = market.dataMode === 'public'
   const total = f.int(market.dataset.size)
   const period = `${market.dataset.periodStart} – ${market.dataset.periodEnd}`
-  const dataItems = isPublic
-    ? t.method.dataItemsPublic(total, market.regions.length, period, market.source.name)
-    : t.method.dataItems(total, market.regions.length)
+  const dataItems = t.method.dataItems(total, market.regions.length, period, market.source.name)
   const s = t.method.modelSections
   const sections = [
     { id: 'daten', label: s.data },
@@ -259,7 +256,7 @@ function ModelMethod() {
             <section id="modell" tabIndex={-1} aria-labelledby="h-modell" className="method-section">
               <h2 id="h-modell">2 {s.model}</h2>
               <p>
-                <strong>{t.method.algorithm}:</strong> {isPublic ? t.method.algorithmTextPublic : t.method.algorithmText}
+                <strong>{t.method.algorithm}:</strong> {t.method.algorithmText}
               </p>
               {metrics && (
                 <>
@@ -288,7 +285,7 @@ function ModelMethod() {
 
             <section id="hinweis" tabIndex={-1} aria-labelledby="h-hinweis" className="method-section">
               <h2 id="h-hinweis">3 {s.notice}</h2>
-              <p>{isPublic ? t.method.noticeTextPublic(market.source.name, market.source.license) : t.method.noticeText}</p>
+              <p>{t.method.noticeText(market.source.name, market.source.license)}</p>
               <p>{t.disclaimer}</p>
             </section>
           </div>

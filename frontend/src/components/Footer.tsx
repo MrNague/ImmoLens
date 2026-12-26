@@ -20,7 +20,6 @@ function backToTop() {
 /** `market` is null until the snapshot has loaded. */
 export default function Footer({ market }: { market: MarketSnapshot | null }) {
   const { t, f } = useI18n()
-  const synthetic = market?.dataMode === 'synthetic'
   const photos = Object.values(PHOTOS)
   const creditsRef = useRef<HTMLDialogElement>(null)
 
@@ -85,8 +84,7 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
             <div className="footer__col">
               <h2 className="footer__heading">{t.footer.dataTitle}</h2>
               <ul>
-                {market && synthetic && <li>{t.footer.synthetic}</li>}
-                {market && !synthetic && (
+                {market && (
                   <>
                     <li>{market.source.url ? <a href={market.source.url}>{market.source.name}</a> : market.source.name}</li>
                     <li className="footer__muted">

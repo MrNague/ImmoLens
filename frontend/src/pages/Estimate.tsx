@@ -135,7 +135,7 @@ interface EstimateProps {
 export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
   const { t } = useI18n()
   const { market, source } = useMarket()
-  const pickList = market.dataMode !== 'synthetic' && market.regions.length > 0
+  const pickList = market.regions.length > 0
   const benchmark = market.benchmark
   const fixed = market.fixedInputs ?? {}
   const shows = (key: keyof FixedInputs) => !benchmark && fixed[key] === undefined
@@ -210,7 +210,7 @@ export default function Estimate({ initialInput, onEstimate }: EstimateProps) {
       <PhotoHero photo={PHOTOS.berlinAerial} size="compact" shade={0.58}>
         <p className="eyebrow">{benchmark ? t.estimate.eyebrow(benchmark.anchorYear) : t.estimate.eyebrowGeneric(regionLabel(market.national.name, t))}</p>
         <h1 className="page-title">{benchmark ? t.estimate.title : t.estimate.titleGeneric}</h1>
-        <p className="hero-lead">{benchmark ? t.benchmark.calculation : t.estimate.subtitle(market.dataMode === 'synthetic' ? null : market.national.name)}</p>
+        <p className="hero-lead">{benchmark ? t.benchmark.calculation : t.estimate.subtitle(market.national.name)}</p>
       </PhotoHero>
 
       <ContourBackdrop>
@@ -642,7 +642,7 @@ function ModelQuality({ result, market }: { result: EstimateResult; market: Mark
   if (!metrics) return null
   const growth = regionalGrowth(market, result.region, new Date(result.valuationDate))
   const trend = growth === null ? t.estimate.noGrowth : t.estimate.trend[marketTrend(growth.rate)]
-  const note = market.dataMode === 'public' ? t.focus.publicNote(market.source.name) : t.focus.syntheticNote
+  const note = t.focus.publicNote(market.source.name)
   return (
     <section className="panel" aria-labelledby="quality-title">
       <h2 id="quality-title" className="panel__title">
