@@ -6,7 +6,7 @@ import Overview from './pages/Overview'
 import Estimate from './pages/Estimate'
 import History from './pages/History'
 import Method from './pages/Method'
-import { createEntry, exampleInput, loadHistory, saveHistory, seedHistory, sortByDate } from './data/history'
+import { createEntry, exampleInput, loadHistory, saveHistory, sortByDate } from './data/history'
 import type { HistoryEntry } from './data/history'
 import type { EstimateResult, MarketSnapshot, PropertyInput } from './data/contract'
 import { DataSourceError } from './data/contract'
@@ -15,7 +15,7 @@ import { navigate, pageFromHash } from './routes'
 import type { PageId } from './routes'
 import { I18nContext, buildI18n, initialLang, persistLang } from './i18n/context'
 import type { Lang } from './i18n/translations'
-import { applyTheme, initialTheme } from './theme'
+import { applyTheme, initialTheme, persistTheme } from './theme'
 import type { Theme } from './theme'
 
 const source = createDataSource()
@@ -32,28 +32,31 @@ export default function App() {
   const [history, setHistory] = useState<HistoryEntry[] | null>(null)
   const [draft, setDraft] = useState<PropertyInput | null>(null)
   const [draftKey, setDraftKey] = useState(0)
-  const [lang, setLang] = useState<Lang>(initialLang)
+  const [lang, setLangState] = useState<Lang>(initialLang)
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const market = load.status === 'ready' ? load.market : null
-  const i18n = useMemo(() => buildI18n(lang, setLang, market?.currency), [lang, market?.currency])
+  // Nothing is stored on the device until the visitor chooses a language or theme, or calculates a value.
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next)
+    persistLang(next)
+  }, [])
+  const i18n = useMemo(() => buildI18n(lang, setLang, market?.currency), [lang, setLang, market?.currency])
   const marketData = useMemo(() => (market ? { market, source } : null), [market])
 
   useEffect(() => {
-    persistLang(lang)
     document.documentElement.lang = lang
     document.title = market?.benchmark ? 'ImmoLens · Berlin' : lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
   }, [lang, market])
 
   useEffect(() => applyTheme(theme), [theme])
 
-  // Market snapshot first, then the history (seeded with example estimates on first visit).
+  // Market snapshot first, then the history saved in this browser.
   useEffect(() => {
     const controller = new AbortController()
     ;(async () => {
       try {
         const snapshot = await source.loadMarket(controller.signal)
-        const stored = loadHistory(source.kind, snapshot)
-        const entries = sortByDate(stored ?? (await seedHistory(source, snapshot)))
+        const entries = sortByDate(loadHistory(source.kind, snapshot) ?? [])
         if (controller.signal.aborted) return
         setHistory(entries)
         setLoad({ status: 'ready', market: snapshot })
@@ -74,14 +77,21 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  useEffect(() => {
-    if (history && market) saveHistory(source.kind, market, history)
-  }, [history, market])
+  function changeHistory(next: HistoryEntry[]) {
+    setHistory(next)
+    if (market) saveHistory(source.kind, market, next)
+  }
 
-  const addEstimate = useCallback((input: PropertyInput, result: EstimateResult, targetYear: number) => {
-    setHistory((h) => [...(h ?? []), createEntry(input, result, undefined, targetYear)])
+  function addEstimate(input: PropertyInput, result: EstimateResult, targetYear: number) {
+    changeHistory([...(history ?? []), createEntry(input, result, undefined, targetYear)])
     setDraft(input)
-  }, [])
+  }
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    persistTheme(next)
+  }
 
   function reuse(input: PropertyInput) {
     setDraft(input)
@@ -97,7 +107,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         {i18n.t.skipLink}
       </a>
-      <Header page={page} theme={theme} onToggleTheme={() => setTheme((v) => (v === 'dark' ? 'light' : 'dark'))} />
+      <Header page={page} theme={theme} onToggleTheme={toggleTheme} />
       <main id="main">
         {marketData ? (
           <MarketContext.Provider value={marketData}>
@@ -107,7 +117,7 @@ export default function App() {
             {page === 'estimate' && (
               <Estimate key={draftKey} initialInput={draft ?? latest?.input ?? exampleInput(marketData.market)} onEstimate={addEstimate} />
             )}
-            {page === 'history' && <History entries={entries} onReuse={reuse} onClear={() => setHistory([])} />}
+            {page === 'history' && <History entries={entries} onReuse={reuse} onClear={() => changeHistory([])} />}
             {page === 'method' && <Method />}
           </MarketContext.Provider>
         ) : (

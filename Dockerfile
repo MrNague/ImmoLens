@@ -34,4 +34,5 @@ USER immolens
 
 EXPOSE 8000
 # Render (and most hosts) pass the port in $PORT.
-CMD ["sh", "-c", "uvicorn server:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+# No access log: it would record visitors' IP addresses. Errors are still logged.
+CMD ["sh", "-c", "uvicorn server:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*' --no-access-log"]

@@ -7,7 +7,7 @@ import History from '../../src/pages/History'
 import { createEntry, exampleInput } from '../../src/data/history'
 import { I18nContext, buildI18n } from '../../src/i18n/context'
 import type { Lang } from '../../src/i18n/translations'
-import { applyTheme, initialTheme } from '../../src/theme'
+import { initialTheme, persistTheme } from '../../src/theme'
 import type { Theme } from '../../src/theme'
 import { berlinResult, berlinSnapshot, renderWithMarket } from './fixtures'
 
@@ -24,8 +24,7 @@ function HeaderHarness() {
 describe('theme', () => {
   it('is light unless dark was chosen before', () => {
     expect(initialTheme()).toBe('light')
-    applyTheme('dark')
-    expect(document.documentElement.dataset.theme).toBe('dark')
+    persistTheme('dark')
     expect(initialTheme()).toBe('dark')
   })
 })

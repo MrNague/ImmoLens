@@ -50,6 +50,34 @@ def test_memory_stays_bounded_under_many_fake_clients():
     assert len(limiter._hits) == 100
 
 
+def test_purge_forgets_clients_once_the_window_has_passed():
+    clock = FakeClock()
+    limiter = SlidingWindowLimiter(Rule(2, 60), clock=clock)
+    limiter.hit("old")
+    clock.now += 30
+    limiter.hit("recent")
+    clock.now += 30
+    limiter.purge()
+    assert list(limiter._hits) == ["recent"]
+    limiter.hit("recent")
+    assert limiter.hit("recent") > 0       # a purge does not reset a running count
+
+
+def test_server_purges_addresses_without_new_requests(monkeypatch):
+    import time
+    import server
+
+    limiter = SlidingWindowLimiter(Rule(5, 0.05))
+    monkeypatch.setattr(server, "api_limiter", limiter)
+    monkeypatch.setattr(server, "PURGE_SECONDS", 0.01)
+    with TestClient(server.app) as client:
+        client.get("/api/v2/market")
+        deadline = time.monotonic() + 5
+        while limiter._hits and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert not limiter._hits
+
+
 def test_client_id_uses_only_the_configured_header():
     scope = {
         "client": ("10.0.0.7", 5000),
