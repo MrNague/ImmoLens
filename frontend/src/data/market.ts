@@ -1,6 +1,9 @@
 /** Source-independent helpers over a MarketSnapshot (contract v1). */
-import type { EstimateResult, EstimateWarning, MarketRegion, MarketSnapshot, PropertyInput, RealPrice } from './contract'
-import { clamp } from '../utils/random'
+import type { EstimateResult, MarketRegion, MarketSnapshot, PropertyInput, RealPrice } from './contract'
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
 
 const UMLAUTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }
 
@@ -137,15 +140,6 @@ export function marketTrend(growth: number): MarketTrend {
   if (growth >= 0.015) return 'stable'
   if (growth >= 0) return 'subdued'
   return 'declining'
-}
-
-/** Warnings the frontend can derive itself (used by the synthetic source). */
-export function deriveWarnings(market: MarketSnapshot, matched: boolean, date: Date): EstimateWarning[] {
-  const warnings: EstimateWarning[] = []
-  if (market.dataMode === 'synthetic') warnings.push('SYNTHETIC_DATA')
-  if (!matched) warnings.push('REGION_NOT_RECOGNIZED')
-  if (monthOffset(market, date) > indexLength(market) - 1) warnings.push('VALUATION_AFTER_DATA_PERIOD')
-  return warnings
 }
 
 /* ---------- after the data: observed index, then trend model to 2050 ---------- */
@@ -298,38 +292,6 @@ function sigmaAt(market: MarketSnapshot, region: MarketRegion, offset: number): 
   if (offset <= known) return indexed
   const { sigma } = growth(market, trendOf(market, region), (offset - known) / 12)
   return Math.sqrt(indexed ** 2 + sigma ** 2)
-}
-
-export interface Projection {
-  /** Value at `date` ÷ value at the end of the data. */
-  factor: number
-  /** Last month of data the value is carried forward from. */
-  from: Date
-  /** Estimate at the end of the data, before carrying it forward. */
-  dataPrice: number
-  dataLow: number | null
-  dataHigh: number | null
-}
-
-/**
- * Carries an estimate made at the end of the data forward to its valuation date: the
- * price follows the observed index and then the trend, the range widens with the
- * distance. Unchanged inside the data.
- */
-export function projectToDate(market: MarketSnapshot, result: EstimateResult): EstimateResult {
-  const last = indexLength(market) - 1
-  const offset = monthOffset(market, new Date(result.valuationDate))
-  if (offset <= last) return { ...result, projection: null }
-  const factor = marketLevel(market, result.region, offset) / result.region.index[last]
-  const sigma = sigmaAt(market, result.region, offset)
-  return {
-    ...result,
-    price: result.price * factor,
-    pricePerM2: result.pricePerM2 * factor,
-    low: result.low === null ? null : result.low * factor * Math.exp(-Z80 * sigma),
-    high: result.high === null ? null : result.high * factor * Math.exp(Z80 * sigma),
-    projection: { factor, from: periodEnd(market), dataPrice: result.price, dataLow: result.low, dataHigh: result.high },
-  }
 }
 
 export type ForecastSource = 'market_data' | 'observed_index' | 'interpolated_index' | 'scenario'

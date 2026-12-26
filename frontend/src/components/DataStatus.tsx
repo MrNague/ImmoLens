@@ -3,11 +3,10 @@ import PhotoHero from './PhotoHero'
 import { IconInfo } from './Icons'
 import { PHOTOS } from '../data/photos'
 import { useI18n } from '../i18n/context'
-import type { DataErrorCode, DataSourceKind } from '../data/contract'
+import type { DataErrorCode } from '../data/contract'
 
 interface DataStatusProps {
   state: 'loading' | { error: DataErrorCode }
-  sourceKind: DataSourceKind
   onRetry: () => void
 }
 
@@ -15,7 +14,7 @@ interface DataStatusProps {
 const SLOW_MS = 5000
 
 /** Shown instead of the pages while the market snapshot loads or failed to load. */
-export default function DataStatus({ state, sourceKind, onRetry }: DataStatusProps) {
+export default function DataStatus({ state, onRetry }: DataStatusProps) {
   const { t } = useI18n()
   const loading = state === 'loading'
   const [slow, setSlow] = useState(false)
@@ -32,7 +31,7 @@ export default function DataStatus({ state, sourceKind, onRetry }: DataStatusPro
   return (
     <>
       <PhotoHero photo={PHOTOS.berlinAerial} size="compact" shade={0.62}>
-        <p className="eyebrow">{sourceKind === 'api' ? t.data.sourceApi : t.data.sourceSynthetic}</p>
+        <p className="eyebrow">{t.data.sourceApi}</p>
         <h1 className="page-title">{t.data.title}</h1>
       </PhotoHero>
       <div className="container overlap">
@@ -41,7 +40,7 @@ export default function DataStatus({ state, sourceKind, onRetry }: DataStatusPro
             <span className="spinner" aria-hidden="true" />
             <div>
               <p>{t.data.loading}</p>
-              {slow && sourceKind === 'api' && <p className="muted">{t.data.wakingUp}</p>}
+              {slow && <p className="muted">{t.data.wakingUp}</p>}
             </div>
           </section>
         ) : (
@@ -50,7 +49,7 @@ export default function DataStatus({ state, sourceKind, onRetry }: DataStatusPro
             <div>
               <h2 className="panel__title">{t.data.errorTitle}</h2>
               <p>{t.data.errors[state.error]}</p>
-              {sourceKind === 'api' && <p className="muted">{t.data.apiHint}</p>}
+              <p className="muted">{t.data.apiHint}</p>
               <button type="button" className="btn btn--primary" onClick={onRetry}>
                 {t.data.retry}
               </button>

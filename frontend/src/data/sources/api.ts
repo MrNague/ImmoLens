@@ -1,4 +1,4 @@
-/** 'api' data source: the backend market model (GET /v2/market, POST /v3/estimate). */
+/** Data source: the backend market model (GET /v2/market, POST /v3/estimate). */
 import { DataSourceError } from '../contract'
 import type {
   Condition,
@@ -202,10 +202,11 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
   if (wire.contract_version !== CONTRACT_VERSION) {
     throw new DataSourceError('contract', `Unsupported contract version ${wire.contract_version}`)
   }
+  // The backend can still train on generated listings. Those must never look like real prices.
+  if (wire.data_mode !== 'public') throw new DataSourceError('contract', 'Synthetic market data are not shown')
   const m = wire.metrics
   return {
     modelId: wire.model_id,
-    dataMode: wire.data_mode,
     source: { name: wire.source.name, license: wire.source.license, url: wire.source.url, priceKind: wire.source.price_kind },
     currency: wire.currency ?? 'EUR',
     dataset: {
@@ -256,8 +257,6 @@ function isoDay(date: Date): string {
 }
 
 export const apiSource: DataSource = {
-  kind: 'api',
-
   async loadMarket(signal?: AbortSignal) {
     return toSnapshot(await request<WireMarket>('/v2/market', { signal }, FIRST_LOAD_TIMEOUT_MS))
   },

@@ -1,8 +1,7 @@
 """Synthetic listings in the contract layout (stand-in until a public dataset).
 
-Mirrors the frontend's synthetic model (frontend/src/data/model.ts) and reads
-the same region parameters (frontend/src/data/synthetic-regions.json), so the
-'synthetic' and 'api' data sources tell a consistent story.
+Region parameters are in synthetic-regions.json. The website refuses to show
+markets trained on these listings.
 
     python -m immolens_market.synthetic --rows 6000 --output data/synthetic/listings.csv
 """
@@ -17,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 
-REGIONS_FILE = Path(__file__).resolve().parent.parent / "frontend" / "src" / "data" / "synthetic-regions.json"
+REGIONS_FILE = Path(__file__).resolve().parent / "synthetic-regions.json"
 
 START = pd.Timestamp("2020-01-01")
 MONTHS = 83  # Jan 2020 .. Nov 2026

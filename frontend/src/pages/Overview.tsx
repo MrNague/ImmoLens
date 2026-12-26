@@ -203,7 +203,6 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
               : t.overview.flow.stepsGeneric({
                   size: f.int(market.dataset.size),
                   period: `${market.dataset.periodStart} – ${market.dataset.periodEnd}`,
-                  synthetic: market.dataMode === 'synthetic',
                   result: price === null ? '–' : f.price(price),
                 })
             ).map((step, i, steps) => (

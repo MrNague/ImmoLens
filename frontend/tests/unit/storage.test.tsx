@@ -1,11 +1,16 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { DataSource } from '../../src/data/contract'
 import { berlinSnapshot, fakeSource } from './fixtures'
 
-vi.mock('../../src/data/source', async (original) => ({
-  ...(await original<typeof import('../../src/data/source')>()),
-  createDataSource: () => fakeSource(berlinSnapshot()).source,
+vi.mock('../../src/data/sources/api', async (original) => ({
+  ...(await original<typeof import('../../src/data/sources/api')>()),
+  // Built on first use: this factory runs before the fixtures are imported.
+  apiSource: {
+    loadMarket: async () => berlinSnapshot(),
+    estimate: (...args: Parameters<DataSource['estimate']>) => fakeSource(berlinSnapshot()).source.estimate(...args),
+  },
 }))
 
 import App from '../../src/App'
