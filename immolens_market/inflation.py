@@ -46,17 +46,38 @@ class ConsumerPrices:
             "source_url": SOURCE_URL,
         }
 
+    def _index(self, ordinal: int) -> float:
+        """CPI of a month; after the last value it grows at the assumed rate."""
+        if ordinal > self.end:
+            return self.values[-1] * (1 + ASSUMED_ANNUAL_INFLATION) ** ((ordinal - self.end) / 12)
+        return self.values[ordinal - self.start]
+
+    def growth_since(self, base_year: int, years: tuple[int, ...]) -> dict:
+        """Price level against the mean of ``base_year``: latest month, then July of each year."""
+        first = _ordinal(date(base_year, 1, 1)) - self.start
+        base = self.values[first:first + 12]
+        if first < 0 or len(base) != 12:
+            raise ValueError(f"CPI requires all months of {base_year}")
+        months = [self.end, *(o for o in (_ordinal(date(year, 7, 1)) for year in years) if o > self.end)]
+        return {
+            "base_year": base_year,
+            "observed_until": self.info["observed_until"],
+            "assumed_annual_rate": ASSUMED_ANNUAL_INFLATION,
+            "source_name": self.info["source_name"],
+            "source_url": SOURCE_URL,
+            "points": [
+                {"month": date(o // 12, o % 12 + 1, 1), "factor": round(self._index(o) / mean(base), 5),
+                 "source": "assumption" if o > self.end else "observed"}
+                for o in months
+            ],
+        }
+
     def adjust(self, month: date, amounts: dict) -> dict | None:
         ordinal = _ordinal(month)
         if ordinal < self.start:
             return None
         beyond = ordinal > self.end
-        if beyond:
-            years = (ordinal - self.end) / 12
-            index = self.values[-1] * (1 + ASSUMED_ANNUAL_INFLATION) ** years
-        else:
-            index = self.values[ordinal - self.start]
-        factor = self.reference_index / index
+        factor = self.reference_index / self._index(ordinal)
         values = {key: None if amount is None else round(amount * factor, 2)
                   for key, amount in amounts.items()}
         return {**values, "source": "assumption" if beyond else "observed"}
