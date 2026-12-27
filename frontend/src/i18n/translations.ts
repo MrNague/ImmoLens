@@ -13,7 +13,7 @@ const de = {
   },
 
   // Navigation & header
-  nav: { overview: 'Übersicht', estimate: 'Schätzung', germany: 'Deutschland', history: 'Verlauf', method: 'Methodik' },
+  nav: { overview: 'Übersicht', estimate: 'Schätzung', germany: 'Deutschland', history: 'Verlauf', method: 'Methodik', mlDemo: 'ML-Demo' },
   skipLink: 'Zum Inhalt',
   mainNav: 'Hauptnavigation',
   homeAria: 'ImmoLens – Übersicht',
@@ -319,6 +319,52 @@ const de = {
       `Einige Klassen sind geschätzt: Gemeldete Preise lagen 2024 nur für ${share} % der Fläche Deutschlands vor, den Rest hat der Bericht statistisch ergänzt. Welche Gebiete Daten geliefert haben, zeigt der Bericht in Abb. ${figure}.`,
   },
 
+  mlDemo: {
+    badgeLabel: 'ML-Demo',
+    badge: 'Synthetische Daten',
+    title: 'Wie ein Modell Preise lernt',
+    lead: 'Ein Entscheidungsbaum-Modell lernt aus erfundenen Wohnungen und Häusern und wird danach geprüft.',
+    banner: 'Synthetische Daten: Alle Preise sind erfunden.',
+    dataWarning: 'Auch die Preise zu echten Städtenamen sagen nichts über den Markt aus. Amtliche Preise stehen auf den anderen Seiten.',
+    dataTitle: '1. Die Daten',
+    dataText: (rows: string, regions: number, from: string, to: string) =>
+      `Ein Programm hat ${rows} Wohnungen und Häuser in ${regions} Regionen erzeugt, mit Angebotsdatum von ${from} bis ${to}. Aus den Merkmalen berechnet es einen Preis und verändert ihn zufällig. Sechs Beispiele:`,
+    homesCaption: 'Sechs erfundene Beispiele',
+    region: 'Region',
+    type: 'Art',
+    year: 'Baujahr',
+    condition: 'Zustand',
+    inventedPrice: 'Erfundener Preis',
+    types: { wohnung: 'Wohnung', haus: 'Haus' } as Record<string, string>,
+    conditions: { neuwertig: 'neuwertig', gepflegt: 'gepflegt', renovierung: 'renovierungsbedürftig' } as Record<string, string>,
+    trainingTitle: '2. Das Training',
+    trainingText:
+      'Ohne Bäume schätzt das Modell überall denselben Preis. Jeder weitere Baum korrigiert einen Teil der verbliebenen Fehler. Das Training endet, wenn zusätzliche Bäume nicht mehr helfen.',
+    slider: 'Anzahl der Bäume',
+    sliderValue: (trees: number, error: string) => `${trees} ${trees === 1 ? 'Baum' : 'Bäume'}: ${error} Fehler`,
+    chartTitle: 'Mittlerer Fehler bei Angeboten, die das Modell nicht kannte',
+    chartLabel: (first: string, last: string, trees: number) => `Der mittlere Fehler sinkt von ${first} ohne Bäume auf ${last} mit ${trees} Bäumen.`,
+    estimatesCaption: (trees: number) => `Schätzungen mit ${trees} ${trees === 1 ? 'Baum' : 'Bäumen'}`,
+    estimate: 'Schätzung',
+    evaluationTitle: '3. Die Prüfung',
+    evaluationText: (train: string, test: string, from: string) =>
+      `Das Modell lernt aus den ${train} älteren Angeboten. Geprüft wird es mit den ${test} neuesten, ab ${from}, die es nie gesehen hat.`,
+    resultsCaption: 'Mittlerer Fehler in Prozent des Preises',
+    simple: 'Einfache Rechnung',
+    simpleNote: 'Median der Preise je m² in der Region × Fläche',
+    model: (trees: number) => `Modell mit ${trees} Bäumen`,
+    modelNote: 'Nutzt alle Merkmale',
+    lowest: 'Kleinster möglicher Fehler',
+    lowestNote: 'Wer die Preisformel genau kennt, irrt sich nur noch um den Zufall',
+    limitsTitle: '4. Die Grenzen',
+    limitNoise: (noise: string, lowest: string) =>
+      `Jeder Preis enthält einen Zufallsanteil von etwa ${noise} %. Deshalb kann hier kein Modell dauerhaft unter ${lowest} Fehler kommen. Bei echten Verkäufen ist diese Grenze unbekannt.`,
+    limitTraining: (train: string) =>
+      `Bei den Angeboten aus dem Training beträgt der Fehler nur ${train}. Das Modell hat dort auch etwas Zufall auswendig gelernt. Darum zählt nur die Prüfung mit unbekannten Angeboten.`,
+    limitMarket: 'Die Ergebnisse gelten nur für diese erfundenen Daten. Wie genau das Modell bei echten Wohnungen wäre, ist nicht gemessen.',
+    limitReplay: 'Diese Seite zeigt ein aufgezeichnetes Training. Sie trainiert nichts live und schätzt keine eigenen Immobilien.',
+  },
+
   sources: {
     source: 'Quelle',
     licence: 'Lizenz',
@@ -343,7 +389,7 @@ const en: Dict = {
     ticker: 'BER·APT',
   },
 
-  nav: { overview: 'Overview', estimate: 'Valuation', germany: 'Germany', history: 'History', method: 'Methodology' },
+  nav: { overview: 'Overview', estimate: 'Valuation', germany: 'Germany', history: 'History', method: 'Methodology', mlDemo: 'ML demo' },
   skipLink: 'Skip to content',
   mainNav: 'Main navigation',
   homeAria: 'ImmoLens – Overview',
@@ -636,6 +682,52 @@ const en: Dict = {
       'Property prices can move differently from inflation. In Berlin, for example, the reference price per m² fell by 2.4% from 2022 to 2025, while consumer prices rose by 10.7%.',
     noteEstimated: (share: number, figure: string) =>
       `Some classes are estimates: for 2024, reported prices covered only ${share} % of Germany's area, and the report filled in the rest statistically. Figure ${figure} of the report shows which areas supplied data.`,
+  },
+
+  mlDemo: {
+    badgeLabel: 'ML demo',
+    badge: 'Synthetic data',
+    title: 'How a model learns prices',
+    lead: 'A decision tree model learns from invented apartments and houses and is then tested.',
+    banner: 'Synthetic data: all prices are invented.',
+    dataWarning: 'The prices next to real city names say nothing about the market either. Official prices are on the other pages.',
+    dataTitle: '1. The data',
+    dataText: (rows: string, regions: number, from: string, to: string) =>
+      `A program generated ${rows} apartments and houses in ${regions} regions, listed between ${from} and ${to}. It calculates a price from their features and changes it at random. Six examples:`,
+    homesCaption: 'Six invented examples',
+    region: 'Region',
+    type: 'Type',
+    year: 'Built',
+    condition: 'Condition',
+    inventedPrice: 'Invented price',
+    types: { wohnung: 'Apartment', haus: 'House' },
+    conditions: { neuwertig: 'as new', gepflegt: 'well kept', renovierung: 'needs renovation' },
+    trainingTitle: '2. The training',
+    trainingText:
+      'Without trees, the model estimates the same price everywhere. Each further tree corrects part of the remaining errors. Training ends when more trees no longer help.',
+    slider: 'Number of trees',
+    sliderValue: (trees: number, error: string) => `${trees} ${trees === 1 ? 'tree' : 'trees'}: ${error} error`,
+    chartTitle: 'Mean error on listings the model had not seen',
+    chartLabel: (first: string, last: string, trees: number) => `The mean error falls from ${first} without trees to ${last} with ${trees} trees.`,
+    estimatesCaption: (trees: number) => `Estimates with ${trees} ${trees === 1 ? 'tree' : 'trees'}`,
+    estimate: 'Estimate',
+    evaluationTitle: '3. The test',
+    evaluationText: (train: string, test: string, from: string) =>
+      `The model learns from the ${train} older listings. It is tested on the ${test} most recent ones, from ${from}, which it has never seen.`,
+    resultsCaption: 'Mean error in percent of the price',
+    simple: 'Simple calculation',
+    simpleNote: 'Median price per m² of the region × floor area',
+    model: (trees: number) => `Model with ${trees} trees`,
+    modelNote: 'Uses all features',
+    lowest: 'Lowest possible error',
+    lowestNote: 'Someone who knows the exact price formula is wrong only by the random part',
+    limitsTitle: '4. The limits',
+    limitNoise: (noise: string, lowest: string) =>
+      `Every price contains a random part of about ${noise} %. No model can therefore stay below an error of ${lowest} here. For real sales, this limit is unknown.`,
+    limitTraining: (train: string) =>
+      `On the listings used for training, the error is only ${train}. The model has memorised some of the random part there. Only the test on unseen listings counts.`,
+    limitMarket: 'The results hold for these invented data only. How accurate the model would be for real homes has not been measured.',
+    limitReplay: 'This page shows a recorded training run. It trains nothing live and does not value your own property.',
   },
 
   sources: {

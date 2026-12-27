@@ -1,0 +1,151 @@
+/* Page #/ml-demo: recorded training on synthetic data. */
+.ml-demo__banner {
+  position: sticky;
+  top: calc(var(--header-h) + 1px);
+  z-index: 20;
+  margin: 0;
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #2b1d00;
+  background: #ffd479;
+}
+
+.ml-demo__banner .container {
+  display: block;
+}
+
+.ml-demo {
+  display: grid;
+  gap: 56px;
+}
+
+.ml-demo section > p + p {
+  margin-top: 10px;
+}
+
+.ml-demo > section {
+  min-width: 0;
+}
+
+.ml-demo h2 {
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+
+.ml-demo section > p,
+.ml-demo li {
+  max-width: 68ch;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+
+.ml-demo ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.ml-demo__scroll {
+  overflow-x: auto;
+}
+
+.ml-demo__table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-demo__table caption,
+.ml-demo figcaption {
+  padding-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.ml-demo__table th,
+.ml-demo__table td {
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ml-demo__table thead th {
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.ml-demo__slider {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 15em;
+  gap: 16px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.ml-demo__slider label,
+.ml-demo__slider output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-demo__slider input {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--pri);
+}
+
+.ml-demo__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.ml-demo figure {
+  margin: 20px 0 0;
+}
+
+.ml-demo__axis {
+  font-size: 13px;
+  text-align: center;
+  color: var(--mut);
+}
+
+.ml-demo__results {
+  max-width: 680px;
+}
+
+.ml-demo__results th {
+  white-space: normal;
+}
+
+.ml-demo__results th span {
+  display: block;
+  font-size: 14px;
+  color: var(--mut);
+}
+
+.ml-demo__results td {
+  font-size: 20px;
+  font-weight: 700;
+  text-align: right;
+}
+
+@media (max-width: 860px) {
+  .ml-demo__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .ml-demo__slider {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}

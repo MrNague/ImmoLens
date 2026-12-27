@@ -1,5 +1,5 @@
 /** Pages in the main navigation. */
-export type NavPageId = 'overview' | 'estimate' | 'germany' | 'history' | 'method'
+export type NavPageId = 'overview' | 'estimate' | 'germany' | 'history' | 'method' | 'mlDemo'
 /** Legal pages, linked in the footer only. */
 export type LegalPageId = 'imprint' | 'privacy'
 export type PageId = NavPageId | LegalPageId
@@ -11,6 +11,7 @@ export const PAGES: { id: NavPageId; slug: string }[] = [
   { id: 'germany', slug: 'deutschland' },
   { id: 'history', slug: 'verlauf' },
   { id: 'method', slug: 'methodik' },
+  { id: 'mlDemo', slug: 'ml-demo' },
 ]
 
 /** Labels come from the translations (t.legal[id]). */
