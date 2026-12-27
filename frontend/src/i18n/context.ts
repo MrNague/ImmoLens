@@ -41,8 +41,3 @@ export const I18nContext = createContext<I18n>(buildI18n('de', () => {}))
 export function useI18n(): I18n {
   return useContext(I18nContext)
 }
-
-/** Region names are German city names; only the national fallback is translated. */
-export function regionLabel(name: string, t: Dict): string {
-  return name === 'Deutschland' ? t.germany : name
-}

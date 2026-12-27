@@ -42,7 +42,7 @@ export default function Footer({ market }: { market: MarketSnapshot | null }) {
             <p className="footer__tagline">{t.footer.tagline}</p>
             {market && (
               <ul className="footer__chips">
-                {market.benchmark && <li className="footer__chip footer__chip--live">{t.footer.pilot}</li>}
+                <li className="footer__chip footer__chip--live">{t.footer.pilot}</li>
                 <li className="footer__chip">{t.footer.dataAsOf(f.monthYear(periodEnd(market)))}</li>
               </ul>
             )}

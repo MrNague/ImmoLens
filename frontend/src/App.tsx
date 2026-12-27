@@ -48,7 +48,7 @@ export default function App() {
     document.documentElement.lang = lang
     if (page === 'germany') document.title = `ImmoLens · ${i18n.t.nav.germany}`
     else if (page === 'imprint' || page === 'privacy') document.title = `ImmoLens · ${i18n.t.legal[page]}`
-    else document.title = market?.benchmark ? 'ImmoLens · Berlin' : lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
+    else document.title = market ? 'ImmoLens · Berlin' : lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
   }, [lang, market, page, i18n])
 
   useEffect(() => applyTheme(theme), [theme])
@@ -59,7 +59,7 @@ export default function App() {
     ;(async () => {
       try {
         const snapshot = await source.loadMarket(controller.signal)
-        const entries = sortByDate(loadHistory(snapshot) ?? [])
+        const entries = sortByDate(loadHistory() ?? [])
         if (controller.signal.aborted) return
         setHistory(entries)
         setLoad({ status: 'ready', market: snapshot })
@@ -82,7 +82,7 @@ export default function App() {
 
   function changeHistory(next: HistoryEntry[]) {
     setHistory(next)
-    if (market) saveHistory(market, next)
+    if (market) saveHistory(next)
   }
 
   function addEstimate(input: PropertyInput, result: EstimateResult, targetYear: number) {
