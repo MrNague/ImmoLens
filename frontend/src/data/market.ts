@@ -1,52 +1,8 @@
 /** Source-independent helpers over a MarketSnapshot (contract v1). */
-import type { EstimateResult, MarketRegion, MarketSnapshot, PropertyInput, RealPrice } from './contract'
+import type { EstimateResult, MarketRegion, MarketSnapshot, RealPrice } from './contract'
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
-}
-
-const UMLAUTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }
-
-function fold(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[äöüß]/g, (c) => UMLAUTS[c])
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-}
-
-export interface RegionMatch {
-  region: MarketRegion
-  matched: boolean
-}
-
-/** Alias first, then the longest postal-code prefix; same rule as the backend. */
-export function matchRegion(market: MarketSnapshot, address: string): RegionMatch {
-  const text = address.toLowerCase()
-  const folded = fold(address)
-
-  for (const region of market.regions) {
-    if (region.aliases.some((alias) => text.includes(alias) || folded.includes(alias))) {
-      return { region, matched: true }
-    }
-  }
-
-  const plz = /\b(\d{5})\b/.exec(text)?.[1]
-  if (plz) {
-    let best: MarketRegion | null = null
-    let bestLength = 0
-    for (const region of market.regions) {
-      for (const prefix of region.plz) {
-        if (plz.startsWith(prefix) && prefix.length > bestLength) {
-          best = region
-          bestLength = prefix.length
-        }
-      }
-    }
-    if (best) return { region: best, matched: true }
-  }
-
-  return { region: market.national, matched: false }
 }
 
 export function findRegion(market: MarketSnapshot, id: string): MarketRegion {
@@ -104,44 +60,6 @@ export function valueSeries(market: MarketSnapshot, region: MarketRegion, price:
   return points
 }
 
-/** Index of the first projected point, or undefined when all points are data. */
-export function projectedFrom(points: SeriesPoint[]): number | undefined {
-  const index = points.findIndex((p) => p.projected)
-  return index < 0 ? undefined : index
-}
-
-export interface Growth {
-  /** Compound annual rate. */
-  rate: number
-  /** Whole years the rate is measured over (1–5). */
-  years: number
-}
-
-/** Compound annual growth over up to five whole years; null with less than a year of data. */
-export function regionalGrowth(market: MarketSnapshot, region: MarketRegion, date: Date = new Date()): Growth | null {
-  const now = monthIndex(market, date)
-  const years = Math.min(5, Math.floor(now / 12))
-  if (years < 1) return null
-  const then = now - years * 12
-  return { rate: Math.pow(region.index[now] / region.index[then], 1 / years) - 1, years }
-}
-
-/** Typical price of a similar property in the region at `date`. */
-export function regionalMedian(market: MarketSnapshot, region: MarketRegion, input: PropertyInput, date: Date): number {
-  const perM2 =
-    region.medianPerM2[input.type] ?? market.national.medianPerM2[input.type] ?? region.pricePerM2
-  return perM2 * input.area * marketLevel(market, region, Math.max(0, monthOffset(market, date)))
-}
-
-export type MarketTrend = 'dynamic' | 'stable' | 'subdued' | 'declining'
-
-export function marketTrend(growth: number): MarketTrend {
-  if (growth >= 0.04) return 'dynamic'
-  if (growth >= 0.015) return 'stable'
-  if (growth >= 0) return 'subdued'
-  return 'declining'
-}
-
 /* ---------- after the data: observed index, then trend model to 2050 ---------- */
 
 /**
@@ -197,11 +115,6 @@ function observedOf(market: MarketSnapshot, region: MarketRegion): number[] {
 /** Offset of the last month whose price level is known (data, then observed index). */
 function knownLast(market: MarketSnapshot): number {
   return indexLength(market) - 1 + (market.national.observed?.length ?? 0)
-}
-
-/** Last month with a known price level: end of the data or of the observed index. */
-export function knownEnd(market: MarketSnapshot): Date {
-  return monthDate(market, knownLast(market))
 }
 
 /** Price level at a known month (inside the data or the observed index). */
@@ -366,40 +279,8 @@ export function forecast(market: MarketSnapshot, result: EstimateResult): Foreca
   }
 }
 
-/** Monthly values shown up to the estimate's month. */
-export function estimateSeries(market: MarketSnapshot, result: EstimateResult): SeriesPoint[] {
-  const date = new Date(result.valuationDate)
-  const forecast = result.forecast
-  if (!forecast?.history) return valueSeries(market, result.region, result.price, date)
-  const last = monthOffset(market, date) + 1
-  if (last <= forecast.history.length) return forecast.history.slice(0, last)
-  return [...forecast.history, ...forecast.points.slice(0, last - forecast.history.length)]
-}
-
 /** Forecast point for a month (the closest one inside the forecast). */
 export function forecastAt(fc: Forecast, date: Date): ForecastPoint {
   const months = (date.getFullYear() - fc.start.getFullYear()) * 12 + date.getMonth() - fc.start.getMonth()
   return fc.points[Math.min(Math.max(months, 1), fc.points.length) - 1]
-}
-
-/* ---------- region list ---------- */
-
-export interface RegionGroup {
-  /** City name, or '' for regions without a postal code in their name. */
-  label: string
-  regions: { region: MarketRegion; label: string }[]
-}
-
-/** Regions grouped by city for a picker: "Seattle 98103" → group "Seattle", option "98103". */
-export function regionGroups(market: MarketSnapshot): RegionGroup[] {
-  const groups = new Map<string, RegionGroup>()
-  const sorted = [...market.regions].sort((a, b) => a.name.localeCompare(b.name))
-  for (const region of sorted) {
-    const parts = /^(.*\S)\s+(\d{4,5})$/.exec(region.name)
-    const label = parts?.[1] ?? ''
-    const group = groups.get(label) ?? { label, regions: [] }
-    group.regions.push({ region, label: parts?.[2] ?? region.name })
-    groups.set(label, group)
-  }
-  return [...groups.values()]
 }
