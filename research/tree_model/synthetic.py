@@ -67,6 +67,11 @@ def generate(rows: int = 6000, seed: int = 20260101) -> pd.DataFrame:
     garden = np.where(is_haus, rng.random(rows) < 0.85, rng.random(rows) < 0.15).astype(int)
     station = (rng.random(rows) * 80).round() / 10
     month = rng.integers(0, MONTHS, size=rows)
+    # Own generator: the features above keep the values they had before these were added.
+    extra = np.random.default_rng([seed, 1])
+    bathrooms = (area / 90 + 0.35 * extra.normal(size=rows)).round().clip(1, 4).astype(int)
+    kitchen = (extra.random(rows) < np.where(is_haus, 0.75, 0.6)).astype(int)
+    garage = (extra.random(rows) < np.where(is_haus, 0.7, 0.3)).astype(int)
 
     floor_factor = np.where(is_haus, 1.0, np.where(floor == 0, 0.97, 1 + 0.008 * np.minimum(floor, 8)))
     factors = (
@@ -79,6 +84,9 @@ def generate(rows: int = 6000, seed: int = 20260101) -> pd.DataFrame:
         * np.where(balcony == 1, 1.03, 1.0)
         * np.where(garden == 1, 1.04, 1.0)
         * (1 - 0.012 * np.minimum(station, 10))
+        * (1 + 0.05 * (bathrooms - 1))
+        * np.where(kitchen == 1, 1.03, 1.0)
+        * np.where(garage == 1, 1.05, 1.0)
     )
     base_m2 = np.array([regions[i]["pricePerM2"] for i in pick])
     index = np.array([indices[i][m] for i, m in zip(pick, month)])
@@ -105,6 +113,9 @@ def generate(rows: int = 6000, seed: int = 20260101) -> pd.DataFrame:
         "balcony": balcony,
         "garden": garden,
         "station_km": station,
+        "bathrooms": bathrooms,
+        "kitchen": kitchen,
+        "garage": garage,
         "price_eur": price.round(-2).astype(int),
     })
 

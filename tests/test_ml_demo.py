@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from research.tree_model.contract import CONDITIONS
-from research.tree_model.demo import AREAS, OUTPUT, lowest_possible_error, record
+from research.tree_model.demo import CHECKS, OUTPUT, TREES, lowest_possible_error, record
 from research.tree_model.model import FEATURES
 
 
@@ -17,7 +17,9 @@ def test_lowest_possible_error_matches_a_simulation():
 
 def test_recorded_run_can_be_repeated():
     saved = json.loads(OUTPUT.read_text(encoding="utf-8"))
-    again = record()
+    trees = json.loads(TREES.read_text(encoding="utf-8"))
+    checks = json.loads(CHECKS.read_text(encoding="utf-8"))
+    again, again_trees, again_checks = record()
     assert saved["data_mode"] == "synthetic"
     for key in ("rows", "train_rows", "test_rows", "regions", "test_from", "noise", "simple_error", "lowest_error"):
         assert again[key] == saved[key]
@@ -32,13 +34,14 @@ def test_recorded_run_can_be_repeated():
     assert 1900 < asked["year_built"]["example"] < 2026
     assert 0 < asked["station_km"]["example"] < 8
     assert set(asked["condition"]["example"]) < set(CONDITIONS)
-    assert set(asked["region"]["example"]) < set(saved["calculator"]["prices"])
+    assert set(asked["region"]["example"]) < set(saved["calculator"]["regions"])
     total = sum(q["count"] for q in again["questions"])
     assert total == pytest.approx(sum(q["count"] for q in saved["questions"]), rel=0.3)
 
-    prices = saved["calculator"]["prices"]
-    assert len(prices) == saved["regions"]
-    assert again["calculator"]["prices"].keys() == prices.keys()
-    for region, values in prices.items():
-        assert len(values) == len(AREAS)
-        assert np.median(again["calculator"]["prices"][region]) == pytest.approx(np.median(values), rel=0.05)
+    assert again["calculator"] == saved["calculator"]
+    assert len(saved["calculator"]["regions"]) == saved["regions"]
+    # The exported trees belong to this run; the frontend tests compare their prices.
+    assert trees["features"] == again_trees["features"] == FEATURES
+    assert len(trees["trees"]) == saved["trees"]
+    assert [c["values"] for c in again_checks] == [c["values"] for c in checks]
+    assert [c["price"] for c in again_checks] == pytest.approx([c["price"] for c in checks], rel=0.1)

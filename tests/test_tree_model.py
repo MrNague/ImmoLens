@@ -99,6 +99,13 @@ def test_estimate_decomposes_exactly(market):
     assert result["low"] < result["price"] < result["high"]
 
 
+def test_bathrooms_kitchen_and_garage_are_optional_inputs(market):
+    plain = market.estimate(PROPERTY, date(2026, 6, 1))
+    same = market.estimate({**PROPERTY, "bathrooms": 1, "kitchen": False, "garage": False}, date(2026, 6, 1))
+    equipped = market.estimate({**PROPERTY, "bathrooms": 3, "kitchen": True, "garage": True}, date(2026, 6, 1))
+    assert same["price"] == plain["price"] < equipped["price"]
+
+
 def test_unknown_address_uses_national(market):
     result = market.estimate({**PROPERTY, "address": "Nirgendwo 1"}, date(2026, 6, 1))
     assert result["region_id"] == "de"
