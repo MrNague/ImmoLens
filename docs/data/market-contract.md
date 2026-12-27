@@ -28,6 +28,9 @@ website:   official Berlin averages ──▶ API ──▶ frontend
 | `balcony`       | no       | 0/1, ja/nein, true/false              | 0                  |
 | `garden`        | no       | 0/1, ja/nein, true/false              | 0                  |
 | `station_km`    | no       | 0–50                                  | 1.0                |
+| `bathrooms`     | no       | 1–10                                  | 1                  |
+| `kitchen`       | no       | fitted kitchen: 0/1, ja/nein, true/false | 0               |
+| `garage`        | no       | 0/1, ja/nein, true/false              | 0                  |
 
 Invalid rows are dropped. These include implausible prices per m² (below 300 or
 above 40,000). The training output reports how many rows were dropped and for
@@ -103,7 +106,8 @@ The frontend always reads from the backend (`frontend/src/data/sources/api.ts`).
 It refuses snapshots with `data_mode: synthetic`, so generated numbers never
 look like real prices. The page `#/ml-demo` is the only exception: it replays a
 recorded training run on synthetic listings under a permanent notice
-(`frontend/src/data/ml-demo.json`). Record it again with
+(`frontend/src/data/ml-demo.json`) and runs the trees of that model in the
+browser (`ml-demo-trees.json`). Record it again with
 `python -m research.tree_model.demo`.
 
 Pages only use `MarketSnapshot` and `DataSource.estimate()`, defined in
