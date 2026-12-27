@@ -108,7 +108,7 @@ export interface EstimateResult {
   marketFactor: number
   modelId: string
   warnings: EstimateWarning[]
-  forecast?: Forecast
+  forecast: Forecast
   real?: (RealPrice & { price_per_m2: number }) | null
   inflation?: InflationInfo
   /** Set when the valuation date lies after the data and the value was carried forward. */

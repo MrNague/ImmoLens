@@ -1,0 +1,235 @@
+/* ---------- charts ---------- */
+
+.chart {
+  position: relative;
+  width: 100%;
+}
+
+.chart svg {
+  overflow: visible;
+}
+
+.chart__grid {
+  stroke: var(--c-grid);
+}
+
+.chart__label {
+  font-size: 11px;
+  fill: var(--c-label);
+}
+
+.chart__label--mono {
+  font-family: var(--font-mono);
+}
+
+.chart__area {
+  fill: var(--c-area);
+  opacity: 0.16;
+  animation: fade 0.8s 1.1s both;
+}
+
+.chart__band {
+  fill: var(--c-scenario);
+  opacity: 0.16;
+  animation: fade 0.8s 1.3s both;
+}
+
+.chart__line {
+  fill: none;
+  stroke: var(--c-line);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  animation: draw 1.6s 0.2s ease-out both;
+}
+
+.chart__forecast {
+  fill: none;
+  stroke: var(--c-scenario);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  animation: fade 0.8s 1.5s both;
+}
+
+.chart__end {
+  fill: var(--c-surface);
+  stroke: var(--c-scenario);
+  stroke-width: 2;
+  animation: fade 0.8s 1.6s both;
+}
+
+.chart__end-label {
+  font-size: 12px;
+  font-weight: 600;
+  fill: currentColor;
+  animation: fade 0.8s 1.6s both;
+}
+
+.chart__dot {
+  fill: #fff;
+  stroke: var(--c-line);
+  stroke-width: 2;
+}
+
+.chart__pulse {
+  fill: var(--c-line);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 1.8s ease-out infinite;
+}
+
+.chart__marker line {
+  stroke: var(--c-label);
+  stroke-opacity: 0.55;
+  stroke-dasharray: 3 4;
+}
+
+.chart__tag rect {
+  fill: var(--blue);
+}
+
+.chart__tag text {
+  fill: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Gauge and annual sticks */
+.gauge,
+.lollipop {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gauge__track,
+.gauge__fill {
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.gauge__track {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+.gauge__fill {
+  stroke: var(--signal);
+  animation: gauge 1.6s 0.4s ease-out both;
+}
+
+.gauge__value {
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  fill: #fff;
+}
+
+.gauge__scale,
+.lollipop__label {
+  font-size: 10px;
+  fill: var(--on-photo-mut);
+}
+
+.lollipop__base {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+.lollipop__stick {
+  stroke: var(--sky);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.lollipop__stick--last {
+  stroke: var(--signal);
+  opacity: 1;
+}
+
+.lollipop__head {
+  fill: #fff;
+  stroke: var(--signal);
+  stroke-width: 2;
+  animation: fade 0.6s 1s both;
+}
+
+/* ---------- ticker ---------- */
+
+.ticker {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: var(--navy);
+  border-top: 1px solid var(--navy-line);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.ticker__viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: ticker 45s linear infinite;
+}
+
+.ticker:hover .ticker__track,
+.ticker:focus-within .ticker__track,
+.ticker--paused .ticker__track {
+  animation-play-state: paused;
+}
+
+.ticker__row {
+  display: flex;
+  gap: 40px;
+  margin: 0;
+  padding: 14px 20px;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.ticker__code {
+  margin-right: 10px;
+  color: var(--sky);
+}
+
+.ticker__up {
+  color: var(--sky);
+}
+
+.ticker__down {
+  color: #c9d3e4;
+}
+
+.ticker__source {
+  color: var(--on-dark-mut);
+}
+
+.ticker__toggle {
+  flex: none;
+  width: 48px;
+  border: 0;
+  border-left: 1px solid var(--navy-line);
+  background: var(--navy);
+  color: var(--on-photo);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ticker__toggle:hover {
+  color: #fff;
+  background: #10244c;
+}
+
+.ticker__toggle:focus-visible {
+  outline-color: var(--sky);
+  outline-offset: -3px;
+}

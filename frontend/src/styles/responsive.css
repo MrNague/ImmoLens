@@ -1,0 +1,285 @@
+/* ---------- responsive ---------- */
+
+@media (max-width: 1100px) {
+  .hero-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-cards > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .pins {
+    display: none;
+  }
+
+  .flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .flow__step::before,
+  .flow__step::after {
+    display: none;
+  }
+
+  .stat-row--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .estimate-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .method-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .toc {
+    position: static;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --header-h: 60px;
+    --tabbar-h: 60px;
+  }
+
+  .container {
+    padding: 0 20px;
+  }
+
+  .topbar__inner {
+    gap: 16px;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .brand__text {
+    font-size: 18px;
+  }
+
+  .seg__btn {
+    min-width: 44px;
+  }
+
+  .tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .tabbar__link {
+    display: grid;
+    place-items: center;
+    min-height: 56px;
+    padding: 0 4px;
+    font-size: 12px;
+    color: var(--ink2);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .tabbar__link[aria-current='page'] {
+    color: var(--pri);
+    font-weight: 600;
+    box-shadow: inset 0 2px 0 var(--pri);
+  }
+
+  .tabbar__link:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .photo-hero--home .photo-hero__inner {
+    min-height: 0;
+    padding-top: 36px;
+    padding-bottom: 48px;
+  }
+
+  .hero-cards {
+    padding-top: 56px;
+  }
+
+  .photo-hero--page .photo-hero__inner {
+    padding-top: 40px;
+    padding-bottom: 44px;
+  }
+
+  .photo-hero--compact .photo-hero__inner {
+    padding-top: 56px;
+    padding-bottom: 120px;
+  }
+
+  .stat-row,
+  .stat-row--4 {
+    margin-top: 48px;
+  }
+
+  .section {
+    padding-block: 64px;
+  }
+
+  .section--tight {
+    padding-block: 40px 64px;
+  }
+
+  .photo-section__inner {
+    padding-top: 64px;
+    padding-bottom: 72px;
+  }
+
+  .photo-section:has(.cta) .photo-section__inner {
+    padding-top: 72px;
+    padding-bottom: 80px;
+  }
+
+  .overlap {
+    margin-top: -80px;
+    padding-bottom: 64px;
+  }
+
+  .photo-hero__credit,
+  .photo-section .photo-hero__credit {
+    right: 8px;
+    bottom: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-lead {
+    font-size: 16px;
+  }
+
+  .quick {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .quick__label {
+    flex-basis: 100%;
+    padding-left: 4px;
+  }
+
+  .quick__input {
+    text-align: left;
+    padding: 0 4px;
+  }
+
+  .quick .btn {
+    flex-basis: 100%;
+  }
+
+  .hero-cards,
+  .stat-row,
+  .stat-row--4,
+  .flow,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-row,
+  .stat-row--4 {
+    gap: 10px;
+  }
+
+  .stat {
+    padding: 14px 18px;
+  }
+
+  .gcard .gauge,
+  .gcard .lollipop {
+    max-width: 280px;
+    margin-inline: auto;
+  }
+
+  .stat__value {
+    font-size: 24px;
+  }
+
+  .flow {
+    gap: 22px;
+  }
+
+  .flow__step:not(:last-child)::after {
+    display: block;
+    top: auto;
+    right: auto;
+    bottom: -22px;
+    left: 28px;
+    width: 2px;
+    height: 22px;
+    background: linear-gradient(180deg, var(--sky), rgba(142, 193, 255, 0.15));
+    animation: none;
+  }
+
+  .section--contour__inner {
+    padding-block: 8px;
+  }
+
+  .panel,
+  .result-card {
+    padding: 20px;
+  }
+
+  .result-card__stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .cta {
+    padding: 28px 20px;
+  }
+
+  .page-hero .btn {
+    width: 100%;
+  }
+
+  .data-table caption {
+    padding: 16px;
+  }
+
+  .data-table tr > :first-child {
+    padding-left: 16px;
+  }
+
+  .data-table tr > :last-child {
+    padding-right: 16px;
+  }
+
+  .data-table--compact tr > :first-child,
+  .data-table--compact tr > :last-child {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Windows high contrast: keep glass and charts visible */
+@media (forced-colors: active) {
+  .contour {
+    display: none;
+  }
+
+  .glass,
+  .result-card,
+  .panel {
+    border: 1px solid CanvasText;
+  }
+
+  .chart__line,
+  .chart__forecast {
+    stroke: CanvasText;
+  }
+}
