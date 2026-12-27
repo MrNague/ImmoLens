@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { DataSourceError } from '../../src/data/contract'
-import { findRegions, priceClasses, scaleBand } from '../../src/data/germany'
+import { findRegions, priceClasses, scaleBand, toInflation } from '../../src/data/germany'
 import type { Band, GermanyAtlas } from '../../src/data/germany'
 import { I18nContext, buildI18n } from '../../src/i18n/context'
 import type { Lang } from '../../src/i18n/translations'
@@ -24,10 +24,21 @@ const atlas: GermanyAtlas = {
   },
 }
 
-function renderPage(load = async () => atlas, lang: Lang = 'de') {
+const inflation = toInflation({
+  base_year: 2024,
+  assumed_annual_rate: 0.02,
+  source_url: 'https://www.destatis.de/',
+  points: [
+    { month: '2026-11-01', factor: 1.05503, source: 'observed' },
+    { month: '2030-07-01', factor: 1.13446, source: 'assumption' },
+    { month: '2050-07-01', factor: 1.68575, source: 'assumption' },
+  ],
+})
+
+function renderPage(load = async () => atlas, lang: Lang = 'de', loadInflation = async () => inflation) {
   return render(
     <I18nContext.Provider value={buildI18n(lang, () => {})}>
-      <Germany load={load} />
+      <Germany load={load} loadInflation={loadInflation} />
     </I18nContext.Provider>,
   )
 }
@@ -57,7 +68,7 @@ describe('Deutschland', () => {
     renderPage()
     const heading = await screen.findByRole('heading', { name: 'Kaiserslautern' })
     expect(text(heading.parentElement!)).toContain('304.000 bis unter 329.200 €')
-    const rows = within(screen.getByRole('table')).getAllByRole('row')
+    const rows = within(screen.getByRole('table', { name: /Preisklassen/ })).getAllByRole('row')
     expect(text(rows[2])).toBe('20233.430 bis unter 3.800 €274.400 bis unter 304.000 €')
 
     const area = screen.getByLabelText('Wohnfläche')
@@ -97,6 +108,40 @@ describe('Deutschland', () => {
     renderPage(undefined, 'en')
     const heading = await screen.findByRole('heading', { name: 'Kaiserslautern' })
     expect(text(heading.parentElement!)).toContain('€304,000 to below €329,200')
+  })
+
+  it('carries the 2024 class forward with inflation only', async () => {
+    const user = userEvent.setup()
+    const { container } = renderPage()
+    const table = await screen.findByRole('table', { name: 'Szenario mit Inflation' })
+    const rows = () => within(table).getAllByRole('row').map((row) => text(row))
+    expect(rows()).toEqual([
+      'Jahrfür 80 m²',
+      '2024 (Bericht)304.000 bis unter 329.200 €',
+      'November 2026≈ 321.000 bis unter 347.000 €',
+      '2030≈ 345.000 bis unter 373.000 €',
+      '2050≈ 512.000 bis unter 555.000 €',
+    ])
+    const section = screen.getByRole('region', { name: 'Szenario mit Inflation' })
+    expect(text(section)).toContain('Das ist keine Prognose.')
+    expect(text(section)).toContain('(+5,5 %), danach mit angenommenen 2 % pro Jahr')
+    expect(text(section)).toContain('neu gebaut')
+
+    // An open class stays open.
+    await user.click(container.querySelector('[data-id="91620000"]')!)
+    expect(rows()[4]).toMatch(/^2050≈ ab 766\.000 €$/)
+
+    await user.click(screen.getByRole('button', { name: 'Haus' }))
+    expect(text(section)).not.toContain('neu gebaut')
+    await user.clear(screen.getByLabelText('Wohnfläche'))
+    expect(rows()[4]).toBe('2050–')
+  })
+
+  it('keeps the regional prices when the inflation data are missing', async () => {
+    renderPage(undefined, 'en', () => Promise.reject(new DataSourceError('unavailable', 'down')))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Kaiserslautern' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Inflation scenario' })).toBeInTheDocument()
   })
 
   it('offers a retry when the data cannot be loaded', async () => {

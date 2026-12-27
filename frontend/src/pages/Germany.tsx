@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import PhotoHero from '../components/PhotoHero'
+import InflationScenario from '../components/InflationScenario'
 import PriceMap from '../components/PriceMap'
 import { DataSourceError } from '../data/contract'
 import type { DataErrorCode } from '../data/contract'
-import { KINDS, REPORTED, REPORT_URL, YEARS, findRegions, loadGermany, scaleBand } from '../data/germany'
-import type { Band, GermanyAtlas, PriceKind } from '../data/germany'
+import { KINDS, REPORTED, REPORT_URL, YEARS, findRegions, loadGermany, loadInflation as fetchInflation, scaleBand } from '../data/germany'
+import type { Band, GermanyAtlas, InflationGrowth, PriceKind } from '../data/germany'
 import { PHOTOS } from '../data/photos'
 import { useI18n } from '../i18n/context'
 
@@ -15,7 +16,12 @@ const FIRST_REGION = '73120000' // Kaiserslautern
 
 type Load = { status: 'loading' } | { status: 'error'; code: DataErrorCode } | { status: 'ready'; atlas: GermanyAtlas }
 
-export default function Germany({ load = loadGermany }: { load?: () => Promise<GermanyAtlas> }) {
+interface GermanyProps {
+  load?: () => Promise<GermanyAtlas>
+  loadInflation?: () => Promise<InflationGrowth>
+}
+
+export default function Germany({ load = loadGermany, loadInflation = fetchInflation }: GermanyProps) {
   const { t } = useI18n()
   const [state, setState] = useState<Load>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -62,13 +68,13 @@ export default function Germany({ load = loadGermany }: { load?: () => Promise<G
             </button>
           </div>
         )}
-        {state.status === 'ready' && <Explorer atlas={state.atlas} />}
+        {state.status === 'ready' && <Explorer atlas={state.atlas} loadInflation={loadInflation} />}
       </div>
     </>
   )
 }
 
-function Explorer({ atlas }: { atlas: GermanyAtlas }) {
+function Explorer({ atlas, loadInflation }: { atlas: GermanyAtlas; loadInflation: () => Promise<InflationGrowth> }) {
   const { t, f } = useI18n()
   const g = t.germanyPage
   const [selected, setSelected] = useState(() => (atlas.regions[FIRST_REGION] ? FIRST_REGION : Object.keys(atlas.regions)[0]))
@@ -225,6 +231,13 @@ function Explorer({ atlas }: { atlas: GermanyAtlas }) {
               {t.sources.source}: <a href={REPORT_URL}>{atlas.source}</a>; {t.sources.ownCalc}
             </p>
           </div>
+          <InflationScenario
+            band={area === null ? null : scaleBand(band, area)}
+            kind={kind}
+            areaLabel={areaText.trim()}
+            formatBand={formatBand}
+            load={loadInflation}
+          />
         </section>
         <section aria-labelledby="map-title">
           <h2 id="map-title" className="germany__map-title">

@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 import uvicorn
@@ -25,6 +25,10 @@ logger = logging.getLogger(__name__)
 # Berlin reference prices (official yearly averages).
 MARKET_DIR = Path(__file__).parent / "data" / "public" / "berlin"
 CPI_PATH = Path(__file__).parent / "data" / "public" / "inflation" / "destatis-cpi.csv"
+
+# Latest year of the regional price classes, and the years its inflation scenario shows.
+ATLAS_YEAR = 2024
+SCENARIO_YEARS = (2030, 2040, 2050)
 
 
 @asynccontextmanager
@@ -94,6 +98,17 @@ def germany_reference(
             for year, bands in region["years"].items()
         },
     }
+
+
+@app.get("/v3/inflation")
+def inflation(response: Response):
+    """Consumer prices since the latest year of the regional classes, for the scenario on the Germany page."""
+    prices = getattr(app.state, "consumer_prices", None)
+    if prices is None:
+        logger.error("Consumer price data unavailable. Check %s and restart the API.", CPI_PATH)
+        raise HTTPException(status_code=503, detail="Service temporarily unavailable")
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return prices.growth_since(ATLAS_YEAR, SCENARIO_YEARS)
 
 
 @app.get("/")

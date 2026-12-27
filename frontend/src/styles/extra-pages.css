@@ -210,6 +210,19 @@
   color: var(--mut);
 }
 
+.germany__scenario {
+  margin-top: 40px;
+}
+
+.germany__scenario h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.germany__scenario .germany__table {
+  margin-top: 16px;
+}
+
 .germany__map-title {
   margin: 0 0 12px;
   font-family: var(--font-body);
