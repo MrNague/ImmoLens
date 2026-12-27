@@ -153,16 +153,44 @@
 
 .ml-demo__calculator {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 24px;
   align-items: start;
-  max-width: 860px;
   margin-top: 20px;
+}
+
+.ml-demo__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.ml-demo__flags legend {
+  padding: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ml-demo__flags label {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+}
+
+.ml-demo__flags input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pri);
 }
 
 .ml-demo__price {
   display: grid;
   gap: 4px;
+  margin-top: 24px;
   font-size: 14px;
   color: var(--mut);
 }
@@ -176,10 +204,6 @@
 }
 
 @media (max-width: 860px) {
-  .ml-demo__calculator {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .ml-demo__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;

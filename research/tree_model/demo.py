@@ -1,7 +1,8 @@
 """Record one training run on synthetic listings for the page #/ml-demo.
 
-The page replays this file; the website never loads scikit-learn. All homes and
-prices are invented, so the errors say nothing about the German market.
+The page replays the run and evaluates the exported trees in the browser; the
+website never loads scikit-learn. All homes and prices are invented, so the
+errors say nothing about the German market.
 
     python -m research.tree_model.demo
 """
@@ -17,16 +18,21 @@ import numpy as np
 import pandas as pd
 
 from .contract import CONDITIONS, validate_listings
-from .model import CATEGORICAL, FEATURES, OTHER_ID, REFERENCE, _matrix, _month_number, _new_regressor, _regions
+from .model import CATEGORICAL, FEATURES, OTHER_ID, _matrix, _month_number, _new_regressor, _regions
 from .synthetic import NOISE_SIGMA, generate
 
-OUTPUT = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "ml-demo.json"
+FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+OUTPUT = FRONTEND / "src" / "data" / "ml-demo.json"
+# The trees are a separate file because only the calculator needs them.
+TREES = FRONTEND / "src" / "data" / "ml-demo-trees.json"
+# Homes with the price from Python, to test the calculator against.
+CHECKS = FRONTEND / "tests" / "unit" / "ml-demo-checks.json"
 ROWS = 6000
 TEST_SHARE = 0.2
 SEED = 42
 EXAMPLES = 6
-# Floor areas offered by the calculator on the page.
-AREAS = range(30, 201)
+# Without this rule the trees learn from noise that, say, a garage makes some homes cheaper.
+NEVER_CHEAPER = ("balcony", "garden", "bathrooms", "kitchen", "garage")
 
 
 def _mean_error(actual: np.ndarray, predicted: np.ndarray) -> float:
@@ -42,14 +48,48 @@ def lowest_possible_error(sigma: float = NOISE_SIGMA) -> float:
     return round(math.exp(sigma ** 2 / 2) * math.erf(sigma / math.sqrt(2)) * 100, 2)
 
 
-def questions(model, region_names: list[str], start: pd.Timestamp) -> list[dict]:
-    """The questions in the fitted trees: how many per feature, and the most common one.
+def _node_features() -> list[str]:
+    """Names behind the feature indices of the nodes: scikit-learn puts categorical features first."""
+    return [FEATURES[i] for i in CATEGORICAL] + [name for i, name in enumerate(FEATURES) if i not in CATEGORICAL]
 
-    scikit-learn stores categorical features first, so node indices follow
-    ``order``, not FEATURES.
+
+def export_trees(model, smearing: float) -> dict:
+    """The fitted model as plain numbers.
+
+    price = exp(baseline + the leaf value of every tree) × smearing. A tree is a
+    list of nodes: a number is a leaf, [feature, threshold, left, right] a question.
+    A home goes left if its value is <= threshold; for a categorical feature the
+    threshold is a bit mask of the codes that go left.
     """
-    order = [FEATURES[i] for i in CATEGORICAL]
-    order += [name for i, name in enumerate(FEATURES) if i not in CATEGORICAL]
+    order = _node_features()
+    trees = []
+    for (tree,) in model._predictors:
+        nodes = []
+        for node in tree.nodes:
+            if node["is_leaf"]:
+                nodes.append(round(float(node["value"]), 6))
+                continue
+            if node["is_categorical"]:
+                bits = tree.raw_left_cat_bitsets[node["bitset_idx"]]
+                if bits[1:].any() or bits[0] >> 31:
+                    raise RuntimeError("Too many categories for a 31-bit mask")
+                threshold = int(bits[0])
+            else:
+                threshold = round(float(node["num_threshold"]), 4)
+            nodes.append([FEATURES.index(order[node["feature_idx"]]), threshold, int(node["left"]), int(node["right"])])
+        trees.append(nodes)
+    return {
+        "features": FEATURES,
+        "categorical": CATEGORICAL,
+        "baseline": float(model._baseline_prediction.ravel()[0]),
+        "smearing": smearing,
+        "trees": trees,
+    }
+
+
+def questions(model, region_names: list[str], start: pd.Timestamp) -> list[dict]:
+    """The questions in the fitted trees: how many per feature, and the most common one."""
+    order = _node_features()
     choices = {"condition": CONDITIONS, "region": region_names}
     found: dict[str, Counter] = {name: Counter() for name in FEATURES}
     for (tree,) in model._predictors:
@@ -77,8 +117,8 @@ def questions(model, region_names: list[str], start: pd.Timestamp) -> list[dict]
     return result
 
 
-def record(rows: int = ROWS) -> dict:
-    """Same split, features and settings as model.train, with the error after every tree."""
+def record(rows: int = ROWS) -> tuple[dict, dict, list[dict]]:
+    """Split, features and settings of model.train plus NEVER_CHEAPER: the run, its trees and test cases."""
     df, _ = validate_listings(generate(rows=rows))
     df = df.sort_values("listing_date", kind="stable").reset_index(drop=True)
     start = df["listing_date"].min().to_period("M").to_timestamp()
@@ -91,7 +131,9 @@ def record(rows: int = ROWS) -> dict:
     y = df["price_eur"].to_numpy(dtype=float)
     X_train, X_test, y_train, y_test = X[:cut], X[cut:], y[:cut], y[cut:]
 
-    model = _new_regressor(SEED).fit(X_train, np.log(y_train))
+    model = _new_regressor(SEED)
+    model.set_params(monotonic_cst=[int(name in NEVER_CHEAPER) for name in FEATURES])
+    model.fit(X_train, np.log(y_train))
     # Zero trees: the same typical price for every home.
     stages = [(np.full(cut, np.log(y_train).mean()), np.full(n_test, np.log(y_train).mean()))]
     stages += zip(model.staged_predict(X_train), model.staged_predict(X_test))
@@ -116,20 +158,23 @@ def record(rows: int = ROWS) -> dict:
     medians = per_m2[:cut].groupby(region_id[:cut]).median()
     simple = region_id[cut:].map(medians).fillna(per_m2[:cut].median()).to_numpy() * df["area_m2"].to_numpy()[cut:]
 
-    # Calculator: the final model's price of a typical flat for every region and area.
     smearing = float(np.mean(np.exp(np.log(y_train) - stages[-1][0])))
-    flats = pd.DataFrame([
-        {**REFERENCE, "area_m2": area, "rooms": max(1, round(area / 28))} for area in AREAS
-    ])
-    last = np.full(len(flats), X[-1, -2])  # month of the newest listing
-    prices = {
-        region["name"]: np.exp(model.predict(_matrix(flats, np.full(len(flats), code), last))) * smearing
-        for code, region in enumerate(regions)
+    checks = [
+        {"values": values.tolist(), "price": round(float(price), 2)}
+        for values, price in zip(X_test[::40], np.exp(stages[-1][1][::40]) * smearing)
+    ]
+    # Ranges in the data; the calculator accepts nothing outside them.
+    limits = {
+        kind: {
+            column: [float(rows[column].min()), float(rows[column].max())]
+            for column in ("area_m2", "rooms", "year_built", "floor", "station_km", "bathrooms")
+        }
+        for kind, rows in df.groupby("property_type")
     }
 
     homes = df.iloc[cut + picks]
     month = df["listing_date"].dt.strftime("%Y-%m")
-    return {
+    run = {
         "data_mode": "synthetic",
         "rows": len(df),
         "train_rows": cut,
@@ -146,11 +191,11 @@ def record(rows: int = ROWS) -> dict:
         "lowest_error": lowest_possible_error(),
         "questions": questions(model, [r["name"] for r in regions], start),
         "calculator": {
-            "year_built": REFERENCE["year_built"],
-            "condition": REFERENCE["condition"],
-            "min_area": AREAS[0],
-            "max_area": AREAS[-1],
-            "prices": {name: [int(round(p, -2)) for p in prices[name]] for name in sorted(prices)},
+            # Position in the list = code in the trees.
+            "regions": [r["name"] for r in regions],
+            "conditions": list(CONDITIONS),
+            "month": int(X[-1, FEATURES.index("month")]),
+            "limits": limits,
         },
         "homes": [
             {
@@ -166,12 +211,14 @@ def record(rows: int = ROWS) -> dict:
             for i, home in enumerate(homes.itertuples())
         ],
     }
+    return run, export_trees(model, smearing), checks
 
 
 def main() -> None:
-    result = record()
-    text = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
-    OUTPUT.write_text(text + "\n", encoding="utf-8", newline="\n")
+    result, trees, checks = record()
+    for path, content in ((OUTPUT, result), (TREES, trees), (CHECKS, checks)):
+        text = json.dumps(content, ensure_ascii=False, separators=(",", ":"))
+        path.write_text(text + "\n", encoding="utf-8", newline="\n")
     print(f"{result['trees']} trees, test error {result['test_error'][-1]} %, "
           f"simple calculation {result['simple_error']} %, lowest possible {result['lowest_error']} %")
 

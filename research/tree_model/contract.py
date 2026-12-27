@@ -39,6 +39,9 @@ OPTIONAL_DEFAULTS = {
     "balcony": 0,
     "garden": 0,
     "station_km": 1.0,
+    "bathrooms": 1,
+    "kitchen": 0,  # fitted kitchen
+    "garage": 0,
 }
 
 # Plausibility bounds; rows outside are dropped (and counted in the report).
@@ -48,6 +51,7 @@ BOUNDS = {
     "year_built": (1850, 2030),
     "floor": (0, 30),
     "station_km": (0, 50),
+    "bathrooms": (1, 10),
     "price_eur": (20_000, 20_000_000),
 }
 
@@ -117,14 +121,16 @@ def validate_listings(raw: pd.DataFrame, min_rows: int = 200) -> tuple[pd.DataFr
     df.loc[df["condition"] == "", "condition"] = OPTIONAL_DEFAULTS["condition"]
 
     # Numbers (accept decimal commas)
-    for column in ("area_m2", "rooms", "year_built", "floor", "station_km", "price_eur"):
+    for column in ("area_m2", "rooms", "year_built", "floor", "station_km", "bathrooms", "price_eur"):
         values = df[column]
         if values.dtype == object:
             values = values.astype(str).str.strip().str.replace(",", ".", regex=False)
         df[column] = pd.to_numeric(values, errors="coerce")
     df["station_km"] = df["station_km"].fillna(OPTIONAL_DEFAULTS["station_km"])
     df["floor"] = df["floor"].fillna(OPTIONAL_DEFAULTS["floor"])
-    for column in ("balcony", "garden"):
+    df["bathrooms"] = df["bathrooms"].fillna(OPTIONAL_DEFAULTS["bathrooms"])
+    flags = ["balcony", "garden", "kitchen", "garage"]
+    for column in flags:
         df[column] = _to_bool_int(df[column].fillna(0))
 
     df["listing_date"] = pd.to_datetime(df["listing_date"].astype(str).str.strip(), errors="coerce", format="mixed")
@@ -138,8 +144,8 @@ def validate_listings(raw: pd.DataFrame, min_rows: int = 200) -> tuple[pd.DataFr
     keep(df["city"].str.len() > 0, "missing_city")
     keep(df["property_type"].isin(PROPERTY_TYPES), "unknown_property_type")
     keep(df["condition"].isin(CONDITIONS), "unknown_condition")
-    keep(df["balcony"].notna() & df["garden"].notna(), "invalid_flag")
-    numeric = ["area_m2", "rooms", "year_built", "floor", "station_km", "price_eur"]
+    keep(df[flags].notna().all(axis=1), "invalid_flag")
+    numeric = ["area_m2", "rooms", "year_built", "floor", "station_km", "bathrooms", "price_eur"]
     keep(df[numeric].notna().all(axis=1) & np.isfinite(df[numeric]).all(axis=1), "missing_number")
     for column, (low, high) in BOUNDS.items():
         keep(df[column].between(low, high), f"out_of_range_{column}")
@@ -148,7 +154,7 @@ def validate_listings(raw: pd.DataFrame, min_rows: int = 200) -> tuple[pd.DataFr
 
     df = df.astype({
         "rooms": int, "year_built": int, "floor": int,
-        "balcony": int, "garden": int,
+        "balcony": int, "garden": int, "bathrooms": int, "kitchen": int, "garage": int,
         "area_m2": float, "station_km": float, "price_eur": float,
     })
     df = df.sort_values("listing_date", kind="stable").reset_index(drop=True)

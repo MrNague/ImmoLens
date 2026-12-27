@@ -34,20 +34,21 @@ from .contract import CONDITIONS, DATA_MODES, PRICE_KINDS, city_aliases, match_r
 
 NATIONAL_ID = "de"
 OTHER_ID = "__other__"
-FEATURES = ["area_m2", "rooms", "year_built", "condition", "floor", "balcony", "garden", "station_km", "is_haus", "month", "region"]
+FEATURES = ["area_m2", "rooms", "year_built", "condition", "floor", "balcony", "garden", "station_km", "bathrooms", "kitchen", "garage", "is_haus", "month", "region"]
 CATEGORICAL = [FEATURES.index("condition"), FEATURES.index("region")]
-FACTOR_KEYS = ["size", "type", "age", "condition", "rooms", "floor", "balcony", "garden", "station"]
+FACTOR_KEYS = ["size", "type", "age", "condition", "rooms", "floor", "balcony", "garden", "station", "bathrooms", "kitchen", "garage"]
 
 # Reference flat that the price per m² and the factors are relative to.
 REFERENCE = {
     "property_type": "wohnung", "area_m2": 85.0, "rooms": 3, "year_built": 1990,
     "condition": "gepflegt", "floor": 1, "balcony": 0, "garden": 0, "station_km": 1.0,
+    "bathrooms": 1, "kitchen": 0, "garage": 0,
 }
 
 # Inputs the form asks for. One that never varies in the training data has no
 # effect on the model; the market lists it under fixed_inputs so the frontend
 # can hide it, and estimates use the one value the model has seen.
-FORM_INPUTS = ["property_type", "condition", "floor", "balcony", "garden", "station_km"]
+FORM_INPUTS = ["property_type", "condition", "floor", "balcony", "garden", "station_km", "bathrooms", "kitchen", "garage"]
 
 BUNDLE_MODEL = "model.joblib"
 BUNDLE_MARKET = "market.json"
@@ -73,6 +74,9 @@ def _matrix(rows: pd.DataFrame, region_code: np.ndarray, month: np.ndarray) -> n
         rows["balcony"].to_numpy(dtype=float),
         rows["garden"].to_numpy(dtype=float),
         rows["station_km"].to_numpy(dtype=float),
+        rows["bathrooms"].to_numpy(dtype=float),
+        rows["kitchen"].to_numpy(dtype=float),
+        rows["garage"].to_numpy(dtype=float),
         (rows["property_type"] == "haus").to_numpy(dtype=float),
         np.asarray(month, dtype=float),
         np.asarray(region_code, dtype=float),
@@ -451,6 +455,13 @@ class MarketModel:
         steps.append(("garden", dict(state)))
         state.update(station_km=float(prop["station_km"]))
         steps.append(("station", dict(state)))
+        # Added later than the other inputs, so callers may leave them out.
+        state.update(bathrooms=int(prop.get("bathrooms", REFERENCE["bathrooms"])))
+        steps.append(("bathrooms", dict(state)))
+        state.update(kitchen=int(bool(prop.get("kitchen", REFERENCE["kitchen"]))))
+        steps.append(("kitchen", dict(state)))
+        state.update(garage=int(bool(prop.get("garage", REFERENCE["garage"]))))
+        steps.append(("garage", dict(state)))
 
         values = self._predict(pd.DataFrame([s for _, s in steps]), region["id"])
         base = region["price_per_m2"] * float(prop["area_m2"])
