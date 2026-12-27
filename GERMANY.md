@@ -36,4 +36,5 @@ Review the generated diff before committing. Older editions require a new check 
 
 - GET /api/v3/germany returns source, SVG viewBox and regions indexed by normalized ID.
 - GET /api/v3/germany/73120000?kind=new&area_m2=80 returns both reference years. Supported kinds are new and detached. Area must be positive and at most 500 square metres.
+- GET /api/v3/inflation returns the consumer price level against the 2024 average (Destatis): the latest month, then July 2030, 2040 and 2050 with an assumed 2 % a year. The page applies it to both ends of the 2024 class. This is an inflation scenario, not a forecast of property prices.
 - For standalone api.py omit /api. No private RWI data is required.

@@ -307,6 +307,14 @@ const de = {
     mapLabel: 'Deutschlandkarte der Preisklassen. Die Suche nach Stadt oder Landkreis zeigt dieselben Werte als Text.',
     noteScope:
       'Preisklasse des Gebiets × Wohnfläche: kein Wert für ein einzelnes Objekt und keine Prognose. Innerhalb einer Klasse können sich Preise ändern, ohne dass man es hier sieht.',
+    scenarioTitle: 'Szenario mit Inflation',
+    scenarioLead: 'Was ein solches Objekt kosten würde, wenn sein Preis nur mit der Inflation steigen würde. Das ist keine Prognose.',
+    scenarioReport: (year: number) => `${year} (Bericht)`,
+    scenarioBasis: (end: string, measured: string, rate: string) =>
+      `Grundlage ist die Preisklasse 2024. Bis ${end} rechnen wir mit der gemessenen Inflation (${measured}), danach mit angenommenen ${rate} pro Jahr, jeweils bis Juli.`,
+    scenarioNew: '„Neubau“ heißt hier: im jeweiligen Jahr neu gebaut.',
+    scenarioLimit:
+      'Immobilienpreise können sich anders entwickeln als die Inflation. Beispiel Berlin: Von 2022 bis 2025 sank der Referenzpreis je m² um 2,4 %, während die Verbraucherpreise um 10,7 % stiegen.',
     noteEstimated: (share: number, figure: string) =>
       `Einige Klassen sind geschätzt: Gemeldete Preise lagen 2024 nur für ${share} % der Fläche Deutschlands vor, den Rest hat der Bericht statistisch ergänzt. Welche Gebiete Daten geliefert haben, zeigt der Bericht in Abb. ${figure}.`,
   },
@@ -618,6 +626,14 @@ const en: Dict = {
     mapLabel: 'Map of Germany by price class. Searching for a city or district shows the same values as text.',
     noteScope:
       'Price class of the area × floor area: not the value of an individual property and not a forecast. Prices can change within a class without showing here.',
+    scenarioTitle: 'Inflation scenario',
+    scenarioLead: 'What such a property would cost if its price rose with inflation only. This is not a forecast.',
+    scenarioReport: (year: number) => `${year} (report)`,
+    scenarioBasis: (end: string, measured: string, rate: string) =>
+      `Based on the 2024 price class. We use measured inflation up to ${end} (${measured}), then an assumed ${rate} a year, up to July of each year shown.`,
+    scenarioNew: '“New” means newly built in the year shown.',
+    scenarioLimit:
+      'Property prices can move differently from inflation. In Berlin, for example, the reference price per m² fell by 2.4% from 2022 to 2025, while consumer prices rose by 10.7%.',
     noteEstimated: (share: number, figure: string) =>
       `Some classes are estimates: for 2024, reported prices covered only ${share} % of Germany's area, and the report filled in the rest statistically. Figure ${figure} of the report shows which areas supplied data.`,
   },

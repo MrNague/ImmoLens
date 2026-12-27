@@ -45,6 +45,47 @@ export function loadGermany(): Promise<GermanyAtlas> {
   return cached
 }
 
+/** Consumer price level against the average of `baseYear` (GET /v3/inflation). */
+export interface InflationGrowth {
+  baseYear: number
+  assumedRate: number
+  sourceUrl: string
+  /** First the latest measured month, then future years at the assumed rate. */
+  points: { date: Date; factor: number; observed: boolean }[]
+}
+
+interface WireInflation {
+  base_year: number
+  assumed_annual_rate: number
+  source_url: string
+  points: { month: string; factor: number; source: 'observed' | 'assumption' }[]
+}
+
+export function toInflation(wire: WireInflation): InflationGrowth {
+  return {
+    baseYear: wire.base_year,
+    assumedRate: wire.assumed_annual_rate,
+    sourceUrl: wire.source_url,
+    points: wire.points.map((p) => {
+      const [year, month] = p.month.split('-').map(Number)
+      return { date: new Date(year, month - 1, 1), factor: p.factor, observed: p.source === 'observed' }
+    }),
+  }
+}
+
+let cachedInflation: Promise<InflationGrowth> | null = null
+
+/** Loaded once per visit; a failed request can be repeated. */
+export function loadInflation(): Promise<InflationGrowth> {
+  cachedInflation ??= request<WireInflation>('/v3/inflation')
+    .then(toInflation)
+    .catch((error: unknown) => {
+      cachedInflation = null
+      throw error
+    })
+  return cachedInflation
+}
+
 /** The classes of the report in ascending order. */
 export function priceClasses(atlas: GermanyAtlas, kind: PriceKind): Band[] {
   const classes = new Map<string, Band>()

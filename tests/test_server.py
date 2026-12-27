@@ -108,6 +108,44 @@ def test_berlin_reports_inflation_adjusted_prices():
             assert estimate["real"]["low"] is estimate["real"]["high"] is None
 
 
+def test_inflation_since_the_regional_report_year():
+    import api
+    import server
+
+    with TestClient(server.app) as client:
+        response = client.get("/api/v3/inflation")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["base_year"] == 2024
+        assert body["assumed_annual_rate"] == 0.02
+        latest, *later = body["points"]
+        assert latest["month"] == body["observed_until"] == "2026-11-01"
+        assert latest["source"] == "observed"
+        assert latest["factor"] == pytest.approx(125.9 / 119.3333, abs=1e-5)
+        assert [point["month"] for point in later] == ["2030-07-01", "2040-07-01", "2050-07-01"]
+        assert {point["source"] for point in later} == {"assumption"}
+        assert later[0]["factor"] == pytest.approx(latest["factor"] * 1.02 ** (44 / 12), abs=1e-5)
+        assert later[2]["factor"] == pytest.approx(later[1]["factor"] * 1.02 ** 10, abs=1e-4)
+
+        api.app.state.consumer_prices = None
+        assert client.get("/api/v3/inflation").status_code == 503
+
+
+def test_berlin_example_on_the_germany_page():
+    """The page says that Berlin prices fell 2.4 % from 2022 to 2025 while consumer prices rose 10.7 %."""
+    import csv
+    import api
+
+    with (api.MARKET_DIR / "apartment-prices.csv").open(encoding="utf-8") as stream:
+        berlin = {row["year"]: float(row["price_per_m2"]) for row in csv.DictReader(stream)}
+    cpi = {}
+    with api.CPI_PATH.open(encoding="utf-8") as stream:
+        for row in csv.DictReader(stream):
+            cpi.setdefault(row["month"][:4], []).append(float(row["cpi"]))
+    assert round((berlin["2025"] / berlin["2022"] - 1) * 100, 1) == -2.4
+    assert round((sum(cpi["2025"]) / sum(cpi["2022"]) - 1) * 100, 1) == 10.7
+
+
 def test_health_fails_without_market(tmp_path, monkeypatch):
     import api
     import server
