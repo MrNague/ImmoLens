@@ -1,0 +1,360 @@
+/* ---------- photo heroes ---------- */
+
+.photo-hero,
+.photo-section {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--night);
+}
+
+.photo-hero {
+  margin-top: calc(var(--header-h) * -1);
+  padding-top: var(--header-h);
+}
+
+.photo-hero__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--night);
+}
+
+/* Extra shade behind the text column and at the edges, so contrast holds on bright photos. */
+.photo-hero::after,
+.photo-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(5, 7, 13, 0.35) 0%, transparent 28%, transparent 70%, rgba(5, 7, 13, 0.5) 100%),
+    linear-gradient(90deg, rgba(5, 7, 13, 0.45) 0%, transparent 62%);
+  pointer-events: none;
+}
+
+.photo-hero__inner {
+  position: relative;
+}
+
+.photo-hero--home .photo-hero__inner {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(940px - var(--header-h));
+  padding-top: 72px;
+  padding-bottom: 44px;
+}
+
+.photo-hero--page .photo-hero__inner {
+  padding-top: 64px;
+  padding-bottom: 48px;
+}
+
+.photo-hero--compact .photo-hero__inner {
+  padding-top: 48px;
+  padding-bottom: 150px;
+}
+
+.photo-hero__credit,
+.photo-section .photo-hero__credit {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  z-index: 1;
+}
+
+/* Cards overlap the bottom of the compact hero: credit goes to the top right. */
+.photo-hero--compact .photo-hero__credit {
+  top: calc(var(--header-h) + 12px);
+  bottom: auto;
+}
+
+.photo-credit {
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--on-photo);
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--on-photo);
+}
+
+.pill-badge__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sky);
+}
+
+.display-title {
+  margin: 0 0 16px;
+  font-size: clamp(38px, 5.2vw, 60px);
+  line-height: 1.02;
+}
+
+.page-title {
+  margin: 0 0 10px;
+  font-size: clamp(34px, 4vw, 46px);
+}
+
+.hero-lead {
+  max-width: 560px;
+  font-size: 18px;
+  color: var(--on-photo);
+}
+
+.home-hero {
+  max-width: 580px;
+}
+
+.home-hero .hero-lead {
+  margin-bottom: 28px;
+}
+
+.page-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 32px;
+}
+
+.page-hero__text {
+  flex: 1 1 460px;
+}
+
+/* Quick valuation in the home hero */
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  padding: 8px 8px 8px 20px;
+  border-radius: 32px;
+}
+
+.quick__label {
+  font-size: 14px;
+  color: var(--on-photo);
+  white-space: nowrap;
+}
+
+.quick__input {
+  flex: 1;
+  min-width: 60px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.quick__input:focus-visible {
+  outline-offset: 0;
+}
+
+.quick__unit {
+  padding-right: 8px;
+  color: var(--on-photo);
+}
+
+.quick__error {
+  flex-basis: 100%;
+  padding: 0 0 4px;
+  font-size: 13px;
+  color: #ffc2bb;
+}
+
+/* Price pins on the photo (decorative; the figures are repeated in the cards) */
+.pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pin--market {
+  left: 62%;
+  top: 70px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  animation-delay: 0.9s;
+}
+
+.pin--yours {
+  left: 72%;
+  top: 170px;
+  gap: 0;
+  animation-delay: 1.3s;
+}
+
+.pin__ring {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--signal);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.pin__line {
+  width: 36px;
+  height: 2px;
+  background: var(--signal);
+}
+
+.pin__label {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.pin--note {
+  left: 54%;
+  top: 240px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on-photo);
+  animation-delay: 1.7s;
+}
+
+.pulse-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--signal);
+  animation: pulse 1.8s ease-out infinite;
+}
+
+/* Glass cards in the home hero */
+.hero-cards {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 120px;
+}
+
+.gcard {
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: var(--radius);
+}
+
+.gcard__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.gcard__title {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.gcard__meta,
+.gcard__sub {
+  font-size: 12px;
+  color: var(--on-photo-mut);
+}
+
+.gcard__sub {
+  margin: 2px 0 8px;
+}
+
+.gcard__value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 4px;
+}
+
+.gcard__number {
+  font-family: var(--font-head);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.delta {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.delta--up {
+  color: var(--sky);
+}
+
+.delta--down {
+  color: #c9d3e4;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--on-dark-mut);
+}
+
+.on-photo .legend {
+  color: var(--on-photo-mut);
+}
+
+.legend__dash {
+  flex: none;
+  width: 18px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--c-scenario) 0 4px, transparent 4px 7px);
+}

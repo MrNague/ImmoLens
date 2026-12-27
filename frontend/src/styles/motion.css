@@ -1,0 +1,121 @@
+/* ---------- motion ---------- */
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes gauge {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@keyframes zoom {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes flow {
+  to {
+    background-position: 16px 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.a-up {
+  animation: up 0.8s ease-out both;
+}
+
+.a-pop {
+  animation: pop 0.6s ease-out both;
+}
+
+.a-zoom {
+  animation: zoom 14s ease-out both;
+}
+
+.a-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow 1s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* No moving band: show the values as a wrapped list instead. */
+  .ticker__track {
+    width: auto;
+  }
+
+  .ticker__row {
+    flex-wrap: wrap;
+    gap: 6px 32px;
+    white-space: normal;
+  }
+
+  .ticker__row[aria-hidden='true'],
+  .ticker__toggle {
+    display: none;
+  }
+}

@@ -1,0 +1,254 @@
+/* ---------- result card ---------- */
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.result-card {
+  padding: 28px;
+  border: 1px solid var(--navy-line);
+  border-radius: var(--radius);
+  background: var(--navy-card);
+  box-shadow: 0 12px 32px rgba(5, 7, 13, 0.18);
+}
+
+.result-card--loading {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  color: var(--on-photo-mut);
+}
+
+.result-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.result-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--on-photo-mut);
+}
+
+.tag {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #14244a;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.result-card__date {
+  font-size: 12px;
+  color: var(--on-dark-mut);
+}
+
+.result-card__value {
+  margin: 16px 0 6px;
+  font-family: var(--font-head);
+  font-size: clamp(44px, 5.4vw, 66px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.result-card__calc {
+  margin-bottom: 18px;
+  font-size: 15px;
+  color: var(--on-photo-mut);
+}
+
+.result-card__note {
+  margin: -12px 0 18px;
+  font-size: 13px;
+  color: var(--on-dark-mut);
+}
+
+.result-card__range {
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: var(--on-photo-mut);
+}
+
+.result-card__range strong {
+  color: #fff;
+}
+
+.notice-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #0f1c3a;
+  font-size: 13px;
+  color: var(--on-photo-mut);
+}
+
+.notice-inline svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--sky);
+}
+
+.notice-inline strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.result-card__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid #16233d;
+}
+
+.result-card__stats dt {
+  font-size: 12px;
+  color: var(--on-dark-mut);
+}
+
+.result-card__stats dd {
+  margin-top: 2px;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* ---------- tables ---------- */
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.calc-table,
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.calc-table th,
+.calc-table td {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.calc-table td,
+.calc-table thead th:last-child {
+  text-align: right;
+}
+
+.calc-table thead th {
+  padding-top: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mut);
+}
+
+.calc-table tfoot th,
+.calc-table tfoot td {
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.data-table caption {
+  padding: 20px 24px;
+  text-align: left;
+  font-family: var(--font-head);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.data-table th,
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.data-table thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mut);
+}
+
+.data-table tbody th {
+  font-weight: 500;
+}
+
+.data-table tr > :first-child {
+  padding-left: 24px;
+}
+
+.data-table tr > :last-child {
+  padding-right: 24px;
+}
+
+.data-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover > * {
+  background: var(--alt);
+}
+
+.data-table--compact th,
+.data-table--compact td {
+  padding: 11px 12px;
+}
+
+.data-table--compact tr > :first-child {
+  padding-left: 0;
+}
+
+.data-table--compact tr > :last-child {
+  padding-right: 0;
+}
+
+.data-table--compact tbody tr:hover > * {
+  background: transparent;
+}
+
+.data-table--compact tbody tr:last-child > * {
+  border-bottom: 1px solid var(--line);
+}
+
+.num {
+  text-align: right !important;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pri-soft);
+  color: var(--pri);
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: 1px;
+}
