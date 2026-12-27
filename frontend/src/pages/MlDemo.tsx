@@ -1,0 +1,165 @@
+import { useState } from 'react'
+import LineChart from '../components/LineChart'
+import PhotoHero from '../components/PhotoHero'
+import { demoMonth, mlDemo } from '../data/mlDemo'
+import { PHOTOS } from '../data/photos'
+import { useI18n } from '../i18n/context'
+
+const { trees, homes, test_error: testError, train_error: trainError } = mlDemo
+const TICKS = [0, 25, 50, 75, 100].filter((n) => n <= trees).map((index) => ({ index, label: String(index) }))
+
+/** Replays a recorded training run. All data are synthetic, which the page says at the top and in every table. */
+export default function MlDemo() {
+  const { t, f } = useI18n()
+  const g = t.mlDemo
+  const [count, setCount] = useState(trees)
+  const format = new Intl.NumberFormat(t.locale, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  const error = (value: number) => format.format(value / 100)
+  const month = (value: string) => f.monthYear(demoMonth(value))
+  const last = testError[trees]
+
+  const results = [
+    { name: g.simple, note: g.simpleNote, value: mlDemo.simple_error },
+    { name: g.model(trees), note: g.modelNote, value: last },
+    { name: g.lowest, note: g.lowestNote, value: mlDemo.lowest_error },
+  ]
+
+  return (
+    <>
+      <PhotoHero photo={PHOTOS.frankfurtAerial} size="page" shade={0.6}>
+        <div className="page-hero a-up">
+          <div>
+            <p className="pill-badge glass">
+              <span className="pill-badge__label">{g.badgeLabel}</span>
+              {g.badge}
+            </p>
+            <h1 className="display-title">{g.title}</h1>
+            <p className="hero-lead">{g.lead}</p>
+          </div>
+        </div>
+      </PhotoHero>
+      <p className="ml-demo__banner" role="note">
+        <strong className="container">{g.banner}</strong>
+      </p>
+      <div className="container section section--tight ml-demo">
+        <section aria-labelledby="ml-data">
+          <h2 id="ml-data">{g.dataTitle}</h2>
+          <p>{g.dataWarning}</p>
+          <p>{g.dataText(f.int(mlDemo.rows), mlDemo.regions, month(mlDemo.first_month), month(mlDemo.last_month))}</p>
+          <div className="ml-demo__scroll" role="region" aria-label={g.homesCaption} tabIndex={0}>
+            <table className="ml-demo__table">
+              <caption>{g.homesCaption}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{g.region}</th>
+                  <th scope="col">{g.type}</th>
+                  <th scope="col">{t.livingArea}</th>
+                  <th scope="col">{g.year}</th>
+                  <th scope="col">{g.condition}</th>
+                  <th scope="col">{g.inventedPrice}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {homes.map((home, i) => (
+                  <tr key={home.month}>
+                    <th scope="row">
+                      {i + 1}. {home.region}
+                    </th>
+                    <td>{g.types[home.type]}</td>
+                    <td>{home.area} m²</td>
+                    <td>{home.year}</td>
+                    <td>{g.conditions[home.condition]}</td>
+                    <td>{f.euro(home.price)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="ml-training">
+          <h2 id="ml-training">{g.trainingTitle}</h2>
+          <p>{g.trainingText}</p>
+          <div className="ml-demo__slider">
+            <label htmlFor="ml-trees">{g.slider}</label>
+            <input
+              id="ml-trees"
+              type="range"
+              min={0}
+              max={trees}
+              value={count}
+              aria-valuetext={g.sliderValue(count, error(testError[count]))}
+              onChange={(e) => setCount(Number(e.target.value))}
+            />
+            <output htmlFor="ml-trees">{g.sliderValue(count, error(testError[count]))}</output>
+          </div>
+          <div className="ml-demo__grid">
+            <figure>
+              <figcaption>{g.chartTitle}</figcaption>
+              <LineChart
+                points={testError.map((value) => ({ value }))}
+                ariaLabel={g.chartLabel(error(testError[0]), error(last), trees)}
+                height={260}
+                xTicks={TICKS}
+                yAxis="left"
+                formatY={(v) => `${f.int(v)} %`}
+                activeIndex={count}
+              />
+              <p className="ml-demo__axis">{g.slider}</p>
+            </figure>
+            <table className="ml-demo__table">
+              <caption>{g.estimatesCaption(count)}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{g.region}</th>
+                  <th scope="col">{g.inventedPrice}</th>
+                  <th scope="col">{g.estimate}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {homes.map((home, i) => (
+                  <tr key={home.month}>
+                    <th scope="row">
+                      {i + 1}. {home.region}
+                    </th>
+                    <td>{f.euro(home.price)}</td>
+                    <td>{f.euro(home.estimates[count])}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="ml-evaluation">
+          <h2 id="ml-evaluation">{g.evaluationTitle}</h2>
+          <p>{g.evaluationText(f.int(mlDemo.train_rows), f.int(mlDemo.test_rows), month(mlDemo.test_from))}</p>
+          <table className="ml-demo__table ml-demo__results">
+            <caption>{g.resultsCaption}</caption>
+            <tbody>
+              {results.map((row) => (
+                <tr key={row.name}>
+                  <th scope="row">
+                    {row.name}
+                    <span>{row.note}</span>
+                  </th>
+                  <td>{error(row.value)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section aria-labelledby="ml-limits">
+          <h2 id="ml-limits">{g.limitsTitle}</h2>
+          <ul>
+            <li>{g.limitNoise(f.int(mlDemo.noise * 100), error(mlDemo.lowest_error))}</li>
+            <li>{g.limitTraining(error(trainError[trees]))}</li>
+            <li>{g.limitMarket}</li>
+            <li>{g.limitReplay}</li>
+          </ul>
+        </section>
+      </div>
+    </>
+  )
+}

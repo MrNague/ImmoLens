@@ -1,7 +1,7 @@
 """Synthetic listings in the contract layout (stand-in until a public dataset).
 
-Region parameters are in synthetic-regions.json. The website never
-shows markets trained on these listings.
+Region parameters are in synthetic-regions.json. The website shows
+them only on the page #/ml-demo (see demo.py), labelled as invented.
 
     python -m research.tree_model.synthetic --rows 6000 --output data/synthetic/listings.csv
 """
