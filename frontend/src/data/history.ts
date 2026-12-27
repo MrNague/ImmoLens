@@ -1,4 +1,4 @@
-import type { EstimateResult, MarketRegion, MarketSnapshot, PropertyInput } from './contract'
+import type { EstimateResult, MarketSnapshot, PropertyInput } from './contract'
 
 export interface HistoryEntry {
   id: string
@@ -15,15 +15,9 @@ export interface HistoryEntry {
   targetYear?: number
 }
 
-/** The Berlin benchmark and trained markets keep separate histories. */
-function storageKey(market: MarketSnapshot): string {
-  if (market.benchmark) return 'immolens.history.berlin.v2'
-  // v2: values are carried forward to their valuation date (entries no longer sit in the data period).
-  return 'immolens.history.v2.api'
-}
+const STORAGE_KEY = 'immolens.history.berlin.v2'
 
-const DEFAULT_INPUT: PropertyInput = {
-  address: 'Lauterer Straße 45, 67657 Kaiserslautern',
+const EXAMPLE: Omit<PropertyInput, 'address'> = {
   type: 'wohnung',
   area: 85,
   rooms: 3,
@@ -55,32 +49,15 @@ export function createEntry(
   }
 }
 
-/**
- * Example property for a market: in its largest region, of a type it actually has
- * listings for.
- */
+/** Example flat the pages open with. */
 export function exampleInput(market: MarketSnapshot): PropertyInput {
-  const region = market.regions.reduce<MarketRegion>((a, b) => (b.listings > a.listings ? b : a), market.regions[0] ?? market.national)
-  const hasFlats = market.benchmark || market.national.medianPerM2.wohnung != null
-  if (hasFlats) return { ...DEFAULT_INPUT, address: region.name }
-  return {
-    address: region.name,
-    type: 'haus',
-    area: 160,
-    rooms: 4,
-    yearBuilt: 1990,
-    condition: 'gepflegt',
-    floor: 0,
-    balcony: false,
-    garden: true,
-    stationKm: 1.0,
-  }
+  return { ...EXAMPLE, address: market.national.name }
 }
 
-/** Stored entries, or null when this market has no history yet. */
-export function loadHistory(market: MarketSnapshot): HistoryEntry[] | null {
+/** Stored entries, or null when there is no history yet. */
+export function loadHistory(): HistoryEntry[] | null {
   try {
-    const raw = localStorage.getItem(storageKey(market))
+    const raw = localStorage.getItem(STORAGE_KEY)
     if (raw === null) return null
     const parsed: unknown = JSON.parse(raw)
     return Array.isArray(parsed) ? (parsed as HistoryEntry[]) : null
@@ -90,10 +67,10 @@ export function loadHistory(market: MarketSnapshot): HistoryEntry[] | null {
 }
 
 /** Saves the entries; an empty history is removed from the device. */
-export function saveHistory(market: MarketSnapshot, entries: HistoryEntry[]): void {
+export function saveHistory(entries: HistoryEntry[]): void {
   try {
-    if (entries.length === 0) localStorage.removeItem(storageKey(market))
-    else localStorage.setItem(storageKey(market), JSON.stringify(entries))
+    if (entries.length === 0) localStorage.removeItem(STORAGE_KEY)
+    else localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
   } catch {
     // Storage may be unavailable (private mode); history then lives in memory only.
   }

@@ -10,11 +10,6 @@ import { useMarket } from '../data/source'
 import { useEstimate } from '../data/useEstimate'
 import { useI18n } from '../i18n/context'
 
-export default function Method() {
-  const { market } = useMarket()
-  return market.benchmark ? <BenchmarkMethod /> : <ModelMethod />
-}
-
 function MethodHero({ lead, aside, stats }: { lead: string; aside?: ReactNode; stats: { label: string; value: string; note: string }[] }) {
   const { t } = useI18n()
   return (
@@ -72,10 +67,10 @@ function jumpTo(event: MouseEvent, id: string) {
   target.focus({ preventScroll: true })
 }
 
-function BenchmarkMethod() {
+export default function Method() {
   const { t, f } = useI18n()
   const { market } = useMarket()
-  const benchmark = market.benchmark!
+  const benchmark = market.benchmark
   const annual = annualPrices(market)
   const input = useMemo(() => exampleInput(market), [market])
   const inflation = useEstimate(input)?.inflation ?? null
@@ -201,92 +196,6 @@ function BenchmarkMethod() {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-            </section>
-          </div>
-        </div>
-      </ContourBackdrop>
-    </>
-  )
-}
-
-/** A model trained on a public dataset. */
-function ModelMethod() {
-  const { t, f } = useI18n()
-  const { market } = useMarket()
-  const metrics = market.metrics
-  const total = f.int(market.dataset.size)
-  const period = `${market.dataset.periodStart} – ${market.dataset.periodEnd}`
-  const dataItems = t.method.dataItems(total, market.regions.length, period, market.source.name)
-  const s = t.method.modelSections
-  const sections = [
-    { id: 'daten', label: s.data },
-    { id: 'modell', label: s.model },
-    { id: 'hinweis', label: s.notice },
-  ]
-
-  return (
-    <>
-      <MethodHero
-        lead={t.method.leadGeneric}
-        stats={[
-          { label: t.method.stats.size, value: total, note: period },
-          { label: t.method.stats.regions, value: f.int(market.regions.length), note: market.source.name },
-          ...(metrics
-            ? [
-                { label: 'R²', value: f.r2(metrics.r2), note: t.focus.r2 },
-                { label: 'MAE', value: `≈ ${f.price(metrics.mae)}`, note: t.focus.mae },
-              ]
-            : []),
-        ]}
-      />
-
-      <ContourBackdrop>
-        <div className="container section method-layout">
-          <Toc items={sections} />
-          <div className="method-content">
-            <section id="daten" tabIndex={-1} aria-labelledby="h-daten" className="method-section">
-              <h2 id="h-daten">1 {s.data}</h2>
-              <ul className="limits">
-                {dataItems.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-
-            <section id="modell" tabIndex={-1} aria-labelledby="h-modell" className="method-section">
-              <h2 id="h-modell">2 {s.model}</h2>
-              <p>
-                <strong>{t.method.algorithm}:</strong> {t.method.algorithmText}
-              </p>
-              {metrics && (
-                <>
-                  <p>
-                    {metrics.split === 'chronological'
-                      ? t.method.testSplitChrono(f.int(metrics.testSize), total)
-                      : t.method.testSplit(f.int(metrics.testSize), total)}
-                  </p>
-                  <dl className="metric-grid">
-                    <div className="metric">
-                      <dt>R²</dt>
-                      <dd>{f.r2(metrics.r2)}</dd>
-                    </div>
-                    <div className="metric">
-                      <dt>MAE</dt>
-                      <dd>≈ {f.euro(metrics.mae)}</dd>
-                    </div>
-                    <div className="metric">
-                      <dt>RMSE</dt>
-                      <dd>≈ {f.euro(metrics.rmse)}</dd>
-                    </div>
-                  </dl>
-                </>
-              )}
-            </section>
-
-            <section id="hinweis" tabIndex={-1} aria-labelledby="h-hinweis" className="method-section">
-              <h2 id="h-hinweis">3 {s.notice}</h2>
-              <p>{t.method.noticeText(market.source.name, market.source.license)}</p>
-              <p>{t.disclaimer}</p>
             </section>
           </div>
         </div>

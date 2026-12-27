@@ -6,7 +6,7 @@ import type { PropertyInput } from '../data/contract'
 import type { HistoryEntry } from '../data/history'
 import { PHOTOS } from '../data/photos'
 import { useMarket } from '../data/source'
-import { regionLabel, useI18n } from '../i18n/context'
+import { useI18n } from '../i18n/context'
 
 interface HistoryProps {
   /** Oldest first. */
@@ -18,7 +18,6 @@ interface HistoryProps {
 export default function History({ entries, onReuse, onClear }: HistoryProps) {
   const { t, f } = useI18n()
   const { market } = useMarket()
-  const benchmark = market.benchmark
   const newestFirst = [...entries].reverse()
   const last = newestFirst[0]
   const first = entries[0]
@@ -33,10 +32,10 @@ export default function History({ entries, onReuse, onClear }: HistoryProps) {
               {t.history.badge}
             </p>
             <h1 className="display-title">{t.history.title}</h1>
-            <p className="hero-lead">{benchmark ? t.history.lead : t.history.leadGeneric}</p>
+            <p className="hero-lead">{t.history.lead}</p>
           </div>
           <a className="btn btn--primary btn--pill btn--lg" href="#/schaetzung">
-            {benchmark ? t.history.newValue : t.history.newValueGeneric}
+            {t.history.newValue}
             <IconArrowRight size={18} />
           </a>
         </div>
@@ -56,7 +55,7 @@ export default function History({ entries, onReuse, onClear }: HistoryProps) {
             </div>
             <div className="stat glass">
               <dt>{t.history.dataState}</dt>
-              <dd className="stat__value">{benchmark ? t.history.dataStateValue(benchmark.anchorYear) : market.dataset.periodEnd}</dd>
+              <dd className="stat__value">{t.history.dataStateValue(market.benchmark.anchorYear)}</dd>
               <dd className="stat__note">{market.source.name}</dd>
             </div>
           </dl>
@@ -96,7 +95,6 @@ export default function History({ entries, onReuse, onClear }: HistoryProps) {
                       <th scope="col" className="num">
                         {t.history.colPerM2}
                       </th>
-                      {!benchmark && <th scope="col">{t.history.colRegion}</th>}
                       <th scope="col">{t.history.colHorizon}</th>
                       <th scope="col" className="num">
                         <span className="sr-only">{t.history.colAction}</span>
@@ -116,7 +114,6 @@ export default function History({ entries, onReuse, onClear }: HistoryProps) {
                           <td className="num">{f.int(entry.input.area)} m²</td>
                           <td className="num strong">{f.euro(entry.price)}</td>
                           <td className="num muted">{f.euro(entry.pricePerM2)}</td>
-                          {!benchmark && <td className="muted">{regionLabel(entry.regionName, t)}</td>}
                           <td className="muted">{entry.targetYear ?? '–'}</td>
                           <td className="num">
                             <button type="button" className="btn btn--ghost btn--sm" onClick={() => onReuse(entry.input)} aria-label={t.history.reuseAria(date)}>
