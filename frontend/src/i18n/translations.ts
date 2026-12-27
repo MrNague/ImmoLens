@@ -2,19 +2,9 @@ export type Lang = 'de' | 'en'
 
 const de = {
   locale: 'de-DE',
-  inflation: {
-    inReferenceEuros: (year: number) => `in Euro von ${year}`,
-    observed: 'gemessene Inflation',
-    assumption: (rate: string) => `Inflationsannahme ${rate} pro Jahr`,
-    methodology: (date: string) => `Verbraucherpreisindex bis ${date}.`,
-  },
 
   benchmark: {
-    title: 'Richtwert für Berliner Eigentumswohnungen',
     calculation: 'Wohnfläche × Berliner Referenzpreis je m²',
-    explanation: 'Der Richtwert verwendet die Wohnfläche und das Berliner Preisniveau. Individuelle Merkmale wie Baujahr, Zustand oder Ausstattung fließen nicht ein.',
-    years: 'Berichtsjahre',
-    forecast: 'Jeder Jahreswert aus dem Berliner Immobilienmarktbericht liegt im Juli. Monatswerte dazwischen sind interpoliert. Nach dem letzten Jahreswert zeigt die gestrichelte Linie ein Szenario.',
     anchor: 'Referenzpreis je m²',
     anchorSource: 'Immobilienmarktbericht Berlin',
     coverage: 'Berlin, gesamtes Stadtgebiet',
@@ -140,7 +130,6 @@ const de = {
     scenarioAt: (year: number) => `Szenario ${year}`,
     inReferenceEuros: (year: number) => `In Euro von ${year}`,
     inflationAssumption: 'Inflationsannahme',
-    inflationMeasured: 'Inflation gemessen',
     scenarioNote: 'Szenario, keine Prognose: schreibt das langfristige Wachstum fort.',
     chartAria: (o: { area: string; first: string; last: string; year: number; target: string }) =>
       `Wert für ${o.area}: ${o.first}, ${o.last}; Szenario bis ${o.year} etwa ${o.target}.`,
@@ -153,7 +142,6 @@ const de = {
     source: 'Quelle',
     inflationSource: 'Inflation',
     scenarioTable: 'Szenario Jahr für Jahr',
-    forecastRate: (rate: string, longRun: string) => `Trend zuletzt ≈ ${rate} p. a., langfristig ${longRun} p. a.`,
   },
 
   // Details of an estimate (breakdown, scenario table)
@@ -164,10 +152,7 @@ const de = {
       value: 'Szenariowert',
       real: (year: number) => `in Euro von ${year}`,
       range: 'Spanne (10–90 %)',
-      trend: 'Trend zuletzt',
       longRun: 'Langfristiger Trend',
-      longRunMeasured: (from: number, to: number) => `gemessen ${from}–${to}`,
-      longRunAssumed: 'Annahme',
       today: 'Heute',
       caveat: 'Ein Szenario aus vergangenen Preisen, keine Garantie: Zinsen, Konjunktur und Angebot sind nicht modelliert.',
     },
@@ -340,19 +325,9 @@ export type Dict = typeof de
 
 const en: Dict = {
   locale: 'en-GB',
-  inflation: {
-    inReferenceEuros: (year: number) => `in ${year} euros`,
-    observed: 'observed inflation',
-    assumption: (rate: string) => `${rate} annual inflation assumption`,
-    methodology: (date: string) => `Consumer price index through ${date}.`,
-  },
 
   benchmark: {
-    title: 'Berlin apartment benchmark',
     calculation: 'Floor area × Berlin reference price per m²',
-    explanation: 'The benchmark uses floor area and Berlin’s price level. Individual features such as age, condition and amenities are excluded.',
-    years: 'reporting years',
-    forecast: 'Each annual Berlin market report value is placed in July. Months between annual values are interpolated. The dashed line shows the scenario after the final annual value.',
     anchor: 'Reference price per m²',
     anchorSource: 'Berlin property market report',
     coverage: 'Berlin, entire city',
@@ -473,7 +448,6 @@ const en: Dict = {
     scenarioAt: (year: number) => `Scenario ${year}`,
     inReferenceEuros: (year: number) => `In ${year} euros`,
     inflationAssumption: 'Inflation assumption',
-    inflationMeasured: 'Inflation measured',
     scenarioNote: 'Scenario, not a forecast: it carries the long-run growth forward.',
     chartAria: (o: { area: string; first: string; last: string; year: number; target: string }) =>
       `Value for ${o.area}: ${o.first}, ${o.last}; scenario to ${o.year} about ${o.target}.`,
@@ -486,7 +460,6 @@ const en: Dict = {
     source: 'Source',
     inflationSource: 'Inflation',
     scenarioTable: 'Scenario year by year',
-    forecastRate: (rate: string, longRun: string) => `Recent trend ≈ ${rate} p.a., ${longRun} p.a. in the long run`,
   },
 
   focus: {
@@ -496,10 +469,7 @@ const en: Dict = {
       value: 'Scenario value',
       real: (year: number) => `in ${year} euros`,
       range: 'Range (10–90 %)',
-      trend: 'Recent trend',
       longRun: 'Long-run trend',
-      longRunMeasured: (from: number, to: number) => `measured ${from}–${to}`,
-      longRunAssumed: 'assumption',
       today: 'Today',
       caveat: 'A scenario based on past prices, not a guarantee: interest rates, the economy and supply are not modelled.',
     },

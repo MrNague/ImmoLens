@@ -1,0 +1,262 @@
+/* ---------- Deutschland: regional price classes ---------- */
+
+/* One hue per theme, checked for step size and contrast with the background. */
+:root {
+  --map-1: #96b6f0;
+  --map-2: #779fec;
+  --map-3: #5989e5;
+  --map-4: #3d72d8;
+  --map-5: #255bb9;
+  --map-6: #184590;
+  --map-7: #0d2f68;
+}
+
+:root[data-theme='dark'] {
+  --map-1: #23479a;
+  --map-2: #2f5fbe;
+  --map-3: #437ad9;
+  --map-4: #6194ea;
+  --map-5: #83aef3;
+  --map-6: #a9c8f8;
+  --map-7: #d2e3fc;
+}
+
+.price-map__c1 { fill: var(--map-1); background: var(--map-1); }
+.price-map__c2 { fill: var(--map-2); background: var(--map-2); }
+.price-map__c3 { fill: var(--map-3); background: var(--map-3); }
+.price-map__c4 { fill: var(--map-4); background: var(--map-4); }
+.price-map__c5 { fill: var(--map-5); background: var(--map-5); }
+.price-map__c6 { fill: var(--map-6); background: var(--map-6); }
+.price-map__c7 { fill: var(--map-7); background: var(--map-7); }
+
+.price-map {
+  position: relative;
+}
+
+.price-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 720px;
+}
+
+.price-map__area {
+  stroke: var(--bg);
+  stroke-width: 6;
+  cursor: pointer;
+}
+
+.price-map__area:hover {
+  stroke: var(--ink);
+  stroke-width: 14;
+}
+
+.price-map__selected {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 26;
+  pointer-events: none;
+}
+
+.price-map__tip {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--navy-card);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.price-map__tip strong {
+  display: block;
+  font-size: 14px;
+}
+
+.price-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.price-map__key {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+
+.germany__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.germany__search {
+  flex: 0 1 320px;
+}
+
+.germany__area {
+  width: 130px;
+}
+
+.germany__kinds {
+  display: flex;
+  border: 1px solid var(--mut);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.germany__kinds button {
+  flex: 1;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.germany__kinds button[aria-pressed='true'] {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
+
+.germany__kinds button:focus-visible {
+  outline-offset: -4px;
+}
+
+.germany__matches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  font-size: 14px;
+}
+
+.germany__error {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.germany__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 48px;
+  align-items: start;
+  margin-top: 32px;
+}
+
+.germany__name {
+  margin: 0;
+  font-size: 22px;
+}
+
+.germany__value {
+  margin: 18px 0 6px;
+  font-family: var(--font-head);
+  font-size: clamp(26px, 2.9vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.germany__per {
+  color: var(--ink2);
+}
+
+.germany__table {
+  width: 100%;
+  margin-top: 28px;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.germany__table th,
+.germany__table td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.germany__table thead th {
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.germany__notes {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--mut);
+}
+
+.germany__map-title {
+  margin: 0 0 12px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+@media (max-width: 860px) {
+  .germany__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .germany__search,
+  .germany__filters > .field:nth-child(2) {
+    flex: 1 1 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .price-map__area,
+  .price-map__key {
+    forced-color-adjust: none;
+  }
+}
+
+/* ---------- Impressum and privacy notice ---------- */
+
+.legal {
+  max-width: 720px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+
+.legal h2 {
+  margin: 32px 0 8px;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.legal > h2:first-child {
+  margin-top: 0;
+}
+
+.legal address {
+  font-style: normal;
+}
