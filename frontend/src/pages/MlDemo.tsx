@@ -1,18 +1,15 @@
 import { useState } from 'react'
-import { Field, Select } from '../components/FormFields'
 import { ContourBackdrop } from '../components/ContourField'
+import DemoCalculator from '../components/DemoCalculator'
 import LineChart from '../components/LineChart'
 import PhotoHero from '../components/PhotoHero'
-import { demoMonth, demoPrice, mlDemo } from '../data/mlDemo'
+import { demoMonth, mlDemo } from '../data/mlDemo'
 import type { DemoQuestion } from '../data/mlDemo'
 import { PHOTOS } from '../data/photos'
 import { useI18n } from '../i18n/context'
 
 const { trees, homes, test_error: testError, train_error: trainError } = mlDemo
-const TICKS = [0, 25, 50, 75, 100].filter((n) => n <= trees).map((index) => ({ index, label: String(index) }))
-
-const { min_area: minArea, max_area: maxArea } = mlDemo.calculator
-const REGIONS = Object.fromEntries(Object.keys(mlDemo.calculator.prices).map((name) => [name, name]))
+const TICKS = [0, 50, 100, 150].filter((n) => n <= trees).map((index) => ({ index, label: String(index) }))
 
 /** Replays a recorded training run. All data are synthetic, which the page says at the top and in every table. */
 export default function MlDemo() {
@@ -96,7 +93,7 @@ export default function MlDemo() {
           <section aria-labelledby="ml-training">
             <h2 id="ml-training">{g.trainingTitle}</h2>
             <p>{g.trainingText}</p>
-            <p>{g.questionsText(f.int(mlDemo.questions.reduce((sum, q) => sum + q.count, 0)), trees)}</p>
+            <p>{g.questionsText(f.int(mlDemo.questions.reduce((sum, q) => sum + q.count, 0)), trees, mlDemo.questions.length)}</p>
             <table className="ml-demo__table ml-demo__questions">
               <caption>{g.questionsCaption}</caption>
               <thead>
@@ -184,7 +181,11 @@ export default function MlDemo() {
             </table>
           </section>
 
-          <Calculator />
+          <section aria-labelledby="ml-calculator">
+            <h2 id="ml-calculator">{g.calculatorTitle}</h2>
+            <p>{g.calculatorText(month(mlDemo.last_month))}</p>
+            <DemoCalculator />
+          </section>
 
           <section aria-labelledby="ml-limits">
             <h2 id="ml-limits">{g.limitsTitle}</h2>
@@ -198,48 +199,5 @@ export default function MlDemo() {
         </div>
       </ContourBackdrop>
     </>
-  )
-}
-
-/** Looks up the finished model's price for a typical flat. */
-function Calculator() {
-  const { t, f } = useI18n()
-  const g = t.mlDemo
-  const [region, setRegion] = useState(() => Object.keys(REGIONS)[0])
-  const [areaText, setAreaText] = useState('80')
-  const area = Math.round(Number(areaText.replace(',', '.')))
-  const price = areaText.trim() === '' ? null : demoPrice(region, area)
-
-  return (
-    <section aria-labelledby="ml-calculator">
-      <h2 id="ml-calculator">{g.calculatorTitle}</h2>
-      <p>{g.calculatorText(mlDemo.calculator.year_built, g.conditions[mlDemo.calculator.condition], f.monthYear(demoMonth(mlDemo.last_month)))}</p>
-      <div className="ml-demo__calculator">
-        <Field label={g.region} id="ml-region">
-          <Select id="ml-region" value={region} onChange={setRegion} options={REGIONS} />
-        </Field>
-        <Field label={t.livingArea} id="ml-area" error={price === null ? g.areaError(minArea, maxArea) : undefined}>
-          {(describedBy) => (
-            <div className="input-unit">
-              <input
-                id="ml-area"
-                className="input"
-                inputMode="decimal"
-                value={areaText}
-                onChange={(e) => setAreaText(e.target.value)}
-                aria-invalid={price === null}
-                aria-describedby={describedBy}
-              />
-              <span aria-hidden="true">m²</span>
-            </div>
-          )}
-        </Field>
-        <div className="ml-demo__price" role="status">
-          <span>{g.inventedPrice}</span>
-          <strong>{price === null ? '–' : `≈ ${f.price(price)}`}</strong>
-          {price !== null && <span>{f.perM2(price / area)}</span>}
-        </div>
-      </div>
-    </section>
   )
 }

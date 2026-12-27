@@ -42,24 +42,20 @@ export interface MlDemo {
   test_error: number[]
   simple_error: number
   lowest_error: number
-  /** Prices the finished model gives a typical flat, one per m² from min_area to max_area. */
   calculator: {
-    year_built: number
-    condition: string
-    min_area: number
-    max_area: number
-    prices: Record<string, number[]>
+    /** Position in the list = code in the trees. */
+    regions: string[]
+    conditions: string[]
+    /** Most recent month, counted from the first one. */
+    month: number
+    /** Smallest and largest value in the data, by property type and feature. */
+    limits: Record<string, Record<string, number[]>>
   }
   questions: DemoQuestion[]
   homes: DemoHome[]
 }
 
 export const mlDemo: MlDemo = recorded
-
-/** Invented price for a region and a whole number of m²; null outside the recorded range. */
-export function demoPrice(region: string, area: number): number | null {
-  return mlDemo.calculator.prices[region]?.[area - mlDemo.calculator.min_area] ?? null
-}
 
 export function demoMonth(month: string): Date {
   const [year, number] = month.split('-').map(Number)
