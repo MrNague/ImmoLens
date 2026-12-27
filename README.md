@@ -21,8 +21,10 @@ For private data, see the [local PowerShell training guide](docs/data/local-trai
 - pandas
 - scikit-learn
 
-The tree model for single properties is in `research/tree_model`. The website
-shows official reference prices and does not use it.
+The tree model for single properties is in `research/tree_model`. The valuation
+page shows official reference prices and does not use it. The page `#/ml-demo`
+replays its training on synthetic data and runs its exported trees in the
+browser. All prices there are invented; the server does not load scikit-learn.
 
 ### Backend
 
