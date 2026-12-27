@@ -8,7 +8,6 @@ describe('toSnapshot (GET /v2/market)', () => {
   it('maps the Berlin benchmark fields', () => {
     const market = berlinSnapshot()
     expect(market.benchmark).toEqual({ anchorYear: 2025, anchorPricePerM2: 5511, anchorSourceUrl: REPORT_URL })
-    expect(market.metrics).toBeNull()
     expect(market.fixedInputs).toEqual({ type: 'wohnung', condition: 'gepflegt', floor: 0, balcony: false, garden: false, stationKm: 1 })
   })
 
@@ -18,6 +17,10 @@ describe('toSnapshot (GET /v2/market)', () => {
 
   it('rejects generated data, so they never look like real prices', () => {
     expect(() => toSnapshot({ ...berlinWire(), data_mode: 'synthetic' })).toThrow(DataSourceError)
+  })
+
+  it('rejects a market without a reference price', () => {
+    expect(() => toSnapshot({ ...berlinWire(), benchmark: undefined })).toThrow(DataSourceError)
   })
 })
 

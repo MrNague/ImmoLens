@@ -52,34 +52,15 @@ export interface PriceIndexInfo {
   longRun: { growth: number; growthSd: number; volatility: number; fromYear: number; toYear: number }
 }
 
-export interface MarketMetrics {
-  r2: number
-  mae: number
-  rmse: number
-  /** 10th / 90th percentile of actual ÷ predicted on the test split. */
-  ratioLow: number
-  ratioHigh: number
-  trainSize: number
-  testSize: number
-  split: 'chronological' | 'random'
-  /** MAE of a naive regional price/m² baseline, when available. */
-  baselineMae?: number
-}
-
-/**
- * Inputs that never vary in the training data. The model cannot learn their
- * effect, so estimates use the one value it has seen and the form hides them.
- */
+/** Inputs with one fixed value for Berlin. Estimates always use it, so the form does not ask. */
 export type FixedInputs = Partial<Pick<PropertyInput, 'type' | 'condition' | 'floor' | 'balcony' | 'garden' | 'stationKm'>>
-export type FixedField = Exclude<keyof FixedInputs, 'type'>
 
 export interface MarketSnapshot {
   modelId: string
   source: { name: string; license: string; url: string | null; priceKind: 'sale' | 'asking' }
   currency: string
   dataset: { size: number; cities: number; periodStart: string; periodEnd: string }
-  metrics: MarketMetrics | null
-  benchmark?: { anchorYear: number; anchorPricePerM2: number; anchorSourceUrl: string }
+  benchmark: { anchorYear: number; anchorPricePerM2: number; anchorSourceUrl: string }
   /** 'YYYY-MM' of index[0]. */
   indexStart: string
   referenceMonth: number

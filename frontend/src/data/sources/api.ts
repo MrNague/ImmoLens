@@ -50,17 +50,6 @@ interface WireMarket {
   source: { name: string; license: string; url: string | null; price_kind: 'sale' | 'asking' }
   currency?: string
   dataset: { size: number; cities: number; period_start: string; period_end: string }
-  metrics: {
-    r2: number
-    mae: number
-    rmse: number
-    ratio_low: number
-    ratio_high: number
-    train_size: number
-    test_size: number
-    split: 'chronological' | 'random'
-    baseline_mae?: number
-  } | null
   benchmark?: { anchor_year: number; anchor_price_per_m2: number; anchor_source_url: string }
   index_start: string
   reference_month: number
@@ -202,9 +191,9 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
   if (wire.contract_version !== CONTRACT_VERSION) {
     throw new DataSourceError('contract', `Unsupported contract version ${wire.contract_version}`)
   }
-  // The backend can still train on generated listings. Those must never look like real prices.
+  // Generated numbers must never look like real prices.
   if (wire.data_mode !== 'public') throw new DataSourceError('contract', 'Synthetic market data are not shown')
-  const m = wire.metrics
+  if (!wire.benchmark) throw new DataSourceError('contract', 'Reference price missing')
   return {
     modelId: wire.model_id,
     source: { name: wire.source.name, license: wire.source.license, url: wire.source.url, priceKind: wire.source.price_kind },
@@ -215,18 +204,7 @@ export function toSnapshot(wire: WireMarket): MarketSnapshot {
       periodStart: wire.dataset.period_start,
       periodEnd: wire.dataset.period_end,
     },
-    metrics: m ? {
-      r2: m.r2,
-      mae: m.mae,
-      rmse: m.rmse,
-      ratioLow: m.ratio_low,
-      ratioHigh: m.ratio_high,
-      trainSize: m.train_size,
-      testSize: m.test_size,
-      split: m.split,
-      baselineMae: m.baseline_mae,
-    } : null,
-    benchmark: wire.benchmark && {
+    benchmark: {
       anchorYear: wire.benchmark.anchor_year,
       anchorPricePerM2: wire.benchmark.anchor_price_per_m2,
       anchorSourceUrl: wire.benchmark.anchor_source_url,

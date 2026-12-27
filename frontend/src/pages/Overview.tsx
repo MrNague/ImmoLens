@@ -13,7 +13,7 @@ import { PHOTOS } from '../data/photos'
 import { DEFAULT_SCENARIO_YEAR, scenarioGrowth } from '../data/scenario'
 import { useMarket } from '../data/source'
 import { useEstimate } from '../data/useEstimate'
-import { regionLabel, useI18n } from '../i18n/context'
+import { useI18n } from '../i18n/context'
 
 interface OverviewProps {
   latest: HistoryEntry | undefined
@@ -31,7 +31,6 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
   const first = annual[0]
   const last = annual[annual.length - 1]
   const change = totalChange(annual)
-  const marketName = regionLabel(market.national.name, t)
   const price = latest?.price ?? result?.price ?? null
   const pctWhole = new Intl.NumberFormat(t.locale, { style: 'percent', maximumFractionDigits: 0 })
 
@@ -59,23 +58,23 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
         <div className="home-hero a-up">
           <p className="pill-badge glass">
             <span className="pill-badge__label">{t.overview.badgeLabel}</span>
-            {benchmark ? t.overview.badge(benchmark.anchorYear) : t.overview.badgeGeneric(market.source.name)}
+            {t.overview.badge(benchmark.anchorYear)}
           </p>
-          <h1 className="display-title">{benchmark ? t.overview.title : t.overview.titleGeneric}</h1>
-          <p className="hero-lead">{benchmark ? t.overview.lead(DEFAULT_SCENARIO_YEAR) : t.overview.leadGeneric(DEFAULT_SCENARIO_YEAR)}</p>
+          <h1 className="display-title">{t.overview.title}</h1>
+          <p className="hero-lead">{t.overview.lead(DEFAULT_SCENARIO_YEAR)}</p>
           <QuickForm initialArea={input.area} onSubmit={onQuickEstimate} />
         </div>
 
         <div className="pins" aria-hidden="true">
           <p className="pin pin--market glass a-pop">
             <span className="pulse-dot" />
-            {t.overview.pinMarket(marketName, f.euro(last.pricePerM2))}
+            {t.overview.pinMarket(market.national.name, f.euro(last.pricePerM2))}
           </p>
           {latest && (
             <p className="pin pin--yours a-pop">
               <span className="pin__ring" />
               <span className="pin__line" />
-              <span className="pin__label">{benchmark ? t.overview.pinYours(f.price(latest.price)) : t.overview.pinYoursGeneric(f.price(latest.price))}</span>
+              <span className="pin__label">{t.overview.pinYours(f.price(latest.price))}</span>
             </p>
           )}
           {last.change !== null && (
@@ -87,7 +86,7 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
           <section className="gcard glass a-up" aria-labelledby="price-title" style={{ animationDelay: '.3s' }}>
             <div className="gcard__head">
               <h2 id="price-title" className="gcard__title">
-                {benchmark ? t.overview.priceTitle : t.overview.priceTitleGeneric}
+                {t.overview.priceTitle}
               </h2>
               {lastScenario && <span className="gcard__meta">{t.overview.priceSpan(first.year, lastScenario.year)}</span>}
             </div>
@@ -146,33 +145,23 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
         </div>
       </PhotoHero>
 
-      <Ticker code={benchmark ? t.benchmark.ticker : marketName} points={annual} source={market.source.name} />
+      <Ticker code={t.benchmark.ticker} points={annual} source={market.source.name} />
 
       <PhotoSection photo={PHOTOS.berlinFriedrichshain} shade={0.62} labelledBy="scope-title">
         <div className="split">
           <div className="split__text">
             <p className="eyebrow">{t.overview.scope.eyebrow}</p>
             <h2 id="scope-title" className="section-title">
-              {benchmark ? t.overview.scope.title : t.overview.scope.titleGeneric(market.regions.length)}
+              {t.overview.scope.title}
             </h2>
             <p className="section-lead">
-              {benchmark ? t.overview.scope.text : t.overview.scope.textGeneric(`${market.dataset.periodStart} – ${market.dataset.periodEnd}`)}
+              {t.overview.scope.text}
             </p>
           </div>
           <dl className="facts glass">
-            {benchmark ? (
-              <>
-                <Fact label={t.overview.scope.area} value={t.benchmark.coverage} />
-                <Fact label={t.overview.scope.type} value={t.benchmark.propertyKind} />
-                <Fact label={t.overview.scope.measure} value={t.overview.scope.measureValue} />
-              </>
-            ) : (
-              <>
-                <Fact label={t.overview.scope.regions} value={f.int(market.regions.length)} />
-                <Fact label={t.overview.scope.period} value={`${market.dataset.periodStart} – ${market.dataset.periodEnd}`} />
-                <Fact label={t.overview.scope.size} value={f.int(market.dataset.size)} />
-              </>
-            )}
+            <Fact label={t.overview.scope.area} value={t.benchmark.coverage} />
+            <Fact label={t.overview.scope.type} value={t.benchmark.propertyKind} />
+            <Fact label={t.overview.scope.measure} value={t.overview.scope.measureValue} />
             <Fact label={t.overview.scope.license} value={market.source.license} />
             <div className="facts__wide">
               <dt>{t.overview.scope.source}</dt>
@@ -187,25 +176,18 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
         <div className="container section--contour__inner">
           <p className="eyebrow">{t.overview.flow.eyebrow}</p>
           <h2 id="flow-title" className="section-title">
-            {benchmark ? t.overview.flow.title : t.overview.flow.titleGeneric}
+            {t.overview.flow.title}
           </h2>
           <p className="section-lead">{t.overview.flow.text}</p>
           <ol className="flow">
-            {(benchmark
-              ? t.overview.flow.steps({
-                  from: first.year,
-                  to: last.year,
-                  anchor: f.euro(benchmark.anchorPricePerM2),
-                  year: benchmark.anchorYear,
-                  area: `${f.int(input.area)} m²`,
-                  result: f.price(price ?? benchmark.anchorPricePerM2 * input.area),
-                })
-              : t.overview.flow.stepsGeneric({
-                  size: f.int(market.dataset.size),
-                  period: `${market.dataset.periodStart} – ${market.dataset.periodEnd}`,
-                  result: price === null ? '–' : f.price(price),
-                })
-            ).map((step, i, steps) => (
+            {t.overview.flow.steps({
+              from: first.year,
+              to: last.year,
+              anchor: f.euro(benchmark.anchorPricePerM2),
+              year: benchmark.anchorYear,
+              area: `${f.int(input.area)} m²`,
+              result: f.price(price ?? benchmark.anchorPricePerM2 * input.area),
+            }).map((step, i, steps) => (
               <li key={step.label} className={`flow__step${i === steps.length - 1 ? ' flow__step--result' : ''}`}>
                 <p className="flow__label">
                   {String(i + 1).padStart(2, '0')} · {step.label}
@@ -221,11 +203,11 @@ export default function Overview({ latest, onQuickEstimate }: OverviewProps) {
       <PhotoSection photo={PHOTOS.berlinRummelsburg} shade={0.55} labelledBy="cta-title">
         <div className="cta glass">
           <h2 id="cta-title" className="section-title section-title--sm">
-            {benchmark ? t.overview.cta.title : t.overview.cta.titleGeneric}
+            {t.overview.cta.title}
           </h2>
-          <p className="section-lead">{benchmark ? t.overview.cta.text : t.overview.cta.textGeneric}</p>
+          <p className="section-lead">{t.overview.cta.text}</p>
           <a className="btn btn--primary btn--pill btn--lg" href="#/schaetzung">
-            {benchmark ? t.overview.cta.button : t.overview.cta.buttonGeneric}
+            {t.overview.cta.button}
             <IconArrowRight size={18} />
           </a>
         </div>

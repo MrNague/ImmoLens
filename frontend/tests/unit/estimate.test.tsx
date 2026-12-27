@@ -69,7 +69,7 @@ describe('Schätzung (Berlin)', () => {
     await user.type(area, '62,5')
     await user.click(screen.getByRole('button', { name: /Richtwert berechnen/ }))
     await waitFor(() => expect(onEstimate).toHaveBeenCalledTimes(1))
-    expect(calls.at(-1)?.area).toBe(62.5)
+    expect(calls.at(-1)).toMatchObject({ address: 'Berlin', type: 'wohnung', area: 62.5, floor: 0, balcony: false, garden: false })
     expect(onEstimate.mock.calls[0][2]).toBe(DEFAULT_SCENARIO_YEAR)
     expect(screen.getByRole('status')).toHaveTextContent('Gespeichert im Verlauf dieses Browsers.')
   })

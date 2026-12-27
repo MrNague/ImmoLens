@@ -104,19 +104,13 @@ It refuses snapshots with `data_mode: synthetic`, so generated numbers never
 look like real prices.
 
 Pages only use `MarketSnapshot` and `DataSource.estimate()`, defined in
-`data/contract.ts`. The Berlin benchmark and trained markets keep separate
-histories.
+`data/contract.ts`. A snapshot without `benchmark` is refused.
 
 The Vite proxy target can be overridden with `IMMOLENS_API_URL`.
 
-For a trained market the address field becomes a list of the regions, grouped
-by city when a name ends in a postal code ("Seattle 98103").
-
-Form inputs that never vary in the training data (property type, condition,
-floor, balcony, garden, distance to the station) are listed in the market's
-`fixed_inputs` with their single value. The model cannot learn their effect,
-so the form hides them and says why, and `estimate()` uses the fixed value
-whatever the request sends.
+The form asks for the living area only. The other property inputs of the API
+contract have one fixed value for Berlin, listed in the market's
+`fixed_inputs`, and the frontend sends those.
 
 ### Today's value and forecast to 2050
 
