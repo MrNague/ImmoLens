@@ -8,6 +8,7 @@ import Germany from './pages/Germany'
 import History from './pages/History'
 import { Imprint, Privacy } from './pages/Legal'
 import Method from './pages/Method'
+import MlDemo from './pages/MlDemo'
 import { createEntry, exampleInput, loadHistory, saveHistory, sortByDate } from './data/history'
 import type { HistoryEntry } from './data/history'
 import type { EstimateResult, MarketSnapshot, PropertyInput } from './data/contract'
@@ -46,7 +47,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    if (page === 'germany') document.title = `ImmoLens · ${i18n.t.nav.germany}`
+    if (page === 'germany' || page === 'mlDemo') document.title = `ImmoLens · ${i18n.t.nav[page]}`
     else if (page === 'imprint' || page === 'privacy') document.title = `ImmoLens · ${i18n.t.legal[page]}`
     else document.title = market ? 'ImmoLens · Berlin' : lang === 'de' ? 'ImmoLens – Immobilienwerte präzise schätzen' : 'ImmoLens – Precise property valuation'
   }, [lang, market, page, i18n])
@@ -112,11 +113,13 @@ export default function App() {
       </a>
       <Header page={page} theme={theme} onToggleTheme={toggleTheme} />
       <main id="main">
-        {/* The legal pages need no market data, so they also work while the API is down. */}
+        {/* The legal pages and the ML demo need no market data, so they also work while the API is down. */}
         {page === 'imprint' ? (
           <Imprint />
         ) : page === 'privacy' ? (
           <Privacy />
+        ) : page === 'mlDemo' ? (
+          <MlDemo />
         ) : marketData ? (
           <MarketContext.Provider value={marketData}>
             {page === 'overview' && (
