@@ -51,7 +51,7 @@
   color-scheme: light;
 }
 
-/* .contour-backdrop: the content area of Schätzung, Verlauf and Methodik is
+/* .contour-backdrop: the content area of all pages except the Übersicht and the legal pages is
    dark in both themes, like the data flow section, so it takes the dark tokens. */
 :root[data-theme='dark'],
 .contour-backdrop {

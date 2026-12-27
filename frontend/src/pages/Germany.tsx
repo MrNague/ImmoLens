@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import PhotoHero from '../components/PhotoHero'
+import { ContourBackdrop } from '../components/ContourField'
 import InflationScenario from '../components/InflationScenario'
 import PriceMap from '../components/PriceMap'
 import { DataSourceError } from '../data/contract'
@@ -51,25 +52,27 @@ export default function Germany({ load = loadGermany, loadInflation = fetchInfla
           </div>
         </div>
       </PhotoHero>
-      <div className="container section section--tight">
-        {state.status === 'loading' && <p role="status">{t.data.loading}</p>}
-        {state.status === 'error' && (
-          <div role="alert" className="germany__error">
-            <p>{t.data.errors[state.code]}</p>
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={() => {
-                setState({ status: 'loading' })
-                setAttempt((n) => n + 1)
-              }}
-            >
-              {t.data.retry}
-            </button>
-          </div>
-        )}
-        {state.status === 'ready' && <Explorer atlas={state.atlas} loadInflation={loadInflation} />}
-      </div>
+      <ContourBackdrop>
+        <div className="container section section--tight">
+          {state.status === 'loading' && <p role="status">{t.data.loading}</p>}
+          {state.status === 'error' && (
+            <div role="alert" className="germany__error">
+              <p>{t.data.errors[state.code]}</p>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => {
+                  setState({ status: 'loading' })
+                  setAttempt((n) => n + 1)
+                }}
+              >
+                {t.data.retry}
+              </button>
+            </div>
+          )}
+          {state.status === 'ready' && <Explorer atlas={state.atlas} loadInflation={loadInflation} />}
+        </div>
+      </ContourBackdrop>
     </>
   )
 }

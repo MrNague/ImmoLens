@@ -101,7 +101,10 @@ source.
 
 The frontend always reads from the backend (`frontend/src/data/sources/api.ts`).
 It refuses snapshots with `data_mode: synthetic`, so generated numbers never
-look like real prices.
+look like real prices. The page `#/ml-demo` is the only exception: it replays a
+recorded training run on synthetic listings under a permanent notice
+(`frontend/src/data/ml-demo.json`). Record it again with
+`python -m research.tree_model.demo`.
 
 Pages only use `MarketSnapshot` and `DataSource.estimate()`, defined in
 `data/contract.ts`. A snapshot without `benchmark` is refused.
