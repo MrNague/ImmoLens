@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { mlDemo } from '../../src/data/mlDemo'
+import { demoPrice, mlDemo } from '../../src/data/mlDemo'
 import { I18nContext, buildI18n } from '../../src/i18n/context'
 import type { Lang } from '../../src/i18n/translations'
 import MlDemo from '../../src/pages/MlDemo'
@@ -43,6 +43,16 @@ describe('ML demo page', () => {
     expect(screen.getByRole('note')).toHaveTextContent('all prices are invented')
   })
 
+  it('lists the real questions of the trees', () => {
+    renderPage()
+    const table = screen.getByRole('table', { name: 'Fragen der Bäume in diesem Modell' })
+    const rows = within(table).getAllByRole('row').slice(1).map((row) => text(row))
+    expect(rows).toHaveLength(11)
+    expect(rows[0]).toBe('Ist die Fläche größer als 32 m²?616')
+    expect(rows).toContain('Ist der Zustand neuwertig oder gepflegt?254')
+    expect(rows).toContain('Wurde sie nach August 2021 angeboten?441')
+  })
+
   it('replays the training with the slider', () => {
     renderPage()
     const slider = screen.getByRole('slider', { name: 'Anzahl der Bäume' })
@@ -56,6 +66,22 @@ describe('ML demo page', () => {
 
     fireEvent.change(slider, { target: { value: '1' } })
     expect(screen.getByRole('table', { name: 'Schätzungen mit 1 Baum' })).toBeInTheDocument()
+  })
+
+  it('calculates an invented price for a region and floor area', () => {
+    renderPage()
+    const result = () => text(within(screen.getByRole('region', { name: '4. Der Rechner' })).getByRole('status'))
+    const before = result()
+    expect(before).toMatch(/^Erfundener Preis≈ [\d.]+ €/)
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'München' } })
+    expect(result()).not.toBe(before)
+    fireEvent.change(screen.getByLabelText('Wohnfläche'), { target: { value: '29' } })
+    expect(result()).toBe('Erfundener Preis–')
+    expect(screen.getByText('Bitte eine Wohnfläche von 30 bis 200 m² eingeben.')).toBeInTheDocument()
+
+    expect(demoPrice('München', 200)).toBeGreaterThan(demoPrice('München', 30)!)
+    expect(demoPrice('München', 201)).toBeNull()
   })
 
   it('compares the model with the simple calculation and the lowest possible error', () => {

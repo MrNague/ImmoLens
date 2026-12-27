@@ -17,7 +17,7 @@
 
 .ml-demo {
   display: grid;
-  gap: 56px;
+  gap: 24px;
 }
 
 .ml-demo section > p + p {
@@ -118,6 +118,19 @@
   color: var(--mut);
 }
 
+.ml-demo__questions {
+  max-width: 680px;
+}
+
+.ml-demo__questions th {
+  white-space: normal;
+}
+
+.ml-demo__questions td,
+.ml-demo__questions th:last-child:not(:first-child) {
+  text-align: right;
+}
+
 .ml-demo__results {
   max-width: 680px;
 }
@@ -138,7 +151,35 @@
   text-align: right;
 }
 
+.ml-demo__calculator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px;
+  align-items: start;
+  max-width: 860px;
+  margin-top: 20px;
+}
+
+.ml-demo__price {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--mut);
+}
+
+.ml-demo__price strong {
+  font-family: var(--font-head);
+  font-size: 32px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
 @media (max-width: 860px) {
+  .ml-demo__calculator {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ml-demo__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;

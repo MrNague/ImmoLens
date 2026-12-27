@@ -11,7 +11,8 @@
   --map-7: #0d2f68;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+.contour-backdrop {
   --map-1: #23479a;
   --map-2: #2f5fbe;
   --map-3: #437ad9;
@@ -157,9 +158,9 @@
 .germany__grid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 48px;
+  gap: 24px;
   align-items: start;
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .germany__name {
@@ -234,7 +235,6 @@
 @media (max-width: 860px) {
   .germany__grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
   }
 }
 
