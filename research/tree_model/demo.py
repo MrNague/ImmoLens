@@ -9,13 +9,15 @@ prices are invented, so the errors say nothing about the German market.
 from __future__ import annotations
 
 import json
+from collections import Counter
 import math
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
-from .contract import validate_listings
-from .model import OTHER_ID, _matrix, _month_number, _new_regressor, _regions
+from .contract import CONDITIONS, validate_listings
+from .model import CATEGORICAL, FEATURES, OTHER_ID, REFERENCE, _matrix, _month_number, _new_regressor, _regions
 from .synthetic import NOISE_SIGMA, generate
 
 OUTPUT = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "ml-demo.json"
@@ -23,6 +25,8 @@ ROWS = 6000
 TEST_SHARE = 0.2
 SEED = 42
 EXAMPLES = 6
+# Floor areas offered by the calculator on the page.
+AREAS = range(30, 201)
 
 
 def _mean_error(actual: np.ndarray, predicted: np.ndarray) -> float:
@@ -36,6 +40,41 @@ def lowest_possible_error(sigma: float = NOISE_SIGMA) -> float:
     Prices are formula × exp(sigma × z), so this is E|1 - exp(-sigma × z)| in percent.
     """
     return round(math.exp(sigma ** 2 / 2) * math.erf(sigma / math.sqrt(2)) * 100, 2)
+
+
+def questions(model, region_names: list[str], start: pd.Timestamp) -> list[dict]:
+    """The questions in the fitted trees: how many per feature, and the most common one.
+
+    scikit-learn stores categorical features first, so node indices follow
+    ``order``, not FEATURES.
+    """
+    order = [FEATURES[i] for i in CATEGORICAL]
+    order += [name for i, name in enumerate(FEATURES) if i not in CATEGORICAL]
+    choices = {"condition": CONDITIONS, "region": region_names}
+    found: dict[str, Counter] = {name: Counter() for name in FEATURES}
+    for (tree,) in model._predictors:
+        for node in tree.nodes:
+            if node["is_leaf"]:
+                continue
+            name = order[node["feature_idx"]]
+            if bool(node["is_categorical"]) != (name in choices):
+                raise RuntimeError("scikit-learn changed its feature order")
+            if name in choices:
+                bits = tree.raw_left_cat_bitsets[node["bitset_idx"]]
+                key = tuple(v for i, v in enumerate(choices[name]) if bits[i // 32] >> (i % 32) & 1)
+            else:
+                key = round(float(node["num_threshold"]), 2)
+            found[name][key] += 1
+
+    result = []
+    for name, keys in sorted(found.items(), key=lambda item: -item[1].total()):
+        if not keys:
+            continue
+        example = keys.most_common(1)[0][0]
+        if name == "month":  # last month that answers "no"
+            example = (start + pd.DateOffset(months=math.floor(example))).strftime("%Y-%m")
+        result.append({"feature": name, "count": keys.total(), "example": list(example) if name in choices else example})
+    return result
 
 
 def record(rows: int = ROWS) -> dict:
@@ -77,6 +116,17 @@ def record(rows: int = ROWS) -> dict:
     medians = per_m2[:cut].groupby(region_id[:cut]).median()
     simple = region_id[cut:].map(medians).fillna(per_m2[:cut].median()).to_numpy() * df["area_m2"].to_numpy()[cut:]
 
+    # Calculator: the final model's price of a typical flat for every region and area.
+    smearing = float(np.mean(np.exp(np.log(y_train) - stages[-1][0])))
+    flats = pd.DataFrame([
+        {**REFERENCE, "area_m2": area, "rooms": max(1, round(area / 28))} for area in AREAS
+    ])
+    last = np.full(len(flats), X[-1, -2])  # month of the newest listing
+    prices = {
+        region["name"]: np.exp(model.predict(_matrix(flats, np.full(len(flats), code), last))) * smearing
+        for code, region in enumerate(regions)
+    }
+
     homes = df.iloc[cut + picks]
     month = df["listing_date"].dt.strftime("%Y-%m")
     return {
@@ -94,6 +144,14 @@ def record(rows: int = ROWS) -> dict:
         "test_error": test_error,
         "simple_error": _mean_error(y_test, simple),
         "lowest_error": lowest_possible_error(),
+        "questions": questions(model, [r["name"] for r in regions], start),
+        "calculator": {
+            "year_built": REFERENCE["year_built"],
+            "condition": REFERENCE["condition"],
+            "min_area": AREAS[0],
+            "max_area": AREAS[-1],
+            "prices": {name: [int(round(p, -2)) for p in prices[name]] for name in sorted(prices)},
+        },
         "homes": [
             {
                 "region": home.city,

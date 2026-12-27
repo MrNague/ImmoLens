@@ -339,7 +339,25 @@ const de = {
     conditions: { neuwertig: 'neuwertig', gepflegt: 'gepflegt', renovierung: 'renovierungsbedürftig' } as Record<string, string>,
     trainingTitle: '2. Das Training',
     trainingText:
-      'Ohne Bäume schätzt das Modell überall denselben Preis. Jeder weitere Baum korrigiert einen Teil der verbliebenen Fehler. Das Training endet, wenn zusätzliche Bäume nicht mehr helfen.',
+      'Ein Baum ist eine Folge von Ja-Nein-Fragen zu einer Immobilie. Die Antworten führen zu einer Korrektur des Preises. Ohne Bäume schätzt das Modell überall denselben Preis. Jeder weitere Baum korrigiert einen Teil der verbliebenen Fehler. Das Training endet, wenn zusätzliche Bäume nicht mehr helfen.',
+    questionsText: (total: string, trees: number) =>
+      `Die ${trees} Bäume stellen zusammen ${total} Fragen. Das Modell hat sie selbst gefunden. Es gibt elf Arten, hier jeweils mit der häufigsten Frage:`,
+    questionsCaption: 'Fragen der Bäume in diesem Modell',
+    question: 'Häufigste Frage',
+    questionCount: 'Fragen dieser Art',
+    questions: {
+      area_m2: (x) => `Ist die Fläche größer als ${x} m²?`,
+      region: (x) => `Liegt die Immobilie in ${x}?`,
+      year_built: (x) => `Wurde sie nach ${x} gebaut?`,
+      month: (x) => `Wurde sie nach ${x} angeboten?`,
+      station_km: (x) => `Ist der Bahnhof weiter als ${x} km entfernt?`,
+      condition: (x) => `Ist der Zustand ${x}?`,
+      floor: (x) => `Liegt sie höher als im ${x}. Stock?`,
+      rooms: (x) => `Hat sie mehr als ${x} Zimmer?`,
+      balcony: () => 'Hat sie einen Balkon?',
+      garden: () => 'Hat sie einen Garten?',
+      is_haus: () => 'Ist es ein Haus?',
+    } as Record<string, (x: string) => string>,
     slider: 'Anzahl der Bäume',
     sliderValue: (trees: number, error: string) => `${trees} ${trees === 1 ? 'Baum' : 'Bäume'}: ${error} Fehler`,
     chartTitle: 'Mittlerer Fehler bei Angeboten, die das Modell nicht kannte',
@@ -356,13 +374,17 @@ const de = {
     modelNote: 'Nutzt alle Merkmale',
     lowest: 'Kleinster möglicher Fehler',
     lowestNote: 'Wer die Preisformel genau kennt, irrt sich nur noch um den Zufall',
-    limitsTitle: '4. Die Grenzen',
+    calculatorTitle: '4. Der Rechner',
+    calculatorText: (year: number, condition: string, month: string) =>
+      `Das fertige Modell schätzt eine Wohnung in der gewählten Region: Baujahr ${year}, ${condition}, 1. Stock, ohne Balkon und Garten, ${month}. Das Ergebnis ist ein erfundener Preis. Weil die Bäume nur Ja und Nein kennen, steigt der Preis in Stufen und sinkt manchmal sogar leicht.`,
+    areaError: (min: number, max: number) => `Bitte eine Wohnfläche von ${min} bis ${max} m² eingeben.`,
+    limitsTitle: '5. Die Grenzen',
     limitNoise: (noise: string, lowest: string) =>
       `Jeder Preis enthält einen Zufallsanteil von etwa ${noise} %. Deshalb kann hier kein Modell dauerhaft unter ${lowest} Fehler kommen. Bei echten Verkäufen ist diese Grenze unbekannt.`,
     limitTraining: (train: string) =>
       `Bei den Angeboten aus dem Training beträgt der Fehler nur ${train}. Das Modell hat dort auch etwas Zufall auswendig gelernt. Darum zählt nur die Prüfung mit unbekannten Angeboten.`,
     limitMarket: 'Die Ergebnisse gelten nur für diese erfundenen Daten. Wie genau das Modell bei echten Wohnungen wäre, ist nicht gemessen.',
-    limitReplay: 'Diese Seite zeigt ein aufgezeichnetes Training. Sie trainiert nichts live und schätzt keine eigenen Immobilien.',
+    limitReplay: 'Diese Seite zeigt ein aufgezeichnetes Training. Sie trainiert nichts live. Der Rechner liest vorab berechnete Schätzungen dieses Modells ab und eignet sich nicht für echte Immobilien.',
   },
 
   sources: {
@@ -704,7 +726,25 @@ const en: Dict = {
     conditions: { neuwertig: 'as new', gepflegt: 'well kept', renovierung: 'needs renovation' },
     trainingTitle: '2. The training',
     trainingText:
-      'Without trees, the model estimates the same price everywhere. Each further tree corrects part of the remaining errors. Training ends when more trees no longer help.',
+      'A tree is a series of yes-or-no questions about a home. The answers lead to a correction of the price. Without trees, the model estimates the same price everywhere. Each further tree corrects part of the remaining errors. Training ends when more trees no longer help.',
+    questionsText: (total: string, trees: number) =>
+      `The ${trees} trees ask ${total} questions in total. The model found them by itself. There are eleven kinds, each shown with its most common question:`,
+    questionsCaption: 'Questions asked by the trees in this model',
+    question: 'Most common question',
+    questionCount: 'Questions of this kind',
+    questions: {
+      area_m2: (x) => `Is the floor area larger than ${x} m²?`,
+      region: (x) => `Is the home in ${x}?`,
+      year_built: (x) => `Was it built after ${x}?`,
+      month: (x) => `Was it listed after ${x}?`,
+      station_km: (x) => `Is the station more than ${x} km away?`,
+      condition: (x) => `Is its condition ${x}?`,
+      floor: (x) => `Is it above floor ${x}?`,
+      rooms: (x) => `Does it have more than ${x} rooms?`,
+      balcony: () => 'Does it have a balcony?',
+      garden: () => 'Does it have a garden?',
+      is_haus: () => 'Is it a house?',
+    },
     slider: 'Number of trees',
     sliderValue: (trees: number, error: string) => `${trees} ${trees === 1 ? 'tree' : 'trees'}: ${error} error`,
     chartTitle: 'Mean error on listings the model had not seen',
@@ -721,13 +761,17 @@ const en: Dict = {
     modelNote: 'Uses all features',
     lowest: 'Lowest possible error',
     lowestNote: 'Someone who knows the exact price formula is wrong only by the random part',
-    limitsTitle: '4. The limits',
+    calculatorTitle: '4. The calculator',
+    calculatorText: (year: number, condition: string, month: string) =>
+      `The finished model values an apartment in the region you choose: built in ${year}, ${condition}, 1st floor, no balcony or garden, ${month}. The result is an invented price. Because trees only know yes and no, the price rises in steps and sometimes even falls slightly.`,
+    areaError: (min: number, max: number) => `Please enter a floor area from ${min} to ${max} m².`,
+    limitsTitle: '5. The limits',
     limitNoise: (noise: string, lowest: string) =>
       `Every price contains a random part of about ${noise} %. No model can therefore stay below an error of ${lowest} here. For real sales, this limit is unknown.`,
     limitTraining: (train: string) =>
       `On the listings used for training, the error is only ${train}. The model has memorised some of the random part there. Only the test on unseen listings counts.`,
     limitMarket: 'The results hold for these invented data only. How accurate the model would be for real homes has not been measured.',
-    limitReplay: 'This page shows a recorded training run. It trains nothing live and does not value your own property.',
+    limitReplay: 'This page shows a recorded training run. It trains nothing live. The calculator looks up estimates this model made in advance and is not suitable for real homes.',
   },
 
   sources: {
