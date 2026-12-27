@@ -1,0 +1,198 @@
+/* ---------- panels, forms ---------- */
+
+.overlap {
+  position: relative;
+  z-index: 2;
+  margin-top: -96px;
+  padding-bottom: 96px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.panel--flush {
+  padding: 0;
+}
+
+.panel__title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.panel > .panel__title {
+  margin-bottom: 16px;
+}
+
+.panel__note {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.estimate-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  box-shadow: var(--shadow);
+}
+
+.form-card > .panel__title {
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field__label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field__static {
+  font-size: 15px;
+}
+
+.field__hint {
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.field__error {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.input {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--mut);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  transition: border-color 0.2s;
+}
+
+.input:hover {
+  border-color: var(--ink2);
+}
+
+.input:focus-visible {
+  outline-offset: 1px;
+  border-color: var(--pri);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+
+.input:disabled {
+  background: var(--alt);
+  color: var(--mut);
+}
+
+.input-unit {
+  position: relative;
+}
+
+.input-unit .input {
+  padding-right: 52px;
+}
+
+.input-unit span {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--mut);
+  pointer-events: none;
+}
+
+.select {
+  position: relative;
+}
+
+.select select {
+  appearance: none;
+  padding-right: 40px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.select svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--mut);
+  pointer-events: none;
+}
+
+.form-note {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--alt);
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.form-status {
+  min-height: 20px;
+  margin-top: -8px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.form-status--error {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure__chevron {
+  flex: none;
+  color: var(--mut);
+  transition: transform 0.2s;
+}
+
+.disclosure[open] .disclosure__chevron {
+  transform: rotate(180deg);
+}
+
+.disclosure[open] summary {
+  margin-bottom: 12px;
+}

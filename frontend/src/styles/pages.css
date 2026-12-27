@@ -1,0 +1,256 @@
+/* ---------- Verlauf ---------- */
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 110px;
+}
+
+.stat-row--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 90px;
+}
+
+.stat {
+  min-width: 0;
+  padding: 18px 22px;
+  border-radius: var(--radius);
+}
+
+.stat dt {
+  font-size: 12px;
+  color: var(--on-photo-mut);
+}
+
+.stat__value {
+  margin-top: 4px;
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.stat__note {
+  font-size: 12px;
+  color: var(--on-photo-mut);
+}
+
+.history-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  font-size: 13px;
+}
+
+.history-foot p {
+  max-width: 640px;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 32px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.empty-state svg {
+  stroke: var(--mut);
+}
+
+.empty-state p {
+  max-width: 420px;
+  color: var(--ink2);
+}
+
+.empty-state .btn {
+  margin-top: 8px;
+}
+
+/* ---------- Methodik ---------- */
+
+.formula-card {
+  flex: 0 1 460px;
+  padding: 22px 24px;
+  border-radius: var(--radius);
+}
+
+.formula-card .eyebrow {
+  margin-bottom: 10px;
+  font-size: 11px;
+}
+
+.formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  font-family: var(--font-head);
+  font-size: 22px;
+}
+
+.formula strong {
+  font-weight: 700;
+}
+
+.formula__op {
+  color: var(--mut);
+}
+
+.formula__term {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.on-photo .formula__op {
+  color: var(--on-photo-mut);
+}
+
+.formula-card__note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--on-photo-mut);
+}
+
+.formula--panel {
+  margin-top: 20px;
+  padding: 28px 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.method-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 820px);
+  gap: 56px;
+  align-items: start;
+}
+
+.toc {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+
+.toc__title {
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.toc ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc a {
+  display: block;
+  padding: 8px 0;
+  color: var(--ink2);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--pri);
+}
+
+.toc__num {
+  display: inline-block;
+  width: 18px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.method-content {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.method-section h2 {
+  margin-bottom: 12px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.method-section > p {
+  font-size: 16px;
+  color: var(--ink2);
+}
+
+.method-section > p + p {
+  margin-top: 12px;
+}
+
+.method-section .table-scroll {
+  margin-top: 24px;
+}
+
+.method-section .small {
+  margin-top: 12px;
+}
+
+/* Over the contour field, sections and contents sit on dark glass cards so
+   the text never runs across the bright lines. No backdrop blur: it would be
+   recomputed on every frame of the animation behind. */
+.contour-backdrop .method-content {
+  gap: 24px;
+}
+
+.contour-backdrop .method-section,
+.contour-backdrop .toc,
+.contour-backdrop .history-foot {
+  padding: 32px;
+  border: 1px solid rgba(142, 193, 255, 0.16);
+  border-radius: 20px;
+  background: rgba(6, 12, 26, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px rgba(0, 0, 0, 0.3);
+}
+
+.contour-backdrop .toc,
+.contour-backdrop .history-foot {
+  padding: 20px 22px;
+}
+
+@media (max-width: 640px) {
+  .contour-backdrop .method-section {
+    padding: 22px 18px;
+  }
+}
+
+.limits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 16px;
+  color: var(--ink2);
+}

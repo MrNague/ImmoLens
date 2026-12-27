@@ -234,6 +234,56 @@ function isoDay(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
+/** Maps the answer of POST /v3/estimate for `date`. */
+export function toEstimate(response: WireEstimateWithForecast, market: MarketSnapshot, date: Date): EstimateResult {
+  const { estimate: wire, forecast, inflation } = response
+  if (wire.model_id !== market.modelId || response.currency !== market.currency) {
+    throw new DataSourceError('contract', 'The API now serves another model; reload the page')
+  }
+  const anchor = toPoint(forecast.anchor)
+  const projection = wire.projection
+  return {
+    price: wire.price,
+    pricePerM2: wire.price_per_m2,
+    low: wire.low,
+    high: wire.high,
+    region: findRegion(market, wire.region_id),
+    regionMatched: wire.region_matched,
+    valuationDate: date.toISOString(),
+    basePrice: wire.base_price,
+    factors: wire.factors,
+    marketFactor: wire.market_factor,
+    modelId: wire.model_id,
+    warnings: wire.warnings as EstimateWarning[],
+    real: wire.real,
+    inflation: inflation ? {
+      referenceYear: inflation.reference_year,
+      observedUntil: localDay(inflation.observed_until),
+      assumedRate: inflation.assumed_annual_rate,
+      sourceName: inflation.source_name,
+      sourceUrl: inflation.source_url,
+    } : undefined,
+    projection: projection && {
+      factor: projection.factor,
+      from: localDay(projection.from_month),
+      dataPrice: projection.data_price,
+      dataLow: projection.data_low,
+      dataHigh: projection.data_high,
+    },
+    forecast: {
+      start: anchor.date,
+      startValue: anchor.value,
+      startLow: anchor.low,
+      startHigh: anchor.high,
+      knownUntil: localDay(forecast.known_until),
+      rate: forecast.rate,
+      rateYears: forecast.rate_years,
+      history: [...forecast.history.map(toPoint), anchor],
+      points: forecast.points.map(toPoint),
+    },
+  }
+}
+
 export const apiSource: DataSource = {
   async loadMarket(signal?: AbortSignal) {
     return toSnapshot(await request<WireMarket>('/v2/market', { signal }, FIRST_LOAD_TIMEOUT_MS))
@@ -257,51 +307,6 @@ export const apiSource: DataSource = {
         valuation_date: isoDay(date),
       }),
     })
-    const { estimate: wire, forecast, inflation } = response
-    if (wire.model_id !== market.modelId || response.currency !== market.currency) {
-      throw new DataSourceError('contract', 'The API now serves another model; reload the page')
-    }
-    const anchor = toPoint(forecast.anchor)
-    const projection = wire.projection
-    return {
-      price: wire.price,
-      pricePerM2: wire.price_per_m2,
-      low: wire.low,
-      high: wire.high,
-      region: findRegion(market, wire.region_id),
-      regionMatched: wire.region_matched,
-      valuationDate: date.toISOString(),
-      basePrice: wire.base_price,
-      factors: wire.factors,
-      marketFactor: wire.market_factor,
-      modelId: wire.model_id,
-      warnings: wire.warnings as EstimateWarning[],
-      real: wire.real,
-      inflation: inflation ? {
-        referenceYear: inflation.reference_year,
-        observedUntil: localDay(inflation.observed_until),
-        assumedRate: inflation.assumed_annual_rate,
-        sourceName: inflation.source_name,
-        sourceUrl: inflation.source_url,
-      } : undefined,
-      projection: projection && {
-        factor: projection.factor,
-        from: localDay(projection.from_month),
-        dataPrice: projection.data_price,
-        dataLow: projection.data_low,
-        dataHigh: projection.data_high,
-      },
-      forecast: {
-        start: anchor.date,
-        startValue: anchor.value,
-        startLow: anchor.low,
-        startHigh: anchor.high,
-        knownUntil: localDay(forecast.known_until),
-        rate: forecast.rate,
-        rateYears: forecast.rate_years,
-        history: [...forecast.history.map(toPoint), anchor],
-        points: forecast.points.map(toPoint),
-      },
-    }
+    return toEstimate(response, market, date)
   },
 }

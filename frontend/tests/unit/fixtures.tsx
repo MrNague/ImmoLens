@@ -1,10 +1,12 @@
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import type { DataSource, EstimateResult, MarketSnapshot, PropertyInput } from '../../src/data/contract'
+import type { DataSource, EstimateResult, MarketSnapshot, PropertyInput, RealPrice } from '../../src/data/contract'
+import type { ForecastPoint } from '../../src/data/market'
 import { MarketContext } from '../../src/data/source'
-import { toSnapshot } from '../../src/data/sources/api'
+import { toEstimate, toSnapshot } from '../../src/data/sources/api'
 import { I18nContext, buildI18n } from '../../src/i18n/context'
 import type { Lang } from '../../src/i18n/translations'
+import recorded from './berlin-estimate.json'
 
 /** Annual Berlin reference prices (Gutachterausschuss), as in data/public/berlin. */
 export const BERLIN_PRICES = [4446, 4735, 5379, 5646, 5322, 5251, 5511]
@@ -68,23 +70,23 @@ export function berlinSnapshot(): MarketSnapshot {
   return toSnapshot(berlinWire())
 }
 
-/** A Berlin estimate without price bounds, like POST /v3/estimate returns it. */
+/**
+ * A Berlin estimate valued in July 2025. berlin-estimate.json is an answer of the backend
+ * (POST /v3/estimate, 100 m², 2025-07-15); its prices are proportional to the area.
+ */
 export function berlinResult(market: MarketSnapshot, area: number): EstimateResult {
-  const price = 5511 * area
+  const answer = toEstimate(recorded as Parameters<typeof toEstimate>[0], market, new Date(2025, 6, 15))
+  const scale = <T extends { real?: RealPrice | null }>(item: T): T => ({
+    ...item,
+    real: item.real && { ...item.real, price: (item.real.price * area) / 100 },
+  })
+  const { forecast } = answer
+  const point = (p: ForecastPoint): ForecastPoint => ({ ...scale(p), value: (p.value * area) / 100 })
   return {
-    price,
-    pricePerM2: 5511,
-    low: null,
-    high: null,
-    region: market.national,
-    regionMatched: true,
-    valuationDate: new Date(2025, 6, 15).toISOString(),
-    basePrice: price,
-    factors: [],
-    marketFactor: 1,
-    modelId: market.modelId,
-    warnings: [],
-    projection: null,
+    ...scale(answer),
+    price: (answer.price * area) / 100,
+    basePrice: (answer.basePrice * area) / 100,
+    forecast: { ...forecast, startValue: (forecast.startValue * area) / 100, history: forecast.history.map(point), points: forecast.points.map(point) },
   }
 }
 
