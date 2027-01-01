@@ -78,6 +78,10 @@ The Berlin reference price represents the citywide market, and the forecast
 extends its historical trend as a scenario. The source data is aggregated and
 does not support a property-level prediction interval.
 
+## License
+
+Code: [MIT](LICENSE). Data, fonts and other third-party content keep their own licenses.
+
 ## Author
 
 **Pascal Nague**  
