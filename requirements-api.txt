@@ -1,7 +1,7 @@
 # Runtime of the deployed app (server.py).
-numpy==2.5.5
+numpy==2.6.0
 pandas==3.1.2
-fastapi==0.168.4
+fastapi==0.170.3
 starlette==1.11.2  # FastAPI's web layer, pinned so security fixes are explicit
 uvicorn==0.58.0
 pydantic==2.14.4
